@@ -106,3 +106,45 @@
 .fig-s{border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;margin:10px 0}.fig-s legend{font-weight:800;padding:0 4px}
 .fig-vor{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;border:3px solid rgba(0,0,0,.3);float:right}
 .fig-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.fig-chips button{font-size:20px;border:1px solid #E2E8F0;background:#F8FAFC;border-radius:8px;padding:3px 5px;cursor:pointer}
+/* Spielgeld */
+.chips-leiste{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#0B1F45;color:#fff;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-weight:700}
+.chips-leiste .chips-stand{color:#FFD54A;font-size:1.2rem}.chips-leiste small{font-weight:400;opacity:.85}
+.spieler.raus{opacity:.45}.faecher.offen .karte{width:40px;height:58px;margin-right:-10px}.faecher.offen .karte em{font-size:20px}.faecher.offen .karte i{display:none}
+.poker-steuer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.poker-steuer input[type=range]{flex:1 1 140px}
+.poker-log{font-size:.85rem;max-height:150px;overflow:auto;background:#F8FAFC;border-radius:8px;padding:8px;margin-top:8px}
+/* Würfel */
+.wuerfelfeld{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.wuerfel{width:58px;height:58px;font-size:48px;line-height:1;border-radius:12px;border:2px solid #CBD5E1;background:#fff;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;color:#0B1F45}
+.wuerfel.halten{border-color:#F5B301;background:#FFF7D6;transform:translateY(-4px)}.wuerfel.rollt{animation:rollen .35s}
+@keyframes rollen{0%{transform:rotate(0)}50%{transform:rotate(180deg) scale(.85)}100%{transform:rotate(360deg)}}
+.wtab{border-collapse:collapse;width:100%;max-width:440px;font-size:.95rem}.wtab td,.wtab th{border-bottom:1px solid #E2E8F0;padding:5px 8px;text-align:left}.wtab tr.sum td{font-weight:800;background:#F1F5F9}.wtab tr.trenn td{border-top:2px solid #94A3B8}
+.wtab .eintr{background:#E0F2FE;border:1px solid #0A4DB0;border-radius:6px;padding:2px 10px;cursor:pointer;font-weight:700}
+/* Vier in einer Reihe */
+.vier{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;background:#0A4DB0;padding:8px;border-radius:14px;width:min(94vw,470px)}
+.vz{aspect-ratio:1;border-radius:50%;border:0;background:#EEF2F7;font-size:min(7vw,36px);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.vz.p1{background:#FFE58A}.vz.p2{background:#FDBA74}.vz.neu{box-shadow:0 0 0 3px #fff}
+/* Paare */
+.paare{display:grid;gap:6px;width:min(94vw,520px)}
+.pk{aspect-ratio:1;border:0;border-radius:10px;background:repeating-linear-gradient(45deg,#0A4DB0 0 6px,#0B3D91 6px 12px);font-size:min(8vw,34px);cursor:pointer;padding:0}
+.pk.auf{background:#fff;box-shadow:inset 0 0 0 2px #CBD5E1}.pk.fertig{background:#DCFCE7;box-shadow:inset 0 0 0 2px #22C55E}
+/* Verdoppler */
+.verdoppler{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#0B1F45;padding:8px;border-radius:14px;width:min(94vw,420px);touch-action:none}
+.vd{aspect-ratio:1;border-radius:10px;background:#1E3A6E;display:flex;align-items:center;justify-content:center;font:900 clamp(18px,6vw,34px)/1 Arial,sans-serif;color:#0B1F45}
+.vd.v2{background:#FEF3C7}.vd.v4{background:#FDE68A}.vd.v8{background:#FCD34D}.vd.v16{background:#FBBF24}.vd.v32{background:#F59E0B;color:#fff}.vd.v64{background:#D97706;color:#fff}.vd.v128{background:#93C5FD}.vd.v256{background:#60A5FA;color:#fff}.vd.v512{background:#3B82F6;color:#fff}.vd.v1024{background:#2563EB;color:#fff;font-size:clamp(14px,5vw,26px)}.vd.v2048,.vd.v4096{background:#22C55E;color:#fff;font-size:clamp(14px,5vw,26px)}
+/* Sudoku */
+.sudoku{display:grid;grid-template-columns:repeat(9,1fr);width:min(94vw,450px);border:3px solid #0B1F45;background:#0B1F45;gap:1px}
+.sz{aspect-ratio:1;border:0;background:#fff;font:700 clamp(15px,5vw,24px)/1 Arial,sans-serif;color:#0A4DB0;cursor:pointer;padding:0}
+.sz.fix{color:#0B1F45}.sz.verw{background:#EFF6FF}.sz.gleich{background:#FEF3C7}.sz.sel{background:#FDE68A}.sz.falsch{color:#DC2626}.sz small{font-size:9px;color:#64748B;letter-spacing:1px}
+.sz.rb{border-right:2px solid #0B1F45}.sz.bb{border-bottom:2px solid #0B1F45}
+.ziffern{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.ziffern .gbtn{min-width:42px}
+/* Canvas-Spiele */
+.canvasspiel{width:min(94vw,440px);height:auto;border-radius:14px;box-shadow:0 8px 24px rgba(11,31,69,.25);touch-action:none;display:block}
+.steuerkreuz{display:grid;grid-template-columns:repeat(3,56px);gap:6px;margin-top:10px}.steuerkreuz button{height:50px;font-size:22px}
+.steuerkreuz .leer{visibility:hidden}
+/* Solitär */
+.sol-oben{display:flex;gap:6px;align-items:flex-start;margin-bottom:10px}.sol-waste{display:flex}.sol-waste .karte{margin-right:-34px}.sol-waste .karte:last-child{margin-right:0}
+.sol-tisch{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.sol-spalte{position:relative;min-height:90px}.sol-spalte .karte{position:absolute;left:0;width:100%;max-width:58px}
+.karte.leerplatz{background:rgba(255,255,255,.12);border:2px dashed rgba(255,255,255,.5);color:#fff;font-size:22px;box-shadow:none}
+.karte.nope{animation:nope .3s}@keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(max-width:600px){.sol-tisch .karte,.sol-oben .karte{width:44px;height:64px}.sol-tisch .karte em{font-size:20px}.sol-tisch .karte i{display:none}.sol-waste .karte{margin-right:-30px}}
+.sp-gruppe{margin:26px 0 6px;font-size:1.3rem}
