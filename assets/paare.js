@@ -7,7 +7,7 @@ let cards, open, done, moves, t0, timer, spieler, punkte, lock = false, paare;
 const st = $("#status"), say = t => st.textContent = t;
 function neu(){
   paare = +$("#groesse").value; spieler = +$("#spieler").value;
-  const m = MOTIVE.slice().sort(() => Math.random() - .5).slice(0, paare);
+  const T = window.GHThema && GHThema.aktiv(); const m = (T ? [...Array(20).keys()].map(i => "#" + i) : MOTIVE.slice()).sort(() => Math.random() - .5).slice(0, paare);
   cards = m.concat(m).sort(() => Math.random() - .5); open = []; done = new Set(); moves = 0; punkte = [0, 0]; aktuell = 0;
   clearInterval(timer); t0 = 0; $("#zeit").textContent = "0 s"; render(); say(spieler === 2 ? "Spieler 1 beginnt." : "Finde alle Paare!");
 }
@@ -30,7 +30,7 @@ function fertig(){
 }
 function render(){
   const g = $("#paare"); g.innerHTML = ""; g.style.gridTemplateColumns = "repeat(" + (paare <= 8 ? 4 : paare <= 12 ? 6 : 8) + ",1fr)";
-  cards.forEach((m, i) => { const b = document.createElement("button"); b.type = "button"; const sicht = done.has(i) || open.includes(i); b.className = "pk" + (sicht ? " auf" : "") + (done.has(i) ? " fertig" : ""); b.textContent = sicht ? m : ""; b.onclick = () => klick(i); g.append(b); });
+  cards.forEach((m, i) => { const b = document.createElement("button"); b.type = "button"; const sicht = done.has(i) || open.includes(i); b.className = "pk" + (sicht ? " auf" : "") + (done.has(i) ? " fertig" : ""); if (sicht && m[0] === "#") b.innerHTML = GHThema.kachel(+m.slice(1)) + "<small class='pk-n'>" + GHThema.name(+m.slice(1)) + "</small>"; else b.textContent = sicht ? m : ""; b.onclick = () => klick(i); g.append(b); });
   $("#zuege").textContent = moves; $("#punkte").textContent = spieler === 2 ? "P1: " + punkte[0] + " · P2: " + punkte[1] + " · dran: P" + (aktuell + 1) : "";
 }
 $("#neu").onclick = neu; neu();

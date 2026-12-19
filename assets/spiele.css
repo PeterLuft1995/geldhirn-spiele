@@ -148,3 +148,17 @@
 .karte.nope{animation:nope .3s}@keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media(max-width:600px){.sol-tisch .karte,.sol-oben .karte{width:44px;height:64px}.sol-tisch .karte em{font-size:20px}.sol-tisch .karte i{display:none}.sol-waste .karte{margin-right:-30px}}
 .sp-gruppe{margin:26px 0 6px;font-size:1.3rem}
+/* Themen Krypto/Aktien */
+.karte .karte-tk{position:absolute;right:3px;bottom:4px;font-size:10px;padding:3px 3px}
+.karte.zu.th-krypto{background:repeating-linear-gradient(45deg,#F7931A 0 6px,#B45309 6px 12px)}
+.karte.zu.th-aktien{background:repeating-linear-gradient(45deg,#15803D 0 6px,#065F46 6px 12px)}
+.meldung .karte .karte-tk,.faecher .karte .karte-tk{font-size:8px;padding:2px}
+.muenze.tk{font-size:min(5.4vw,28px)}.muenze.tk .tk-kachel{position:absolute;left:50%;bottom:-6%;transform:translateX(-50%);font-size:min(2.3vw,11px);padding:2px 3px;border:1px solid #fff}
+.vz .tk-kachel,.pk .tk-kachel{font-size:clamp(10px,3vw,15px)}.pk.auf .tk-kachel{padding:6px 5px}
+.vd .tk-kachel{font-size:clamp(11px,3.6vw,18px);padding:6px 6px;background:transparent;box-shadow:none;color:inherit}
+.stein-tk{width:84%;height:84%;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;font:900 min(2.8vw,13px)/1 Arial,sans-serif;color:#fff;pointer-events:none;box-shadow:0 3px 0 rgba(0,0,0,.35),0 4px 6px rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.6)}
+.stein-tk i{font-style:normal;font-size:min(4vw,18px)}
+.pk-n{display:block;font-size:9px;color:#475569;margin-top:3px;line-height:1.1}.pk.auf{flex-direction:column;display:flex;align-items:center;justify-content:center}
+.karte .tk-kachel b{position:static;font-size:inherit;line-height:1}
+@media(max-width:600px){.thema-wahl select{max-width:96px;padding:5px 4px}.hub-kopf nav{gap:8px}.hub-kopf nav a{font-size:.88rem}}
+.sp-promo[hidden]{display:none!important}

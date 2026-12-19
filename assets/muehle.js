@@ -6,7 +6,7 @@ const $ = s => document.querySelector(s);
 const P = [[0,0],[3,0],[6,0],[1,1],[3,1],[5,1],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[4,3],[5,3],[6,3],[2,4],[3,4],[4,4],[1,5],[3,5],[5,5],[0,6],[3,6],[6,6]];
 const MILLS = [[0,1,2],[3,4,5],[6,7,8],[9,10,11],[12,13,14],[15,16,17],[18,19,20],[21,22,23],[0,9,21],[3,10,18],[6,11,15],[1,4,7],[16,19,22],[8,12,17],[5,13,20],[2,14,23]];
 const ADJ = [[1,9],[0,2,4],[1,14],[4,10],[1,3,5,7],[4,13],[7,11],[4,6,8],[7,12],[0,10,21],[3,9,11,18],[6,10,15],[8,13,17],[5,12,14,20],[2,13,23],[11,16],[15,17,19],[12,16],[10,19],[16,18,20,22],[13,19],[9,22],[19,21,23],[14,22]];
-let theme = "geld"; try { theme = localStorage.getItem("gh-spiele-design") || "geld"; } catch(e){}
+let theme = "geld"; try { theme = localStorage.getItem("gh-spiele-design") || "geld"; } catch(e){} if (window.GHThema && GHThema.aktiv()) theme = GHThema.t;
 const opp = c => c === "w" ? "b" : "w";
 function startPos(){ return {b:Array(24).fill("."), turn:"w", hand:{w:9, b:9}, onB:{w:0, b:0}}; }
 const inMill = (b, i) => b[i] !== "." && MILLS.some(m => m.includes(i) && m.every(k => b[k] === b[i]));
@@ -75,6 +75,7 @@ function render(){
     const cls = "mp" + (ziel.has(i) ? " ziel" : "") + (weg.has(i) ? " weg" : "") + (i === sel ? " sel" : "");
     h += `<g class="${cls}" data-i="${i}"><circle class="ring" cx="${cx}" cy="${cy}" r="5.2" fill="transparent"/>`;
     if (v === ".") h += `<circle class="dot" cx="${cx}" cy="${cy}" r="1.5"/>`;
+    else if ((theme === "krypto" || theme === "aktien") && window.GHThema){ const i = v === "w" ? 0 : 1, k = GHThema.kurz(i); h += `<circle cx="${cx}" cy="${cy}" r="4.7" fill="${GHThema.farbe(i)}" stroke="${last.includes(i) ? "#F5B301" : "#fff"}" stroke-width="${last.includes(i) ? 1.3 : .6}"/><text x="${cx}" y="${cy + 1.2}" text-anchor="middle" font-size="${k.length > 3 ? 2.6 : 3.2}" font-weight="900" fill="#fff" font-family="Arial,sans-serif">${k}</text>`; }
     else if (theme === "eigen" && window.GHFiguren){ const f = GHFiguren.load()[v]; h += `<circle cx="${cx}" cy="${cy}" r="4.6" fill="${f.c}" stroke="${last.includes(i) ? "#F5B301" : "#0B1F45"}" stroke-width="${last.includes(i) ? 1.3 : .6}"/><text x="${cx}" y="${cy + 1.9}" text-anchor="middle" font-size="5.2" fill="${GHFiguren.hell(f.c) ? "#111" : "#fff"}" font-weight="800">${f.e.replace(/[<>&]/g, "")}</text>`; }
     else if (theme === "geld") h += `<circle cx="${cx}" cy="${cy}" r="4.6" fill="${v === "w" ? "#F5C542" : "#F7931A"}" stroke="${v === "w" ? "#0A4DB0" : "#3B1F00"}" stroke-width="${last.includes(i) ? 1.3 : .7}"/><circle cx="${cx}" cy="${cy}" r="3.5" fill="none" stroke="${v === "w" ? "#B8860B" : "#8A4A00"}" stroke-width=".35"/><text x="${cx}" y="${cy + 1.75}" text-anchor="middle" font-size="5" font-weight="900" fill="${v === "w" ? "#0A3D91" : "#fff"}" font-family="Arial,sans-serif">${v === "w" ? "€" : "₿"}</text>`;
     else h += `<circle cx="${cx}" cy="${cy}" r="4.3" fill="${v === "w" ? "#fff" : "#1E293B"}" stroke="${v === "w" ? "#64748B" : "#000"}" stroke-width=".7"/>` + (last.includes(i) ? `<circle cx="${cx}" cy="${cy}" r="1.2" fill="#F5B301"/>` : "");
@@ -82,7 +83,7 @@ function render(){
   }
   svg.innerHTML = h;
   svg.querySelectorAll(".mp").forEach(g => g.addEventListener("click", () => click(+g.dataset.i)));
-  for (const c of ["w", "b"]) $("#vorrat-" + c).innerHTML = (theme === "eigen" && window.GHFiguren ? "<i class='ge' style='background:" + GHFiguren.load()[c].c + "'>" + GHFiguren.load()[c].e.replace(/[<>&]/g, "") + "</i>" : theme === "geld" ? "<i class='g" + c + "'>" + (c === "w" ? "€" : "₿") + "</i>" : "<i class='" + c + "'></i>").repeat(S.hand[c]) + (S.hand[c] ? "" : "<small>alle gesetzt</small>");
+  for (const c of ["w", "b"]) $("#vorrat-" + c).innerHTML = ((theme === "krypto" || theme === "aktien") && window.GHThema ? "<i class='ge' style='background:" + GHThema.farbe(c === "w" ? 0 : 1) + ";color:#fff;font-size:8px;font-weight:900'>" + GHThema.kurz(c === "w" ? 0 : 1) + "</i>" : theme === "eigen" && window.GHFiguren ? "<i class='ge' style='background:" + GHFiguren.load()[c].c + "'>" + GHFiguren.load()[c].e.replace(/[<>&]/g, "") + "</i>" : theme === "geld" ? "<i class='g" + c + "'>" + (c === "w" ? "€" : "₿") + "</i>" : "<i class='" + c + "'></i>").repeat(S.hand[c]) + (S.hand[c] ? "" : "<small>alle gesetzt</small>");
 }
 function after(){
   sel = -1; pending = null; const who = S.turn === "w" ? "Weiß" : "Schwarz";
@@ -105,7 +106,7 @@ function click(i){
   render();
 }
 function newGame(){ mode = $("#modus").value; level = $("#stufe").value; human = $("#farbe").value; $("#kiopts").hidden = mode !== "ki"; S = startPos(); over = false; busy = false; hist = []; last = []; after(); }
-$("#neu").onclick = newGame; const dsel = $("#design"); if (dsel){ dsel.value = theme; dsel.onchange = () => { theme = dsel.value; try { localStorage.setItem("gh-spiele-design", theme); } catch(e){} if (theme === "eigen" && window.GHFiguren) GHFiguren.editor(render); render(); }; const fb = $("#figbtn"); if (fb) fb.onclick = () => { theme = dsel.value = "eigen"; try { localStorage.setItem("gh-spiele-design", theme); } catch(e){} GHFiguren.editor(render); }; } $("#modus").onchange = () => { $("#kiopts").hidden = $("#modus").value !== "ki"; };
+$("#neu").onclick = newGame; const dsel = $("#design"); if (dsel){ for (const [v, l] of [["krypto","₿ Krypto (größte Coins)"],["aktien","📈 Aktien (größte Firmen)"]]) if (!dsel.querySelector(`option[value="${v}"]`)){ const o = document.createElement("option"); o.value = v; o.textContent = l; dsel.append(o); } dsel.value = theme; dsel.onchange = () => { theme = dsel.value; try { localStorage.setItem("gh-spiele-design", theme); } catch(e){} if (window.GHThema){ GHThema.set(theme === "krypto" || theme === "aktien" ? theme : "standard"); } if (theme === "eigen" && window.GHFiguren) GHFiguren.editor(render); render(); }; const fb = $("#figbtn"); if (fb) fb.onclick = () => { theme = dsel.value = "eigen"; try { localStorage.setItem("gh-spiele-design", theme); } catch(e){} GHFiguren.editor(render); }; } $("#modus").onchange = () => { $("#kiopts").hidden = $("#modus").value !== "ki"; };
 $("#zurueck").onclick = () => { if (busy || !hist.length) return; let n = mode === "ki" && S.turn === human && hist.length >= 2 ? 2 : 1; let h; while (n--) h = hist.pop(); S = h.S; last = h.last; over = false; after(); };
 newGame();
 window.GeldhirnMuehle = {startPos, moves, apply, bestMove, lost};

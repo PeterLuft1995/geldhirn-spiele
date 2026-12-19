@@ -58,7 +58,7 @@ function draw(){
   ctx.strokeStyle = "#93C5FD"; ctx.lineWidth = 5; ctx.lineCap = "round"; WALLS.forEach(w => { ctx.beginPath(); ctx.moveTo(w[0], w[1]); ctx.lineTo(w[2], w[3]); ctx.stroke(); });
   ctx.strokeStyle = "#F5B301"; ctx.lineWidth = 7; SLING.forEach(s => { ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); ctx.stroke(); });
   ctx.textBaseline = "middle";
-  BUMP.forEach(b => { ctx.fillStyle = "#FFD54A"; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill(); ctx.strokeStyle = "#B45309"; ctx.lineWidth = 3; ctx.stroke(); ctx.font = "24px sans-serif"; ctx.fillText(b.e, b.x, b.y + 1); });
+  BUMP.forEach(b => { ctx.fillStyle = "#FFD54A"; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill(); ctx.strokeStyle = "#B45309"; ctx.lineWidth = 3; ctx.stroke(); if (window.GHThema && GHThema.aktiv()){ const i = BUMP.indexOf(b); ctx.fillStyle = "#0B1F45"; ctx.font = "bold 13px Arial"; ctx.fillText(GHThema.kurz(i), b.x, b.y + 1); } else { ctx.font = "24px sans-serif"; ctx.fillText(b.e, b.x, b.y + 1); } });
   ZIELE.forEach(z => { ctx.fillStyle = z.on ? "#22C55E" : "#F87171"; ctx.fillRect(z.x, z.y, z.w, z.h); });
   FL.forEach(f => { const [tx, ty] = tip(f); ctx.strokeStyle = "#FFD54A"; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(f.px, f.py); ctx.lineTo(tx, ty); ctx.stroke(); ctx.fillStyle = "#B45309"; ctx.beginPath(); ctx.arc(f.px, f.py, 6, 0, 7); ctx.fill(); });
   ctx.fillStyle = "#64748B"; ctx.fillRect(345, 632 + plunger*30, 20, 40);

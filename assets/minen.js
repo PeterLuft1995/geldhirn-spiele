@@ -49,7 +49,7 @@ function render(hit){
   for (let i = 0; i < W*H; i++){
     const d = document.createElement("button"); d.type = "button"; d.className = "mz" + (open[i] ? " auf" : "") + (i === hit ? " boom" : "");
     if (flag[i]) fl++;
-    if (open[i]){ if (mines[i]) d.textContent = "💣"; else { const c = count(i); if (c){ d.textContent = c; d.style.color = COL[c]; } else d.textContent = ""; } }
+    if (open[i]){ if (mines[i]) d.textContent = window.GHThema && GHThema.aktiv() ? "📉" : "💣"; else { const c = count(i); if (c){ d.textContent = c; d.style.color = COL[c]; } else d.textContent = ""; } }
     else if (flag[i]) d.textContent = "🚩"; else d.textContent = "";
     d.onclick = () => click(i, false);
     d.oncontextmenu = e => { e.preventDefault(); click(i, true); };

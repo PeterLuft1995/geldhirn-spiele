@@ -4,8 +4,8 @@
 const $ = s => document.querySelector(s);
 const GLYPH = {K:"♚",Q:"♛",R:"♜",B:"♝",N:"♞",P:"♟"};
 const FUN = {w:{K:"🤑",Q:"💎",R:"🏦",B:"💳",N:"🐂",P:"💶"}, b:{K:"😎",Q:"💰",R:"🏛️",B:"📈",N:"🐻",P:"🪙"}};
-let theme = "geld"; try { theme = localStorage.getItem("gh-spiele-design") || "geld"; } catch(e){} if (theme === "eigen") theme = "geld";
-function pieceEl(t, col){ const s = document.createElement("span"); if (theme === "geld"){ s.className = "muenze " + col; s.textContent = FUN[col][t]; s.dataset.cur = col === "w" ? "€" : "₿"; } else { s.className = "pc " + col; s.textContent = GLYPH[t]; } return s; }
+let theme = "geld"; try { theme = localStorage.getItem("gh-spiele-design") || "geld"; } catch(e){} if (theme === "eigen") theme = "geld"; if (window.GHThema && GHThema.aktiv()) theme = GHThema.t;
+function pieceEl(t, col){ const s = document.createElement("span"); if ((theme === "krypto" || theme === "aktien") && window.GHThema){ s.className = "muenze tk " + col; s.innerHTML = GLYPH[t] + GHThema.kachel("KQRBNP".indexOf(t)); s.title = GHThema.name("KQRBNP".indexOf(t)); return s; } if (theme === "geld"){ s.className = "muenze " + col; s.textContent = FUN[col][t]; s.dataset.cur = col === "w" ? "€" : "₿"; } else { s.className = "pc " + col; s.textContent = GLYPH[t]; } return s; }
 const NAME = {Q:"Dame",R:"Turm",B:"Läufer",N:"Springer"};
 const VAL = {P:100,N:320,B:330,R:500,Q:900,K:0};
 // Positionstabellen (aus Sicht von Weiß, Index 0 = a8)
@@ -206,7 +206,7 @@ function newGame(){
   S = startPos(); sel = -1; targets = []; last = null; over = false; busy = false; moveList = []; snaps = [];
   after();
 }
-$("#neu").onclick = newGame; const dsel = $("#design"); if (dsel){ dsel.value = theme; dsel.onchange = () => { theme = dsel.value; try { localStorage.setItem("gh-spiele-design", theme); } catch(e){} render(); }; } $("#modus").onchange = () => { $("#kiopts").hidden = $("#modus").value !== "ki"; };
+$("#neu").onclick = newGame; const dsel = $("#design"); if (dsel){ for (const [v, l] of [["krypto","₿ Krypto (größte Coins)"],["aktien","📈 Aktien (größte Firmen)"]]) if (!dsel.querySelector(`option[value="${v}"]`)){ const o = document.createElement("option"); o.value = v; o.textContent = l; dsel.append(o); } dsel.value = theme; dsel.onchange = () => { theme = dsel.value; try { localStorage.setItem("gh-spiele-design", theme); } catch(e){} if (window.GHThema){ GHThema.set(theme === "krypto" || theme === "aktien" ? theme : "standard"); } render(); }; } $("#modus").onchange = () => { $("#kiopts").hidden = $("#modus").value !== "ki"; };
 $("#zurueck").onclick = () => {
   if (busy || !snaps.length) return; let n = mode === "ki" ? (S.turn === human ? 2 : 1) : 1; if (n > snaps.length) n = snaps.length;
   let snap; for (let k = 0; k < n; k++) snap = snaps.pop(); const o = JSON.parse(snap);

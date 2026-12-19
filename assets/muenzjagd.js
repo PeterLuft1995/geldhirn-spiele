@@ -84,7 +84,7 @@ function draw(){
   const s = cv.width / W; ctx.fillStyle = "#0B1F45"; ctx.fillRect(0, 0, cv.width, cv.height);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ if (MAP[y][x] === "#"){ ctx.fillStyle = "#1D4ED8"; ctx.fillRect(x*s + 1, y*s + 1, s - 2, s - 2); } if (MAP[y][x] === "-"){ ctx.fillStyle = "#F5B301"; ctx.fillRect(x*s, y*s + s*.4, s, s*.2); } }
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  dots.forEach((v, k) => { const [x, y] = k.split(",").map(Number); if (v === 2){ ctx.font = (s * .85) + "px sans-serif"; ctx.fillText("🐷", x*s + s/2, y*s + s/2 + 1); } else { ctx.fillStyle = "#FFD54A"; ctx.beginPath(); ctx.arc(x*s + s/2, y*s + s/2, s*.14, 0, 7); ctx.fill(); } });
+  dots.forEach((v, k) => { const [x, y] = k.split(",").map(Number); if (v === 2){ ctx.font = (s * .85) + "px sans-serif"; if (window.GHThema && GHThema.aktiv()){ ctx.fillStyle = GHThema.farbe(0); ctx.beginPath(); ctx.arc(x*s + s/2, y*s + s/2, s*.45, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = "bold " + (s*.32) + "px Arial"; ctx.fillText(GHThema.kurz(0).slice(0, 4), x*s + s/2, y*s + s/2 + 1); ctx.font = (s * .85) + "px sans-serif"; } else ctx.fillText("🐷", x*s + s/2, y*s + s/2 + 1); } else { ctx.fillStyle = "#FFD54A"; ctx.beginPath(); ctx.arc(x*s + s/2, y*s + s/2, s*.14, 0, 7); ctx.fill(); } });
   ctx.font = (s * .95) + "px sans-serif";
   ghosts.forEach(g => { ctx.globalAlpha = g.eaten ? .35 : 1; ctx.fillText(g.scared && !g.eaten ? (g.scared < 2 && Math.floor(g.scared * 6) % 2 ? "🦅" : "😱") : "🦅", g.fx*s + s/2, g.fy*s + s/2 + 1); });
   ctx.globalAlpha = 1;

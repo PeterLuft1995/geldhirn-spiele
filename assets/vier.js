@@ -37,13 +37,13 @@ function kiZug(p){
 }
 function zug(c){
   if (over || b[0][c]) return; const r = drop(b, c, turn); last = r * W + c; const w = winner(b);
-  if (w){ over = true; say(w === 3 ? "Unentschieden – das Brett ist voll." : (mode === "ki" ? (w === human ? "Gewonnen! 🎉" : "Der Computer gewinnt.") : SYM[w] + " gewinnt! 🎉")); if (mode === "ki" && w === human && window.GHKonto){ const n = (GHKonto.get("vier-siege", 0) || 0) + 1; GHKonto.set("vier-siege", n); GHKonto.score("vier-siege", n, "max"); } render(); return; }
+  if (w){ over = true; say(w === 3 ? "Unentschieden – das Brett ist voll." : (mode === "ki" ? (w === human ? "Gewonnen! 🎉" : "Der Computer gewinnt.") : (window.GHThema && GHThema.aktiv() ? GHThema.name(w - 1) : SYM[w]) + " gewinnt! 🎉")); if (mode === "ki" && w === human && window.GHKonto){ const n = (GHKonto.get("vier-siege", 0) || 0) + 1; GHKonto.set("vier-siege", n); GHKonto.score("vier-siege", n, "max"); } render(); return; }
   turn = 3 - turn; render(); next();
 }
-function next(){ if (mode === "ki" && turn !== human && !over){ busy = true; say("Computer überlegt …"); setTimeout(() => { busy = false; zug(kiZug(turn)); }, 350); } else say((turn === 1 ? "💶 Euro" : "🪙 Bitcoin") + " ist dran."); }
+function next(){ if (mode === "ki" && turn !== human && !over){ busy = true; say("Computer überlegt …"); setTimeout(() => { busy = false; zug(kiZug(turn)); }, 350); } else say((window.GHThema && GHThema.aktiv() ? GHThema.name(turn - 1) : (turn === 1 ? "💶 Euro" : "🪙 Bitcoin")) + " ist dran."); }
 function render(){
   const g = $("#vier"); g.innerHTML = "";
-  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++){ const d = document.createElement("button"); d.type = "button"; d.className = "vz" + (b[r][c] ? " p" + b[r][c] : "") + (r * W + c === last ? " neu" : ""); d.textContent = b[r][c] ? SYM[b[r][c]] : ""; d.setAttribute("aria-label", "Spalte " + (c + 1)); d.onclick = () => { if (!busy && !(mode === "ki" && turn !== human)) zug(c); }; g.append(d); }
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++){ const d = document.createElement("button"); d.type = "button"; d.className = "vz" + (b[r][c] ? " p" + b[r][c] : "") + (r * W + c === last ? " neu" : ""); if (b[r][c] && window.GHThema && GHThema.aktiv()) d.innerHTML = GHThema.kachel(b[r][c] - 1); else d.textContent = b[r][c] ? SYM[b[r][c]] : ""; d.setAttribute("aria-label", "Spalte " + (c + 1)); d.onclick = () => { if (!busy && !(mode === "ki" && turn !== human)) zug(c); }; g.append(d); }
 }
 function neu(){ mode = $("#modus").value; level = $("#stufe").value; human = +$("#farbe").value; $("#kiopts").hidden = mode !== "ki"; b = Array.from({length:H}, () => Array(W).fill(0)); turn = 1; over = false; last = -1; render(); next(); }
 $("#neu").onclick = neu; $("#modus").onchange = () => $("#kiopts").hidden = $("#modus").value !== "ki";
