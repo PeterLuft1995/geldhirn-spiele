@@ -8,7 +8,11 @@ const ls = { get(k){ try { return localStorage.getItem(k); } catch(e){ return nu
 let token = ls.get(TK), name = ls.get(NK), data = {};
 try { data = JSON.parse(ls.get("gh-spielkonto-data") || "{}"); } catch(e){ data = {}; }
 function keep(){ ls.set("gh-spielkonto-data", JSON.stringify(data)); }
-async function call(path, body){
+let kette = Promise.resolve();
+function call(path, body){ // Aufrufe nacheinander, damit sich Speichervorgänge nicht überschreiben
+  const p = kette.then(() => roh(path, body)); kette = p.catch(() => {}); return p;
+}
+async function roh(path, body){
   const r = await fetch(API + path, {method: body ? "POST" : "GET", headers: Object.assign({"Content-Type":"application/json"}, token ? {Authorization:"Bearer " + token} : {}), body: body ? JSON.stringify(body) : undefined});
   const j = await r.json().catch(() => ({fehler:"Keine Verbindung"})); if (!r.ok) throw new Error(j.fehler || "Fehler"); return j;
 }
