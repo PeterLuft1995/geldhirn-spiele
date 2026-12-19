@@ -1,0 +1,108 @@
+.sp-wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.sp-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 14px}
+.sp-bar label{display:flex;flex-direction:column;font-size:.85rem;font-weight:600;color:#334155;gap:4px}
+.sp-bar select{padding:10px 12px;border-radius:10px;border:1px solid #CBD5E1;font-size:1rem;background:#fff;min-width:150px}
+.gbtn{background:#0A4DB0;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:1rem;cursor:pointer}
+.gbtn.alt{background:#E2E8F0;color:#0B1F45}
+.gbtn:hover{filter:brightness(1.08)}
+.sp-status{font-weight:700;font-size:1.08rem;color:#0B1F45;background:#FFF7D6;border-left:4px solid #F5B301;padding:10px 14px;border-radius:8px;margin:0 0 12px;min-height:1.4em}
+.sp-game{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.sp-side{flex:1 1 240px;min-width:220px;font-size:.95rem;color:#334155}
+.sp-side h3{margin:.2em 0 .4em;font-size:1.05rem;color:#0B1F45}
+.sp-cap{font-size:1.6rem;min-height:1.6em;letter-spacing:2px}
+.sp-moves{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;max-height:160px;overflow:auto;background:#F8FAFC;border-radius:8px;padding:8px;word-break:break-word}
+/* Schach / Dame Brett */
+.brett{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:min(92vw,520px);aspect-ratio:1;border:6px solid #0B1F45;border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(11,31,69,.25);touch-action:manipulation;user-select:none}
+.fld{position:relative;min-width:0;min-height:0;overflow:hidden;border:0;padding:0;margin:0;display:flex;align-items:center;justify-content:center;cursor:pointer;font:inherit}
+.fld.lt{background:#EEF2F7}.fld.dk{background:#5B7BB0}
+.fld.sel{box-shadow:inset 0 0 0 4px #F5B301}
+.fld.last{background-image:linear-gradient(rgba(245,179,1,.35),rgba(245,179,1,.35))}
+.fld.chk{background:radial-gradient(circle,#ff5a5a 0,#ff5a5a55 60%,transparent 75%)}
+.fld.hit::after{content:"";width:28%;height:28%;border-radius:50%;background:rgba(11,31,69,.35)}
+.fld.hitcap::after{content:"";position:absolute;inset:6%;border-radius:50%;border:4px solid rgba(11,31,69,.4)}
+.pc{font-size:min(9vw,52px);line-height:1;pointer-events:none}
+.pc.w{color:#fff;-webkit-text-stroke:1.4px #0B1F45;text-shadow:0 2px 3px rgba(0,0,0,.3)}
+.pc.b{color:#111827;text-shadow:0 1px 2px rgba(255,255,255,.3)}
+.co{position:absolute;font-style:normal;font-size:.62rem;font-weight:700;opacity:.75;pointer-events:none}
+.co.r{top:2px;left:3px}.co.f{bottom:1px;right:4px}
+.fld.lt .co{color:#5B7BB0}.fld.dk .co{color:#EEF2F7}
+.stein{width:78%;height:78%;border-radius:50%;pointer-events:none;display:flex;align-items:center;justify-content:center;font-size:min(5vw,26px);font-weight:900}
+.stein.w{background:radial-gradient(circle at 35% 30%,#fff,#E2E8F0 60%,#94A3B8);box-shadow:0 3px 0 #94A3B8,0 4px 6px rgba(0,0,0,.35);color:#B45309}
+.stein.b{background:radial-gradient(circle at 35% 30%,#475569,#1E293B 60%,#0F172A);box-shadow:0 3px 0 #000,0 4px 6px rgba(0,0,0,.4);color:#F5B301}
+.sp-promo{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#fff;border-radius:14px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;flex-wrap:wrap;gap:8px;z-index:50;max-width:90vw}
+.sp-promo b{flex-basis:100%}
+.sp-promo .pc{font-size:28px}
+/* Mühle */
+.muehle{width:min(92vw,520px);aspect-ratio:1;background:#F3E3C3;border:6px solid #0B1F45;border-radius:12px;box-shadow:0 8px 24px rgba(11,31,69,.25);touch-action:manipulation;user-select:none}
+.muehle svg{width:100%;height:100%;display:block}
+.mp{cursor:pointer}
+.mp .dot{fill:#0B1F45}
+.mp.ziel .ring{fill:rgba(10,77,176,.25);stroke:#0A4DB0;stroke-width:.6}
+.mp.weg .ring{fill:none;stroke:#DC2626;stroke-width:1.2;stroke-dasharray:2 1.2}
+.mp.sel .ring{fill:none;stroke:#F5B301;stroke-width:1.4}
+.vorrat{display:flex;flex-wrap:wrap;gap:4px;min-height:22px}
+.vorrat i{width:18px;height:18px;border-radius:50%;display:inline-block}
+.vorrat i.w{background:#fff;border:2px solid #94A3B8}.vorrat i.b{background:#1E293B}
+/* Übersicht */
+.sp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:8px 0 26px}
+.sp-card{display:block;background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:22px;text-decoration:none;color:#0B1F45;box-shadow:0 4px 14px rgba(11,31,69,.08);transition:transform .15s}
+.sp-card:hover{transform:translateY(-3px)}
+.sp-card .ico{font-size:2.6rem;line-height:1}
+.sp-card h2{margin:.35em 0 .2em;font-size:1.3rem}
+.sp-card p{margin:0;color:#475569}
+.sp-card span.go{display:inline-block;margin-top:12px;font-weight:800;color:#0A4DB0}
+.sp-hint{background:#F1F5F9;border-radius:12px;padding:14px 16px;color:#334155;font-size:.95rem}
+@media(max-width:600px){.sp-bar select{min-width:0;flex:1}.sp-bar label{flex:1 1 45%}}
+/* Design „Geld“: Euro-Bullen gegen Bitcoin-Bären */
+.muenze{position:relative;width:84%;height:84%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:min(6.2vw,32px);line-height:1;pointer-events:none;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.muenze.w{background:radial-gradient(circle at 35% 30%,#FFF6C8,#F5C542 55%,#C99A16);border:3px solid #0A4DB0;box-shadow:0 3px 0 #0A3D91,0 4px 6px rgba(0,0,0,.35)}
+.muenze.b{background:radial-gradient(circle at 35% 30%,#FFD29A,#F7931A 55%,#B5640A);border:3px solid #3B1F00;box-shadow:0 3px 0 #3B1F00,0 4px 6px rgba(0,0,0,.4)}
+.muenze[data-cur]::after{content:attr(data-cur);position:absolute;right:-4%;bottom:-4%;width:38%;height:38%;border-radius:50%;font:900 min(2.6vw,13px)/1 Arial,sans-serif;display:flex;align-items:center;justify-content:center;color:#fff}
+.muenze.w[data-cur]::after{background:#0A4DB0}.muenze.b[data-cur]::after{background:#3B1F00}
+.muenze.plain{font:900 min(6vw,30px)/1 Arial,sans-serif}.muenze.w.plain{color:#0A3D91}.muenze.b.plain{color:#fff}
+.vorrat i.gw,.vorrat i.gb{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:900 12px/1 Arial,sans-serif;font-style:normal}
+.vorrat i.gw{background:#F5C542;color:#0A3D91;border:2px solid #0A4DB0}.vorrat i.gb{background:#F7931A;color:#fff;border:2px solid #3B1F00}
+.sp-legende{font-size:.9rem;background:#FFF;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px;line-height:1.7}
+/* Minen */
+.minen{display:grid;gap:2px;width:min(94vw,calc(var(--n,9) * 40px));background:#0B1F45;padding:4px;border-radius:10px;user-select:none;touch-action:manipulation;-webkit-touch-callout:none}
+.mz{aspect-ratio:1;border:0;border-radius:4px;background:linear-gradient(#F5C542,#E0A91C);font:800 clamp(11px,3.4vw,18px)/1 Arial,sans-serif;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;min-width:0}
+.mz.auf{background:#EEF2F7;cursor:default}.mz.boom{background:#FCA5A5}
+.gbtn.an{background:#DC2626}
+.sp-zahlen{display:flex;gap:16px;flex-wrap:wrap;font-weight:700;color:#0B1F45;margin:0 0 10px}
+/* Karten */
+.karte{position:relative;width:58px;height:84px;border-radius:8px;background:#fff;border:1px solid #94A3B8;box-shadow:0 2px 4px rgba(0,0,0,.2);color:#111827;font-family:Arial,sans-serif;padding:0;flex:0 0 auto;cursor:pointer}
+.karte b{position:absolute;top:4px;left:6px;font-size:17px;line-height:1}
+.karte i{position:absolute;top:22px;left:6px;font-style:normal;font-size:15px}
+.karte em{position:absolute;right:6px;bottom:4px;font-style:normal;font-size:30px;line-height:1}
+.karte.rot{color:#DC2626}.karte.joker{background:linear-gradient(135deg,#FFF7D6,#FDE68A)}.karte.joker b{font-size:30px;top:14px;left:12px}.karte.joker i{top:56px;left:8px;font-size:12px;font-weight:700}
+.karte.zu{background:repeating-linear-gradient(45deg,#0A4DB0 0 6px,#0B3D91 6px 12px);border:3px solid #fff;outline:1px solid #0B1F45;display:flex;align-items:center;justify-content:center;font-size:24px}
+.karte.gewaehlt{transform:translateY(-12px);box-shadow:0 0 0 3px #F5B301,0 6px 10px rgba(0,0,0,.3)}
+.karte.passt{box-shadow:0 0 0 2px #16A34A,0 2px 4px rgba(0,0,0,.2)}
+.hand{display:flex;flex-wrap:wrap;gap:6px;padding:14px 6px 8px;min-height:100px;background:#0F5132;border-radius:12px}
+.tischfeld{background:#14663E;border-radius:14px;padding:12px;color:#fff;margin-bottom:10px}
+.tischfeld .spieler{display:inline-block;margin:0 14px 8px 0}.spieler.dran b{color:#FFD54A}
+.faecher{display:flex}.faecher .karte{width:30px;height:44px;margin-right:-14px;border-width:2px;font-size:12px}
+.mitte{display:flex;gap:12px;align-items:center;margin:10px 0}.mitte-info{font-size:.9rem;line-height:1.4}
+.rotx{color:#DC2626}
+.meldung{display:flex;gap:0;padding:4px 6px;margin:0 8px 8px 0;background:rgba(255,255,255,.08);border:2px dashed transparent;border-radius:10px;cursor:pointer;flex-wrap:nowrap}
+.meldung .karte{width:40px;height:58px;margin-right:-14px}.meldung .karte em{font-size:20px}.meldung .karte i{display:none}.meldung .karte b{font-size:14px}.meldung .karte.joker b{font-size:20px;top:12px;left:6px}.meldung .karte.joker i{display:none}
+.meldung.anlegbar{border-color:#FFD54A}.meldung.neu{background:rgba(255,213,74,.18)}
+.tisch{display:flex;flex-wrap:wrap;min-height:30px}.tisch .leer{margin:0;opacity:.7}
+@media(max-width:600px){.karte{width:48px;height:70px}.karte em{font-size:24px}.karte b{font-size:15px}}
+.sp-hinweis-geld{background:#FEF2F2;border-left:4px solid #DC2626;padding:10px 14px;border-radius:8px;font-size:.9rem;margin:14px 0}
+.meldung .karte{margin-right:-8px}.meldung .karte i{display:block;top:20px;left:5px;font-size:14px}.meldung .karte em{display:none}
+.muenze.eigen{border:3px solid rgba(0,0,0,.35);box-shadow:0 3px 0 rgba(0,0,0,.35),0 4px 6px rgba(0,0,0,.35);font-weight:900}
+.muenze.eigen[data-cur]::after{background:#F5B301;font-size:min(2.4vw,12px)}
+.vorrat i.ge{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-style:normal;border:2px solid rgba(0,0,0,.3)}
+/* Dialoge (Konto, Figuren) */
+.kd-hinter{position:fixed;inset:0;background:rgba(11,31,69,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:14px}
+.kd-hinter[hidden]{display:none}
+.kd{background:#fff;border-radius:16px;padding:20px;max-width:440px;width:100%;max-height:92vh;overflow:auto;color:#0B1F45;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.kd h2{margin:0 0 .4em}.kd label{display:block;font-weight:700;margin:10px 0 0;font-size:.92rem}
+.kd input:not([type=color]){display:block;width:100%;padding:11px 12px;border:1px solid #CBD5E1;border-radius:10px;font-size:1rem;margin-top:4px;box-sizing:border-box}
+.kd input[type=color]{display:block;width:70px;height:40px;border:0;margin-top:4px;padding:0;background:none}
+.kd-k{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.kd-f{color:#DC2626;font-weight:700;min-height:1.2em;margin:8px 0 0}
+.kd-klein{font-size:.8rem;color:#64748B;margin-top:12px}.kd-r{font-size:.9rem}
+.fig-s{border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;margin:10px 0}.fig-s legend{font-weight:800;padding:0 4px}
+.fig-vor{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;border:3px solid rgba(0,0,0,.3);float:right}
+.fig-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.fig-chips button{font-size:20px;border:1px solid #E2E8F0;background:#F8FAFC;border-radius:8px;padding:3px 5px;cursor:pointer}
