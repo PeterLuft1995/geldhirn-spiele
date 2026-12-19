@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://spiele.geldhirn.de/sitemap.xml

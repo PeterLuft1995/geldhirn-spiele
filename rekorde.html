@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rekorde & Bestenlisten | Geldhirn Spiele</title><meta name="description" content="Die Bestenlisten der Geldhirn Spiele: schnellste Geld-Minen-Zeiten, meiste Mau-Mau- und Rommé-Siege."><link rel="canonical" href="https://spiele.geldhirn.de/rekorde.html">
+<meta name="theme-color" content="#0A4DB0"><link rel="icon" href="https://geldhirn.de/assets/icons/favicon-32.png">
+<meta property="og:title" content="Rekorde & Bestenlisten | Geldhirn Spiele"><meta property="og:description" content="Die Bestenlisten der Geldhirn Spiele: schnellste Geld-Minen-Zeiten, meiste Mau-Mau- und Rommé-Siege."><meta property="og:image" content="https://geldhirn.de/assets/og/_start.png">
+<link rel="stylesheet" href="assets/hub.css?v=4"><link rel="stylesheet" href="assets/spiele.css?v=4">
+<script src="assets/konto.js?v=4"></script>
+</head><body>
+<header class="hub-kopf"><div class="hub-wrap"><a class="hub-marke" href="index.html"><span>🎲</span> <b><span class="gelb">Geld</span>hirn</b> Spiele</a>
+<nav><a href="index.html">Alle Spiele</a><a href="rekorde.html">🏆 Rekorde</a><button type="button" class="gbtn" id="konto-knopf">👤 Anmelden</button></nav></div></header>
+<header class="page-header"><div class="container"><p class="eyebrow">Bestenlisten</p><h1>🏆 Rekorde</h1><p>Mit Spielkonto landen deine besten Ergebnisse hier – auf allen Geräten.</p></div></header>
+<main><section class="section"><div class="container"><div class="sp-cards" id="listen"></div></div></section></main>
+<footer class="hub-fuss"><div class="hub-wrap"><p><b>Geldhirn Spiele</b> – kostenlos, ohne Download. Ein Spielkonto für alle Seiten.</p>
+<p class="hub-netz"><a href="https://geldhirn.de">Geldhirn – Rechner &amp; Ratgeber</a><a href="https://vermieterentlastung.de">Vermieterentlastung</a><a href="https://plauschpartner.de">Plauschpartner</a><a href="https://geldhirn.de/impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></p>
+<p class="hub-klein">© 2026 Peter Luft, Schmalkalden · Alle Spiele sind eigene Umsetzungen klassischer, frei spielbarer Spielideen.</p></div></footer>
+<script>
+const L=[["minen-leicht","Geld-Minen leicht","s",1],["minen-mittel","Geld-Minen mittel","s",1],["minen-schwer","Geld-Minen schwer","s",1],["maumau-siege","Mau-Mau Siege","",0],["romme-siege","Rommé Siege","",0]];
+const box=document.getElementById("listen");
+L.forEach(async([k,t,u])=>{const d=document.createElement("div");d.className="sp-card";d.innerHTML="<h2>"+t+"</h2><ol class='bl'><li>lädt …</li></ol>";box.append(d);
+const l=window.GHKonto?await GHKonto.top(k):[];d.querySelector("ol").innerHTML=l.length?l.map(x=>"<li><b>"+x.n.replace(/[<>&]/g,"")+"</b> – "+x.w+(u?" "+u:"")+"</li>").join(""):"<li>Noch kein Eintrag – sei die/der Erste!</li>";});
+</script>
+<script>window.goatcounter={path:function(p){return location.host+p}}</script><script data-goatcounter="https://geldhirn.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
