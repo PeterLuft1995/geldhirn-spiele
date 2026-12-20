@@ -3,7 +3,7 @@
 "use strict";
 const $ = s => document.querySelector(s);
 const T = window.THREE;
-const GROESSE = 64, HOEHE = 48, SPEICHER = "gh-baukasten-welt";
+let GROESSE = 64; const HOEHE = 48, SPEICHER = "gh-baukasten-welt", PMETA = "gh-baukasten-projekte", PDATEN = i => "gh-baukasten-p" + (i + 1), PANZ = 5;
 const wrap = $("#welt"), say = t => $("#status").textContent = t;
 
 /* ---------- Pixel-Texturen (eigener Klötzchen-Look) ---------- */
@@ -48,7 +48,11 @@ const cam = new T.PerspectiveCamera(55, 1, .1, 500);
 scene.add(new T.HemisphereLight("#ffffff", "#5b6b48", .9)); const sonne = new T.DirectionalLight("#ffffff", 1.2); sonne.position.set(30, 60, 20); scene.add(sonne);
 const boden = new T.Mesh(new T.PlaneGeometry(GROESSE, GROESSE), (() => { const t = tex(rausch(["#5DA03A","#4E8F2F","#68AE43","#57983A"], 31)); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(GROESSE, GROESSE); return new T.MeshLambertMaterial({map:t}); })());
 boden.rotation.x = -Math.PI / 2; scene.add(boden);
-const raster = new T.GridHelper(GROESSE, GROESSE, "#3E7A28", "#3E7A28"); raster.position.y = .002; raster.material.transparent = true; raster.material.opacity = .25; scene.add(raster);
+let raster = null;
+function feldSetzen(g){ GROESSE = g; boden.geometry.dispose(); boden.geometry = new T.PlaneGeometry(g, g); boden.material.map.repeat.set(g, g);
+  if (raster){ scene.remove(raster); raster.geometry.dispose(); } raster = new T.GridHelper(g, g, "#3E7A28", "#3E7A28"); raster.position.y = .002; raster.material.transparent = true; raster.material.opacity = .25; scene.add(raster);
+  scene.fog.near = Math.max(70, g * .9); scene.fog.far = Math.max(150, g * 2.2); cam.far = Math.max(500, g * 3); cam.updateProjectionMatrix(); }
+feldSetzen(GROESSE);
 const geo = new T.BoxGeometry(1, 1, 1), gruppe = new T.Group(); scene.add(gruppe);
 const vorschau = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1.02, 1.02, 1.02)), new T.LineBasicMaterial({color:"#ffffff"})); vorschau.visible = false; scene.add(vorschau);
 
@@ -66,8 +70,17 @@ function weg(x, y, z, merken){
   if (merken) { verlauf.push(["-", x, y, z, m.userData.t]); speichernBald(); } return true;
 }
 function rueckgaengig(){ const v = verlauf.pop(); if (!v) return say("Nichts mehr rückgängig zu machen."); if (v[0] === "+") weg(v[1], v[2], v[3]); else setze(v[1], v[2], v[3], v[4]); speichernBald(); zeichne(); }
+/* ---------- Projekte (5 Speicherplätze) ---------- */
+let projekt = 0, meta = null;
+function metaLaden(){ try { meta = JSON.parse(localStorage.getItem(PMETA) || "null"); } catch(e){}
+  if (!meta || !Array.isArray(meta.liste)) meta = {aktiv:0, liste:Array.from({length:PANZ}, (_, i) => ({name:"Projekt " + (i + 1), g:64, n:0}))};
+  try { const alt = localStorage.getItem(SPEICHER); if (alt && !localStorage.getItem(PDATEN(0))){ const d = JSON.parse(alt); localStorage.setItem(PDATEN(0), JSON.stringify({g:64, steine:d})); meta.liste[0].n = d.length; localStorage.removeItem(SPEICHER); } } catch(e){}
+  projekt = Math.min(PANZ - 1, Math.max(0, meta.aktiv | 0)); }
+function metaSpeichern(){ try { localStorage.setItem(PMETA, JSON.stringify(meta)); } catch(e){} }
 let spT; function speichernBald(){ clearTimeout(spT); spT = setTimeout(speichern, 400); $("#anzahl").textContent = welt.size; }
-function speichern(){ try { localStorage.setItem(SPEICHER, JSON.stringify([...welt.values()].map(m => [m.userData.x, m.userData.y, m.userData.z, m.userData.t]))); } catch(e){} }
+function speichern(){ const steine = [...welt.values()].map(m => [m.userData.x, m.userData.y, m.userData.z, m.userData.t]);
+  try { localStorage.setItem(PDATEN(projekt), JSON.stringify({g:GROESSE, steine, sp:[+SP.x.toFixed(2), +SP.y.toFixed(2), +SP.z.toFixed(2)]})); } catch(e){ say("Speicher voll – das Projekt ist zu groß, um es im Browser zu speichern."); }
+  meta.liste[projekt].n = steine.length; meta.liste[projekt].g = GROESSE; metaSpeichern(); projektListe(); }
 function leeren(){ for (const m of [...welt.values()]) gruppe.remove(m); welt.clear(); verlauf = []; }
 function startwelt(){ // kleiner Baum und ein Häuschen als Anregung
   for (let y = 0; y < 4; y++) setze(-6, y, -4, 3);
@@ -77,11 +90,18 @@ function startwelt(){ // kleiner Baum und ein Häuschen als Anregung
   setze(6, 2, 0, 6);
   for (let x = 1; x <= 7; x++) for (let z = -3; z <= 3; z++) setze(x, 4, z, 11);
 }
-function laden(){ let d = null; try { d = JSON.parse(localStorage.getItem(SPEICHER) || "null"); } catch(e){} if (d && d.length) d.forEach(([x, y, z, t]) => setze(x, y, z, t)); else startwelt(); $("#anzahl").textContent = welt.size; }
+function laden(i){
+  clearTimeout(spT);
+  let d = null; try { d = JSON.parse(localStorage.getItem(PDATEN(i)) || "null"); } catch(e){}
+  leeren(); const g = d && d.g ? d.g : meta.liste[i].g || 64; feldSetzen(g); projekt = i; meta.aktiv = i; metaSpeichern();
+  if (d && d.steine) d.steine.forEach(([x, y, z, t]) => setze(x, y, z, t)); else if (i === 0 && !d) startwelt();
+  SP.gesetzt = false; SP.x = 0; SP.y = 0; SP.z = 6; if (d && d.sp){ [SP.x, SP.y, SP.z] = d.sp; SP.gesetzt = true; }
+  ziel.set(0, 2, 0); abst = Math.min(Math.max(34, g * .55), 140); $("#anzahl").textContent = welt.size; $("#feldgroesse").value = String(g); $("#pname").value = meta.liste[i].name; projektListe(); if (typeof figurZeigen === "function") figurZeigen(); }
+function projektListe(){ const sel = $("#projekt"); sel.innerHTML = ""; meta.liste.forEach((p, i) => { const o = document.createElement("option"); o.value = i; o.textContent = (i + 1) + ". " + p.name + (p.n ? " (" + p.n + " Steine)" : " – leer"); sel.append(o); }); sel.value = String(projekt); }
 
 /* ---------- Kamera (Drehen, Zoomen, Verschieben) ---------- */
 const ziel = new T.Vector3(0, 2, 0); let dreh = .75, neig = .62, abst = 34;
-function kamera(){ neig = Math.max(.08, Math.min(1.5, neig)); abst = Math.max(4, Math.min(110, abst));
+function kamera(){ neig = Math.max(.08, Math.min(1.5, neig)); abst = Math.max(4, Math.min(Math.max(110, GROESSE * 1.6), abst));
   cam.position.set(ziel.x + abst * Math.cos(neig) * Math.sin(dreh), ziel.y + abst * Math.sin(neig), ziel.z + abst * Math.cos(neig) * Math.cos(dreh)); cam.lookAt(ziel); zeichne(); }
 function verschieben(dx, dy){ const f = abst / 600; const r = new T.Vector3(Math.cos(dreh), 0, -Math.sin(dreh)), v = new T.Vector3(Math.sin(dreh), 0, Math.cos(dreh)); ziel.addScaledVector(r, -dx * f).addScaledVector(v, -dy * f); ziel.x = Math.max(-GROESSE/2, Math.min(GROESSE/2, ziel.x)); ziel.z = Math.max(-GROESSE/2, Math.min(GROESSE/2, ziel.z)); kamera(); }
 
@@ -210,7 +230,15 @@ function waehle(t){ typ = t; document.querySelectorAll(".bk-stein").forEach((b, 
 const pal = $("#palette"); B.forEach((b, i) => { const k = document.createElement("button"); k.type = "button"; k.className = "bk-stein" + (i === 0 ? " an" : ""); k.title = b.n + (i < 9 ? " (Taste " + (i + 1) + ")" : ""); k.innerHTML = "<span>" + ICON[i] + "</span><small>" + b.n + "</small>"; k.onclick = () => waehle(i); pal.append(k); });
 document.querySelectorAll("[data-modus]").forEach(b => b.onclick = () => setModus(b.dataset.modus));
 $("#undo").onclick = rueckgaengig;
-$("#leeren").onclick = () => { if ($("#leeren").dataset.sicher !== "1"){ $("#leeren").dataset.sicher = "1"; $("#leeren").textContent = "Wirklich alles löschen?"; setTimeout(() => { $("#leeren").dataset.sicher = ""; $("#leeren").textContent = "🗑️ Neue Welt"; }, 3000); return; } leeren(); speichern(); $("#anzahl").textContent = 0; $("#leeren").dataset.sicher = ""; $("#leeren").textContent = "🗑️ Neue Welt"; say("Neue, leere Welt. Viel Spaß beim Bauen!"); zeichne(); };
+$("#projekt").onchange = () => { const i = +$("#projekt").value; if (laufen) laufenAn(false); speichern(); laden(i); kamera(); say("📁 " + meta.liste[i].name + " geöffnet (" + GROESSE + "×" + GROESSE + " Felder)."); };
+$("#pname").addEventListener("input", () => { meta.liste[projekt].name = $("#pname").value.trim().slice(0, 24) || "Projekt " + (projekt + 1); metaSpeichern(); projektListe(); });
+$("#pname").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
+let feldBestaetigt = 0;
+$("#feldgroesse").onchange = () => { const g = +$("#feldgroesse").value; const h = g / 2, raus = [...welt.values()].filter(m => Math.abs(m.userData.x + .5) >= h || Math.abs(m.userData.z + .5) >= h);
+  if (raus.length && feldBestaetigt !== g){ feldBestaetigt = g; $("#feldgroesse").value = String(GROESSE); return say("⚠️ " + raus.length + " Steine liegen außerhalb von " + g + "×" + g + " und würden gelöscht. Zum Bestätigen die Größe nochmal auswählen."); }
+  feldBestaetigt = 0; raus.forEach(m => weg(m.userData.x, m.userData.y, m.userData.z)); verlauf = []; feldSetzen(g);
+  if (Math.abs(SP.x) > h - 1 || Math.abs(SP.z) > h - 1){ SP.x = 0; SP.z = 0; SP.y = obenFrei(0, 0); } ziel.x = Math.max(-h, Math.min(h, ziel.x)); ziel.z = Math.max(-h, Math.min(h, ziel.z)); speichern(); kamera(); say("Feldgröße jetzt " + g + "×" + g + "."); };
+$("#leeren").onclick = () => { if (laufen) laufenAn(false); if ($("#leeren").dataset.sicher !== "1"){ $("#leeren").dataset.sicher = "1"; $("#leeren").textContent = "Wirklich alles löschen?"; setTimeout(() => { $("#leeren").dataset.sicher = ""; $("#leeren").textContent = "🗑️ Neue Welt"; }, 3000); return; } leeren(); speichern(); $("#anzahl").textContent = 0; $("#leeren").dataset.sicher = ""; $("#leeren").textContent = "🗑️ Neue Welt"; say("Neue, leere Welt. Viel Spaß beim Bauen!"); zeichne(); };
 $("#hoch").onclick = () => { ziel.y = Math.min(HOEHE, ziel.y + 2); kamera(); }; $("#runter").onclick = () => { ziel.y = Math.max(0, ziel.y - 2); kamera(); };
 $("#zin").onclick = () => { abst *= .8; kamera(); }; $("#zout").onclick = () => { abst *= 1.25; kamera(); };
 $("#foto").onclick = () => { renderer.render(scene, cam); const a = document.createElement("a"); a.download = "meine-welt.png"; a.href = renderer.domElement.toDataURL("image/png"); a.click(); };
@@ -221,5 +249,5 @@ function groesse(){ const vb = document.documentElement.classList.contains("gh-v
   const h = vb ? Math.max(200, window.innerHeight - wrap.getBoundingClientRect().top - 4) : Math.max(320, Math.min(window.innerHeight * .68, 640));
   wrap.style.height = h + "px"; renderer.setSize(w, h, false); renderer.domElement.style.width = w + "px"; renderer.domElement.style.height = h + "px"; cam.aspect = w / h; cam.updateProjectionMatrix(); zeichne(); }
 window.addEventListener("resize", groesse); new MutationObserver(() => setTimeout(groesse, 50)).observe(document.documentElement, {attributes:true, attributeFilter:["class"]});
-laden(); groesse(); kamera(); setModus("bauen"); figurZeigen();
+metaLaden(); laden(projekt); groesse(); kamera(); setModus("bauen"); figurZeigen();
 })();
