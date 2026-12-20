@@ -94,7 +94,7 @@ function laden(i){
   clearTimeout(spT);
   let d = null; try { d = JSON.parse(localStorage.getItem(PDATEN(i)) || "null"); } catch(e){}
   leeren(); const g = d && d.g ? d.g : meta.liste[i].g || 64; feldSetzen(g); projekt = i; meta.aktiv = i; metaSpeichern();
-  if (d && d.steine) d.steine.forEach(([x, y, z, t]) => setze(x, y, z, t)); else if (i === 0 && !d) startwelt();
+  if (d && d.steine) d.steine.forEach(([x, y, z, t]) => setze(x, y, z, t)); else if (i === 0 && !d){ startwelt(); setTimeout(speichern, 0); }
   SP.gesetzt = false; SP.x = 0; SP.y = 0; SP.z = 6; if (d && d.sp){ [SP.x, SP.y, SP.z] = d.sp; SP.gesetzt = true; }
   ziel.set(0, 2, 0); abst = Math.min(Math.max(34, g * .55), 140); $("#anzahl").textContent = welt.size; $("#feldgroesse").value = String(g); $("#pname").value = meta.liste[i].name; projektListe(); if (typeof figurZeigen === "function") figurZeigen(); }
 function projektListe(){ const sel = $("#projekt"); sel.innerHTML = ""; meta.liste.forEach((p, i) => { const o = document.createElement("option"); o.value = i; o.textContent = (i + 1) + ". " + p.name + (p.n ? " (" + p.n + " Steine)" : " – leer"); sel.append(o); }); sel.value = String(projekt); }
