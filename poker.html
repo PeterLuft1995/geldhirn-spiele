@@ -5,13 +5,13 @@
 <meta property="og:title" content="Poker (Texas Hold’em) mit Spielgeld"><meta property="og:description" content="Texas Hold’em gegen drei Computergegner – kostenlos mit Spielgeld, ohne echtes Geld."><meta property="og:image" content="https://geldhirn.de/assets/og/_start.png">
 <link rel="stylesheet" href="assets/hub.css?v=7"><link rel="stylesheet" href="assets/spiele.css?v=7">
 <script src="assets/konto.js?v=7"></script>
-<script src="assets/thema.js?v=8"></script>
+<script src="assets/thema.js?v=9"></script>
 </head><body>
 <header class="hub-kopf"><div class="hub-wrap"><a class="hub-marke" href="index.html"><span>🎲</span> <b><span class="gelb">Geld</span>hirn</b> Spiele</a>
 <nav><a href="index.html">Alle Spiele</a><a href="rekorde.html">🏆 Rekorde</a><button type="button" class="gbtn" id="konto-knopf">👤 Anmelden</button></nav></div></header>
 <header class="page-header"><div class="container"><p class="breadcrumb"><a href="index.html">Spiele</a><span>/</span>Poker – Texas Hold’em</p><p class="eyebrow">Nur Spielgeld · kein echtes Geld</p><h1>Poker – Texas Hold’em</h1><p>Setz dich an den Tisch gegen Bulli 🐂, Bärbel 🐻 und den Sparfuchs 🦊. Zwei eigene Karten, fünf gemeinsame – das beste Blatt gewinnt den Pot.</p></div></header>
 <main id="hauptinhalt"><section class="section"><div class="container">
-<div class="chips-leiste">💰 Dein Spielgeld: <span class="chips-stand">–</span> <button type="button" class="gbtn alt chips-nachschub" hidden>🎁 Täglicher Nachschub</button> <small>Nur Spielgeld – kein echtes Geld, nicht kaufbar, keine Auszahlung, keine Gewinne.</small></div><div class="sp-bar"><label>Stärke<select id="stufe"><option value="leicht">Leicht</option><option value="mittel" selected>Mittel</option><option value="schwer">Schwer</option></select></label><button type="button" class="gbtn" id="sitzen">An den Tisch setzen (500)</button><button type="button" class="gbtn alt" id="aufstehen" hidden>Aufstehen &amp; Chips zurück</button></div><p class="sp-status" id="status" role="status" aria-live="polite"></p>
+<div class="chips-leiste">💰 Dein Spielgeld: <span class="chips-stand">–</span> <button type="button" class="gbtn alt chips-nachschub" hidden>🎁 Täglicher Nachschub</button> <small>Nur Spielgeld – kein echtes Geld, nicht kaufbar, keine Auszahlung, keine Gewinne.</small></div><div class="sp-bar"><label>Stärke<select id="stufe"><option value="leicht">Leicht</option><option value="mittel" selected>Mittel</option><option value="schwer">Schwer</option><option value="extrem">🔥 Extrem</option></select></label><button type="button" class="gbtn" id="sitzen">An den Tisch setzen (500)</button><button type="button" class="gbtn alt" id="aufstehen" hidden>Aufstehen &amp; Chips zurück</button></div><p class="sp-status" id="status" role="status" aria-live="polite"></p>
 <div class="tischfeld"><div id="gegnerbox"></div><div class="mitte" id="mitte"></div></div>
 <p><b>Deine Chips am Tisch:</b> <span id="meinstack">–</span> · <b id="meinblatt"></b></p><div class="hand" id="hand"></div>
 <div class="poker-steuer"><button type="button" class="gbtn alt" id="fold">Aussteigen</button><button type="button" class="gbtn" id="call">Mitgehen</button><input type="range" id="raisebetrag" min="20" max="500" step="5" value="20" aria-label="Erhöhen auf"><button type="button" class="gbtn" id="raise">Erhöhen auf <span id="raisewert">20</span></button></div>
@@ -25,7 +25,7 @@
 
 <script src="assets/karten.js?v=7"></script>
 <script src="assets/chips.js?v=7"></script>
-<script src="assets/poker.js?v=7"></script>
+<script src="assets/poker.js?v=9"></script>
 <script src="assets/assistent.js?v=7" data-site="spiele" defer></script>
 <script>window.goatcounter={path:function(p){return location.host+p}}</script><script data-goatcounter="https://geldhirn.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>

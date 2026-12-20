@@ -5,14 +5,14 @@
 <meta property="og:title" content="17 und 4 mit Spielgeld"><meta property="og:description" content="17 und 4 (Blackjack-Regeln) gegen die Bank – kostenlos, nur mit Spielgeld, ohne echtes Geld."><meta property="og:image" content="https://geldhirn.de/assets/og/_start.png">
 <link rel="stylesheet" href="assets/hub.css?v=7"><link rel="stylesheet" href="assets/spiele.css?v=7">
 <script src="assets/konto.js?v=7"></script>
-<script src="assets/thema.js?v=8"></script>
+<script src="assets/thema.js?v=9"></script>
 </head><body>
 <header class="hub-kopf"><div class="hub-wrap"><a class="hub-marke" href="index.html"><span>🎲</span> <b><span class="gelb">Geld</span>hirn</b> Spiele</a>
 <nav><a href="index.html">Alle Spiele</a><a href="rekorde.html">🏆 Rekorde</a><button type="button" class="gbtn" id="konto-knopf">👤 Anmelden</button></nav></div></header>
 <header class="page-header"><div class="container"><p class="breadcrumb"><a href="index.html">Spiele</a><span>/</span>17 und 4</p><p class="eyebrow">Nur Spielgeld · kein echtes Geld</p><h1>17 und 4</h1><p>Komm möglichst nah an 21, ohne dich zu überkaufen. Die Bank zieht bis 16 und bleibt ab 17 stehen. Natürliche 21 zahlt 3:2.</p></div></header>
 <main id="hauptinhalt"><section class="section"><div class="container">
 <div class="chips-leiste">💰 Dein Spielgeld: <span class="chips-stand">–</span> <button type="button" class="gbtn alt chips-nachschub" hidden>🎁 Täglicher Nachschub</button> <small>Nur Spielgeld – kein echtes Geld, nicht kaufbar, keine Auszahlung, keine Gewinne.</small></div><p class="sp-status" id="status" role="status" aria-live="polite"></p><div class="tischfeld"><p><b>Bank</b> <span id="bankwert"></span></p><div class="mitte" id="bank"></div><p><b>Du</b> <span id="ichwert"></span> · Einsatz: <span id="einsatz">–</span></p><div class="mitte" id="ich"></div></div>
-<div class="sp-bar"><button type="button" class="gbtn setz" data-e="10">Einsatz 10</button><button type="button" class="gbtn setz" data-e="25">25</button><button type="button" class="gbtn setz" data-e="50">50</button><button type="button" class="gbtn setz" data-e="100">100</button></div>
+<div class="sp-bar"><label>Bank<select id="stufe"><option value="normal">Normal</option><option value="extrem">🔥 Extrem</option></select></label><button type="button" class="gbtn setz" data-e="10">Einsatz 10</button><button type="button" class="gbtn setz" data-e="25">25</button><button type="button" class="gbtn setz" data-e="50">50</button><button type="button" class="gbtn setz" data-e="100">100</button></div>
 <div class="sp-bar"><button type="button" class="gbtn" id="karte">Karte</button><button type="button" class="gbtn alt" id="stopp">Stehen bleiben</button><button type="button" class="gbtn alt" id="doppel">Verdoppeln</button></div><p class="sp-hinweis-geld">🛈 Hier wird ausschließlich mit Spielgeld gespielt. Das Spielgeld hat keinen Wert, kann nicht gekauft und nicht ausgezahlt werden. Wenn Sie merken, dass Glücksspiel Ihnen oder Angehörigen Probleme macht: Beratung bei der BZgA unter <a href="https://www.check-dein-spiel.de" target="_blank" rel="noopener">check-dein-spiel.de</a> oder kostenlos unter 0800 1 37 27 00.</p>
 <p style="margin-top:22px"><a href="index.html">← Alle Spiele</a></p>
 </div></section></main>
@@ -22,7 +22,7 @@
 
 <script src="assets/karten.js?v=7"></script>
 <script src="assets/chips.js?v=7"></script>
-<script src="assets/siebzehn.js?v=7"></script>
+<script src="assets/siebzehn.js?v=9"></script>
 <script src="assets/assistent.js?v=7" data-site="spiele" defer></script>
 <script>window.goatcounter={path:function(p){return location.host+p}}</script><script data-goatcounter="https://geldhirn.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>
