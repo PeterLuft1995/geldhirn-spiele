@@ -95,4 +95,6 @@ html.gh-vollbild #stilpanel,html.gh-vollbild .py-balken{display:none}
 .py-ware span{font-weight:800;font-size:1.02rem}.py-ware small{color:#64748B;font-size:.78rem}.py-ware b{margin-top:4px;color:#B0307A}
 .py-ware.an{border-color:#2E9E44;background:#EFFAF1}.py-ware.teuer{opacity:.65}
 
-@media (max-width:520px){.cd-feld{width:32px;height:32px;font-size:1.1rem}.cd-pins{grid-template-columns:repeat(4,15px)!important}.cd-pin{width:15px;height:15px;font-size:9px;line-height:15px}.cd-zeile{gap:4px}}
+.cd-zeile .cd-feld{flex:0 1 38px;min-width:0;height:auto;aspect-ratio:1}
+.cd-pins{display:flex!important;gap:3px;flex:none}
+@media (max-width:520px){.cd-zeile{gap:3px;padding:4px 3px}.cd-zeile .cd-feld{font-size:1rem}.cd-pins{gap:2px}.cd-pin{width:13px;height:13px;font-size:8px;line-height:13px}.cd-nr{min-width:12px;font-size:.75rem}}

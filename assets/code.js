@@ -64,7 +64,7 @@ function render(){
       z.innerHTML = '<span class="cd-nr">' + (r + 1) + "</span>";
       const g = row ? row.g : r === rows.length ? cur : [];
       for (let i = 0; i < cfg.n; i++){ const f = document.createElement("div"); f.className = "cd-feld" + (row && row.m ? " " + (row.m[i] || "x") : ""); f.textContent = g[i] !== undefined ? SYM[g[i]] : ""; z.append(f); }
-      const p = document.createElement("div"); p.className = "cd-pins"; p.style.gridTemplateColumns = "repeat(" + cfg.n + ", 20px)";
+      const p = document.createElement("div"); p.className = "cd-pins"; 
       for (let i = 0; i < cfg.n; i++){ const q = document.createElement("span"); const m = row && row.m ? row.m[i] : ""; q.className = "cd-pin" + (m ? " " + m : row ? " x" : ""); q.textContent = m === "s" ? "✓" : m === "w" ? "↔" : row ? "✕" : ""; q.title = "Platz " + (i + 1) + ": " + (m === "s" ? "richtig" : m === "w" ? "Symbol kommt vor, aber an anderer Stelle" : row ? "kommt nicht vor" : ""); p.append(q); }
       z.append(p); b.append(z);
     }
