@@ -14,7 +14,7 @@ function bewerte(g, c){ const m = g.map((x, i) => x === c[i] ? "s" : ""), rest =
 function neu(){
   cfg = LV[$("#stufe").value]; mode = $("#modus").value; rows = []; cur = []; over = false; runde = 1; ergebnis = [];
   if (mode === "zwei"){ phase = "verstecken"; eingabe = []; say("Spieler 1: Code verdeckt eingeben (" + cfg.n + " Symbole" + (cfg.wdh ? "" : ", jedes nur einmal") + "). Spieler 2 schaut weg!"); }
-  else { phase = "raten"; code = zufallsCode(); say("Errate den Code: " + cfg.n + " Symbole aus " + cfg.f + (cfg.wdh ? " (Wiederholungen möglich)" : " (jedes nur einmal)") + ", " + cfg.v + " Versuche."); }
+  else { phase = "raten"; code = zufallsCode(); say("Errate den Code: " + cfg.n + " Symbole aus " + cfg.f + (cfg.wdh ? " (Wiederholungen möglich)" : " (jedes nur einmal)") + ", " + cfg.v + " Versuche. Hinter jedem Versuch: ✓ richtiger Platz · ↔ andere Stelle · ✕ nicht dabei."); }
   render();
 }
 function tippe(x){
@@ -33,7 +33,7 @@ function pruefe(){
   if (cur.length < cfg.n) return say("Bitte alle " + cfg.n + " Felder belegen.");
   const [s, w, m] = bewerte(cur, code); rows.push({g:cur, s, w, m}); cur = [];
   if (s === cfg.n) fertig(true); else if (rows.length >= cfg.v) fertig(false);
-  else say(s + " richtig platziert, " + w + " richtiges Symbol an falscher Stelle. Noch " + (cfg.v - rows.length) + " Versuche.");
+  else say("✓ " + s + " am richtigen Platz · ↔ " + w + " an anderer Stelle · ✕ " + (cfg.n - s - w) + " nicht dabei – noch " + (cfg.v - rows.length) + (cfg.v - rows.length === 1 ? " Versuch." : " Versuche."));
   render();
 }
 function fertig(ok){
