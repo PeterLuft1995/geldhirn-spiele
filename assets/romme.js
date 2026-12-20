@@ -38,7 +38,7 @@ function analyze(cards){
 let stock, disc, hand, ai, table, myOut, aiOut, staged, turn, phase, sel, over, level, busy, laidThisTurn, score;
 try { score = JSON.parse(localStorage.getItem("gh-romme") || '{"s":0,"n":0}'); } catch(e){ score = {s:0, n:0}; }
 const st = $("#status"); const say = t => st.textContent = t;
-function newGame(){
+function newGame(){ window.__rGen = (window.__rGen || 0) + 1;
   level = $("#stufe").value; stock = K.deck(RANKS, 2, 6); disc = []; table = []; staged = [];
   hand = stock.splice(0, 13); ai = stock.splice(0, 13); disc.push(stock.pop());
   myOut = false; aiOut = false; turn = 0; phase = "ziehen"; sel = new Set(); over = false; busy = false;
@@ -56,7 +56,7 @@ function finish(winnerMe){
 function myDraw(fromDisc){
   if (over || turn !== 0 || phase !== "ziehen") return;
   if (fromDisc){ if (!disc.length) return; hand.push(disc.pop()); say("Ablagekarte genommen. Jetzt auslegen/anlegen oder eine Karte abwerfen."); }
-  else { refill(); hand.push(stock.pop()); say("Gezogen. Jetzt auslegen/anlegen oder eine Karte abwerfen."); }
+  else { refill(); if (stock.length){ hand.push(stock.pop()); say("Gezogen. Jetzt auslegen/anlegen oder eine Karte abwerfen."); } else say("Der Stapel ist leer – ohne Ziehen weiter: auslegen/anlegen oder abwerfen."); }
   phase = "spielen"; laidThisTurn = false; sel.clear(); render();
 }
 function selected(){ return hand.filter(c => sel.has(c.id)); }
@@ -99,7 +99,7 @@ function myDiscard(){
   endTurnCheck(false);
   const c = selected()[0]; hand = hand.filter(x => x.id !== c.id); disc.push(c); sel.clear();
   if (!hand.length) return finish(true);
-  turn = 1; phase = "ziehen"; say("Computer ist dran …"); render(); setTimeout(aiTurn, 900);
+  turn = 1; phase = "ziehen"; say("Computer ist dran …"); render(); { const g = window.__rGen || 0; setTimeout(() => { if (g === (window.__rGen || 0)) aiTurn(); }, 900); }
 }
 /* ---- Computer ---- */
 function combos(arr, k, start, cur, out){ if (cur.length === k){ out.push(cur.slice()); return; } for (let i = start; i < arr.length; i++){ cur.push(arr[i]); combos(arr, k, i + 1, cur, out); cur.pop(); } }
@@ -137,7 +137,7 @@ function aiTurn(){
   // Ziehen: Ablagekarte nehmen, wenn sie eine Meldung ermöglicht
   const top = disc[disc.length - 1]; let took = false;
   if (top && level !== "leicht"){ const before = bestMelds(ai, useJ).reduce((s, x) => s + x.cs.length, 0), after = bestMelds(ai.concat(top), useJ).reduce((s, x) => s + x.cs.length, 0); if (after > before){ ai.push(disc.pop()); took = true; } }
-  if (!took){ refill(); ai.push(stock.pop()); }
+  if (!took){ refill(); if (stock.length) ai.push(stock.pop()); }
   // Auslegen
   let melds = bestMelds(ai, useJ), msg = took ? "Computer nimmt die Ablagekarte" : "Computer zieht";
   const total = melds.reduce((s, x) => s + x.v, 0);

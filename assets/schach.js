@@ -145,7 +145,7 @@ function bestMove(st, level){
   return best;
 }
 /* ---------- Oberfläche ---------- */
-let S = startPos(), mode = "zwei", level = "mittel", human = "w", sel = -1, targets = [], last = null, over = false, busy = false;
+let gen = 0; let S = startPos(), mode = "zwei", level = "mittel", human = "w", sel = -1, targets = [], last = null, over = false, busy = false;
 const boardEl = $("#brett"), statusEl = $("#status"), capW = $("#capw"), capB = $("#capb"), movesEl = $("#zuege");
 let moveList = [], snaps = [];
 function flip(){ return mode === "ki" && human === "b"; }
@@ -175,7 +175,7 @@ function after(){
   const mat = S.b.filter(p => p !== "." && p.toUpperCase() !== "K"); if (!mat.length || (mat.length === 1 && "NBnb".includes(mat[0]))){ over = true; setStatus("Remis – zu wenig Material."); render(); return; }
   setStatus(who + " ist am Zug" + (inCheck(S, S.turn) ? " – Schach!" : "") + (mode === "ki" && S.turn !== human ? " (Computer denkt …)" : ""));
   render();
-  if (mode === "ki" && S.turn !== human && !over){ busy = true; setTimeout(() => { const m = bestMove(S, level); busy = false; if (m) doMove(m); }, 350); }
+  if (mode === "ki" && S.turn !== human && !over){ busy = true; const g = gen; setTimeout(() => { if (g !== gen) return; const m = bestMove(S, level); busy = false; if (m) doMove(m); }, 350); }
 }
 function san(m){ const p = S.b[m.from].toUpperCase(); if (m.castle) return m.castle === "K" ? "0-0" : "0-0-0"; return (p === "P" ? (m.cap ? "abcdefgh"[m.from & 7] : "") : "KDTLS"["KQRBN".indexOf(p)]) + (m.cap ? "x" : "") + sqName(m.to) + (m.promo ? "=" + "DTLS"["QRBN".indexOf(m.promo)] : ""); }
 function doMove(m){
@@ -200,14 +200,14 @@ function askPromo(col){
     for (const t of "QRBN"){ const b = document.createElement("button"); b.type = "button"; b.className = "gbtn"; b.textContent = (theme === "geld" ? FUN[col][t] : GLYPH[t]) + " " + NAME[t]; b.onclick = () => { box.hidden = true; res(t); }; box.append(b); }
     box.hidden = false; });
 }
-function newGame(){
+function newGame(){ gen++;
   mode = $("#modus").value; level = $("#stufe").value; human = $("#farbe").value;
   $("#kiopts").hidden = mode !== "ki";
   S = startPos(); sel = -1; targets = []; last = null; over = false; busy = false; moveList = []; snaps = [];
   after();
 }
 $("#neu").onclick = newGame; const dsel = $("#design"); if (dsel){ for (const [v, l] of [["krypto","₿ Krypto (größte Coins)"],["aktien","📈 Aktien (größte Firmen)"]]) if (!dsel.querySelector(`option[value="${v}"]`)){ const o = document.createElement("option"); o.value = v; o.textContent = l; dsel.append(o); } dsel.value = theme; dsel.onchange = () => { theme = dsel.value; try { localStorage.setItem("gh-spiele-design", theme); } catch(e){} if (window.GHThema){ GHThema.set(theme === "krypto" || theme === "aktien" ? theme : "standard"); } render(); }; } $("#modus").onchange = () => { $("#kiopts").hidden = $("#modus").value !== "ki"; };
-$("#zurueck").onclick = () => {
+$("#zurueck").onclick = () => { if (busy) return; gen++;
   if (busy || !snaps.length) return; let n = mode === "ki" ? (S.turn === human ? 2 : 1) : 1; if (n > snaps.length) n = snaps.length;
   let snap; for (let k = 0; k < n; k++) snap = snaps.pop(); const o = JSON.parse(snap);
   S.b = o.b; S.turn = o.turn; S.cas = o.cas; S.ep = o.ep; S.half = o.half; last = o.last; moveList = o.moveList; over = false; sel = -1; targets = []; after();

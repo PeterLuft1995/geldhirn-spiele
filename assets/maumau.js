@@ -14,8 +14,8 @@ function canPlay(c){
   if (c.r === "B") return top().r !== "B";
   const suit = wish || top().s; return c.s === suit || (!wish && c.r === top().r);
 }
-function take(n, p){ for (let i = 0; i < n; i++){ if (!stock.length){ const t = pile.pop(); stock = K.shuffle(pile); pile = [t]; } if (!stock.length) return; P[p].hand.push(stock.pop()); } }
-function newGame(){
+function take(n, p){ let k = 0; for (let i = 0; i < n; i++){ if (!stock.length && pile.length > 1){ const t = pile.pop(); stock = K.shuffle(pile); pile = [t]; } if (!stock.length) return k; P[p].hand.push(stock.pop()); k++; } return k; }
+function newGame(){ window.__mmGen = (window.__mmGen || 0) + 1;
   nGeg = +$("#gegner").value; level = $("#stufe").value;
   stock = K.deck(RANKS); P = [{name:"Du", hand:[]}];
   for (let i = 0; i < nGeg; i++) P.push({name:NAMES[i], hand:[]});
@@ -36,7 +36,8 @@ function play(p, idx, wishSuit){
 }
 function drawTurn(p){
   if (draw2){ take(draw2, p); say(P[p].name + (p ? " zieht " : " ziehst ") + draw2 + " Karten (7er)."); draw2 = 0; next(); render(); loop(); return; }
-  take(1, p); const c = P[p].hand[P[p].hand.length - 1];
+  if (!take(1, p)){ say("Keine Karte mehr zum Ziehen – " + (p ? P[p].name + " setzt aus." : "du setzt aus.")); next(); render(); loop(); return; }
+  const c = P[p].hand[P[p].hand.length - 1];
   if (p === 0){ if (canPlay(c)){ say("Du hast " + K.SNAME[c.s] + " " + c.r + " gezogen – du kannst sie legen oder „Weiter“ tippen."); mustPassAfterDraw = true; render(); return; } say("Gezogen. Passt nicht – weiter geht's."); next(); render(); loop(); return; }
   if (canPlay(c)){ aiPlayIdx(p, P[p].hand.length - 1); return; }
   say(P[p].name + " zieht eine Karte."); next(); render(); loop();
@@ -55,7 +56,7 @@ function aiMove(p){
   }
   aiPlayIdx(p, pick[1]);
 }
-function loop(){ if (over || turn === 0) return; busy = true; setTimeout(() => { busy = false; aiMove(turn); }, 900); }
+function loop(){ if (over || turn === 0) return; busy = true; const g = window.__mmGen || 0; setTimeout(() => { if (g !== (window.__mmGen || 0)) return; busy = false; aiMove(turn); }, 900); }
 function askWish(){
   return new Promise(res => { const b = $("#wunsch"); b.innerHTML = "<b>Welche Farbe wünschst du dir?</b>";
     for (const s of K.SUITS){ const x = document.createElement("button"); x.type = "button"; x.className = "gbtn alt" + (K.red(s) ? " rotx" : ""); x.textContent = s + " " + K.SNAME[s]; x.onclick = () => { b.hidden = true; res(s); }; b.append(x); }

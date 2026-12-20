@@ -19,7 +19,7 @@ function punkte(k, d){
 function total(b){ let o = 0, u = 0; for (const [k] of F){ const v = b[k] || 0; if (k[0] === "e") o += v; else u += v; } return {o, bonus: o >= 63 ? 35 : 0, u, sum: o + (o >= 63 ? 35 : 0) + u}; }
 let dice, hold, wurf, B, turn, over, einsatz = 0, busy = false;
 const st = $("#status"), say = t => st.textContent = t;
-function neu(){
+function neu(){ window.__wGen = (window.__wGen || 0) + 1; busy = false;
   einsatz = +$("#einsatzwahl").value;
   if (einsatz && !G.take(einsatz)) return say("Nicht genug Spielgeld für diesen Einsatz.");
   B = [{}, {}]; turn = 0; over = false; runde();
@@ -55,14 +55,14 @@ function haltenKI(){
   return dice.map(x => x >= 5);
 }
 function ki(){
-  if (over) return; const lv = $("#stufe").value;
+  if (over) return; const g0 = window.__wGen || 0; const lv = $("#stufe").value;
   const step = () => {
     for (let i = 0; i < 5; i++) if (!hold[i]) dice[i] = 1 + Math.floor(Math.random() * 6); wurf++; render();
     if (wurf < 3 && !(punkte("f5", dice) && B[1].f5 === undefined)){ hold = lv === "leicht" && Math.random() < .5 ? dice.map(() => Math.random() < .4) : haltenKI(); if (hold.every(x => x) && wurf < 3){ /* fertig */ } else { render(); return setTimeout(step, 700); } }
     const k = lv === "leicht" && Math.random() < .3 ? F.map(f => f[0]).find(k => B[1][k] === undefined) : bestFeld(1, dice);
-    say("Computer trägt " + F.find(f => f[0] === k)[1] + " ein: " + punkte(k, dice) + " Punkte."); setTimeout(() => eintragen(1, k), 900);
+    say("Computer trägt " + F.find(f => f[0] === k)[1] + " ein: " + punkte(k, dice) + " Punkte."); setTimeout(() => { if (g0 === (window.__wGen || 0)) eintragen(1, k); }, 900);
   };
-  say("Computer würfelt …"); setTimeout(step, 500);
+  say("Computer würfelt …"); setTimeout(() => { if (g0 === (window.__wGen || 0)) step(); }, 500);
 }
 function render(){
   const w = $("#wuerfelfeld"); w.innerHTML = "";

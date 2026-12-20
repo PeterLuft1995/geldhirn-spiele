@@ -58,7 +58,7 @@ function bestMove(st, level){
   return best;
 }
 /* ---------- Oberfläche ---------- */
-let S = startPos(), mode = "zwei", level = "mittel", human = "w", sel = -1, pending = null, over = false, busy = false, hist = [], last = [];
+let gen = 0, passCount = 0; let S = startPos(), mode = "zwei", level = "mittel", human = "w", sel = -1, pending = null, over = false, busy = false, hist = [], last = [];
 const statusEl = $("#status"), svg = $("#muehle-svg");
 const X = v => 6 + v * 14.67;
 function render(){
@@ -87,12 +87,20 @@ function render(){
 }
 function after(){
   sel = -1; pending = null; const who = S.turn === "w" ? "Weiß" : "Schwarz";
+  const zuWenig = S.hand[S.turn] === 0 && S.onB[S.turn] < 3;
+  if (!zuWenig && !moves(S).length){ // blockiert: aussetzen statt verlieren
+    const T = {b:S.b, turn:opp(S.turn), hand:S.hand, onB:S.onB};
+    if (!moves(T).length || passCount >= 2){ over = true; statusEl.textContent = "Beide können nicht mehr ziehen – unentschieden."; render(); return; }
+    if (mode === "ki" && S.turn !== human){ statusEl.textContent = who + " kann nicht ziehen und setzt aus."; render(); const g = gen; busy = true; setTimeout(() => { if (g !== gen) return; busy = false; passTurn(true); }, 900); return; }
+    statusEl.textContent = who + " kann gerade nicht ziehen – tippe „⏭ Zug überspringen“."; render(); return;
+  }
   if (lost(S)){ over = true; statusEl.textContent = who + (S.hand[S.turn] === 0 && S.onB[S.turn] < 3 ? " hat nur noch 2 Steine" : " kann nicht mehr ziehen") + " – " + (S.turn === "w" ? "Schwarz" : "Weiß") + " gewinnt! 🎉"; render(); return; }
   const ph = phase(S, S.turn), txt = {setzen:"setzt einen Stein", ziehen:"zieht einen Stein", springen:"darf springen (nur noch 3 Steine)"}[ph];
   statusEl.textContent = who + " " + txt + (mode === "ki" && S.turn !== human ? " (Computer denkt …)" : ""); render();
-  if (mode === "ki" && S.turn !== human){ busy = true; setTimeout(() => { const m = bestMove(S, level); busy = false; if (m) doMove(m); }, 450); }
+  if (mode === "ki" && S.turn !== human){ busy = true; const g = gen; setTimeout(() => { if (g !== gen) return; const m = bestMove(S, level); busy = false; if (m) doMove(m); else passTurn(true); }, 450); }
 }
-function doMove(m){ hist.push({S, last}); last = [m.to].concat(m.from >= 0 ? [] : []); S = apply(S, m); after(); }
+function passTurn(auto){ if (over || (!auto && (busy || (mode === "ki" && S.turn !== human)))) return; hist.push({S, last}); passCount++; S = {b:S.b, turn:opp(S.turn), hand:S.hand, onB:S.onB}; last = []; after(); }
+function doMove(m){ passCount = 0; hist.push({S, last}); last = [m.to].concat(m.from >= 0 ? [] : []); S = apply(S, m); after(); }
 function click(i){
   if (over || busy || (mode === "ki" && S.turn !== human)) return;
   const ms = moves(S);
@@ -105,9 +113,10 @@ function click(i){
   if (S.b[i] === S.turn && phase(S, S.turn) !== "setzen" && ms.some(m => m.from === i)) sel = i; else sel = -1;
   render();
 }
-function newGame(){ mode = $("#modus").value; level = $("#stufe").value; human = $("#farbe").value; $("#kiopts").hidden = mode !== "ki"; S = startPos(); over = false; busy = false; hist = []; last = []; after(); }
+function newGame(){ mode = $("#modus").value; level = $("#stufe").value; human = $("#farbe").value; $("#kiopts").hidden = mode !== "ki"; S = startPos(); over = false; busy = false; hist = []; last = []; gen++; passCount = 0; after(); }
 $("#neu").onclick = newGame; const dsel = $("#design"); if (dsel){ for (const [v, l] of [["krypto","₿ Krypto (größte Coins)"],["aktien","📈 Aktien (größte Firmen)"]]) if (!dsel.querySelector(`option[value="${v}"]`)){ const o = document.createElement("option"); o.value = v; o.textContent = l; dsel.append(o); } dsel.value = theme; dsel.onchange = () => { theme = dsel.value; try { localStorage.setItem("gh-spiele-design", theme); } catch(e){} if (window.GHThema){ GHThema.set(theme === "krypto" || theme === "aktien" ? theme : "standard"); } if (theme === "eigen" && window.GHFiguren) GHFiguren.editor(render); render(); }; const fb = $("#figbtn"); if (fb) fb.onclick = () => { theme = dsel.value = "eigen"; try { localStorage.setItem("gh-spiele-design", theme); } catch(e){} GHFiguren.editor(render); }; } $("#modus").onchange = () => { $("#kiopts").hidden = $("#modus").value !== "ki"; };
-$("#zurueck").onclick = () => { if (busy || !hist.length) return; let n = mode === "ki" && S.turn === human && hist.length >= 2 ? 2 : 1; let h; while (n--) h = hist.pop(); S = h.S; last = h.last; over = false; after(); };
+{ const pb = document.createElement("button"); pb.type = "button"; pb.className = "gbtn alt"; pb.id = "passen"; pb.textContent = "⏭ Zug überspringen"; pb.title = "Wenn nichts mehr geht: diesen Zug aussetzen"; pb.onclick = () => passTurn(false); $("#zurueck").after(pb); }
+$("#zurueck").onclick = () => { if (busy || !hist.length) return; gen++; passCount = 0; let n = mode === "ki" && S.turn === human && hist.length >= 2 ? 2 : 1; let h; while (n--) h = hist.pop(); S = h.S; last = h.last; over = false; after(); };
 newGame();
 window.GeldhirnMuehle = {startPos, moves, apply, bestMove, lost};
 })();
