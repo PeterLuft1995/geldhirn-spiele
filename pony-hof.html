@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pony-Hof – Pony pflegen und reiten | Geldhirn Spiele</title><meta name="description" content="Pony-Hof kostenlos im Browser: Dein eigenes Pony füttern, bürsten, waschen, schmücken und ausreiten – mit Sprüngen über Heuballen und Zäune. Für Kinder, ohne Anmeldung und ohne Werbung im Spiel."><link rel="canonical" href="https://spiele.geldhirn.de/pony-hof.html">
+<meta name="theme-color" content="#0A4DB0"><link rel="icon" href="https://geldhirn.de/assets/icons/favicon-32.png">
+<meta property="og:title" content="Pony-Hof"><meta property="og:description" content="Pony-Hof kostenlos im Browser: Dein eigenes Pony füttern, bürsten, waschen, schmücken und ausreiten – mit Sprüngen über Heuballen und Zäune. Für Kinder, ohne Anmeldung und ohne Werbung im Spiel."><meta property="og:image" content="https://geldhirn.de/assets/og/_start.png">
+<link rel="stylesheet" href="assets/hub.css?v=7"><link rel="stylesheet" href="assets/spiele.css?v=7"><link rel="stylesheet" href="assets/logik.css?v=6">
+<script src="assets/konto.js?v=7"></script>
+<script src="assets/thema.js?v=10"></script>
+</head><body>
+<header class="hub-kopf"><div class="hub-wrap"><a class="hub-marke" href="index.html"><span>🎲</span> <b><span class="gelb">Geld</span>hirn</b> Spiele</a>
+<nav><a href="index.html">Alle Spiele</a><a href="rekorde.html">🏆 Rekorde</a><button type="button" class="gbtn" id="konto-knopf">👤 Anmelden</button></nav></div></header>
+<header class="page-header"><div class="container"><p class="breadcrumb"><a href="index.html">Spiele</a><span>/</span>Pony-Hof</p><p class="eyebrow">Für Kinder · kostenlos · wird automatisch gespeichert</p><h1>Pony-Hof 🐴</h1><p>Dein eigenes Pony! Gib ihm einen Namen, füttere es, bürste das Fell, mach es mit Schleife, Krone oder Glitzerflügeln hübsch – und reite mit ihm über die Blumenwiese. Beim Ausreiten sammelst du Sterne für neue Schmuckstücke.</p></div></header>
+<main id="hauptinhalt"><section class="section"><div class="container py-container">
+<div class="sp-bar"><button type="button" class="gbtn" data-modus="stall">🏠 Stall</button><button type="button" class="gbtn alt" data-modus="ritt">🏇 Ausreiten</button><span class="py-sterne">⭐ <b id="sterne">0</b></span></div>
+<div class="py-balken"><span id="bar-hunger">🥕<b><i></i></b></span><span id="bar-durst">💧<b><i></i></b></span><span id="bar-sauber">🪮<b><i></i></b></span><span id="bar-glueck">💖<b><i></i></b></span><span id="bar-energie">⚡<b><i></i></b></span></div>
+<p class="sp-status" id="status" role="status" aria-live="polite"></p>
+<canvas id="pony" width="960" height="600" class="py-canvas" aria-label="Pony-Hof Spielfläche"></canvas>
+<div id="pflege" class="py-pflege">
+<div class="py-gruppe"><b>Füttern</b><button type="button" class="gbtn alt" data-futter="karotte">🥕 Karotte</button><button type="button" class="gbtn alt" data-futter="apfel">🍎 Apfel</button><button type="button" class="gbtn alt" data-futter="heu">🌾 Heu</button><button type="button" class="gbtn alt" data-futter="leckerli">🍬 Leckerli</button></div>
+<div class="py-gruppe"><b>Pflegen</b><button type="button" class="gbtn alt" data-tun="trinken">💧 Wasser</button><button type="button" class="gbtn alt" id="b-buerste" data-tun="buerste">🪮 Bürsten</button><button type="button" class="gbtn alt" data-tun="waschen">🫧 Waschen</button><button type="button" class="gbtn alt" data-tun="schlafen">💤 Schlafen</button></div>
+<details class="py-schrank" open><summary>🎀 Pony schmücken</summary>
+<label class="py-name">Name<input id="ponyname" type="text" maxlength="16" autocomplete="off"></label>
+<div class="py-gruppe"><b>Fell</b><span id="fellwahl" class="py-farben"></span></div>
+<div class="py-gruppe"><b>Mähne</b><span id="maehnewahl" class="py-farben"></span></div>
+<div class="py-gruppe"><b>Schmuck</b><span id="accwahl" class="py-acc"></span></div>
+<p class="sp-hint">Manche Schmuckstücke kosten Sterne ⭐ – die bekommst du beim Ausreiten.</p>
+<button type="button" class="gbtn alt" id="neupony">Neues Pony</button>
+</details>
+</div>
+<div id="rittleiste" class="py-pflege" hidden><div class="py-gruppe"><label>Strecke<select id="stufe"><option value="leicht" selected>Leicht</option><option value="mittel">Mittel</option><option value="schwer">Schwer</option><option value="extrem">🔥 Extrem</option></select></label><button type="button" class="gbtn" id="neu">Neuer Ausritt</button></div><p class="sp-hint">Springen: aufs Bild tippen, klicken oder Leertaste. In der Luft nochmal tippen = Doppelsprung! Spring über Heuballen 🟨, Zäune und Pfützen 💧 und sammle 🍎, 💖 und ⭐.</p></div>
+<p class="sp-hint" style="margin-top:12px">Tipp: Streichle dein Pony, indem du es antippst. Wenn du länger weg bist, bekommt es Hunger und Durst – aber keine Sorge, es wartet immer auf dich. 💖</p>
+<p style="margin-top:22px"><a href="index.html">← Alle Spiele</a></p>
+</div></section></main>
+<footer class="hub-fuss"><div class="hub-wrap"><p><b>Geldhirn Spiele</b> – kostenlos, ohne Download. Ein Spielkonto für alle Seiten.</p>
+<p class="hub-netz"><a href="https://geldhirn.de">Geldhirn – Rechner &amp; Ratgeber</a><a href="https://vermieterentlastung.de">Vermieterentlastung</a><a href="https://plauschpartner.de">Plauschpartner</a><a href="https://geldhirn.de/impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></p>
+<p class="hub-klein">© 2026 Peter Luft, Schmalkalden · Alle Spiele sind eigene Umsetzungen klassischer, frei spielbarer Spielideen.</p></div></footer>
+
+<script src="assets/pony.js?v=1"></script>
+<script src="assets/assistent.js?v=7" data-site="spiele" defer></script>
+<script>window.goatcounter={path:function(p){return location.host+p}}</script><script data-goatcounter="https://geldhirn.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
