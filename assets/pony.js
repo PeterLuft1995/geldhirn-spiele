@@ -8,7 +8,7 @@ const KEY = "gh-pony";
 const FELL = [["#FFFFFF","Weiß"],["#F6D7E6","Rosa"],["#D9C2F0","Flieder"],["#C9A27A","Hellbraun"],["#8B5A3C","Braun"],["#F2E3C6","Creme"],["#A9A9B3","Grau"],["#3B3B45","Rappe"]];
 const MAEHNE = [["#FF7EB6","Pink"],["#9B6BFF","Lila"],["#5EC8FF","Himmelblau"],["#FFD54A","Gold"],["#FFFFFF","Weiß"],["#3B2A20","Dunkelbraun"],["#FF8A3D","Orange"],["regenbogen","Regenbogen"]];
 const ACC = [["schleife","🎀 Schleife",0],["sattel","🐎 Sattel",0],["blumen","🌸 Blumenkranz",15],["decke","🧣 Decke",20],["krone","👑 Krone",30],["fluegel","🪽 Glitzerflügel",50],["horn","✨ Glitzerhorn",40]];
-const START = {stil:{maehne:"offen", schweif:"offen", gamaschen:"", schabracke:"#FF9EC7", halfter:"#FF4FA0", hut:false}, reiterin:{haut:"#F6D3B8", frisur:"zopf", haar:"#7A4A2A", augen:"#5B8C3A", oben:"jacke", obenF:"#3A5BD9", unten:"reithose", untenF:"#F2EFE8", stiefel:"#2B2B33", helm:true, helmF:"#1F2A44", lippe:"#E2557A", lid:"#B68CFF", rouge:true, wimpern:true, ohrringe:false, brille:false}, hind:[], name:"Sternchen", fell:"#FFFFFF", maehne:"#FF7EB6", acc:{schleife:true}, frei:["schleife","sattel"], hunger:70, durst:70, sauber:80, glueck:75, energie:90, sterne:10, dreck:[], ts:Date.now(), ritte:0};
+const START = {stil:{maehne:"offen", schweif:"offen", gamaschen:"", schabracke:"#FF9EC7", halfter:"#FF4FA0", hut:false}, reiterin:{haut:"#F6D3B8", frisur:"zopf", haar:"#7A4A2A", augen:"#5B8C3A", oben:"jacke", obenF:"#3A5BD9", unten:"reithose", untenF:"#F2EFE8", stiefel:"#2B2B33", helm:true, helmF:"#1F2A44", lippe:"#E2557A", lid:"#B68CFF", rouge:true, wimpern:true, ohrringe:false, brille:false}, hind:[], taler:0, shop:[], aufgaben:0, name:"Sternchen", fell:"#FFFFFF", maehne:"#FF7EB6", acc:{schleife:true}, frei:["schleife","sattel"], hunger:70, durst:70, sauber:80, glueck:75, energie:90, sterne:10, dreck:[], ts:Date.now(), ritte:0};
 let P; try { P = Object.assign({}, JSON.parse(JSON.stringify(START)), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e){ P = JSON.parse(JSON.stringify(START)); }
 P.stil = Object.assign({}, START.stil, P.stil); P.reiterin = Object.assign({}, START.reiterin, P.reiterin); P.hind = P.hind || [];
 const speichern = () => { P.ts = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(P)); } catch(e){} };
@@ -36,7 +36,7 @@ function pony(x, y, s, o){
     const gr = g.createLinearGradient(-16, 0, 16, 0); gr.addColorStop(0, dunkler(fell, hinten ? .7 : .86)); gr.addColorStop(.45, hinten ? dunkler(fell, .82) : fell); gr.addColorStop(1, dunkler(fell, hinten ? .68 : .84));
     g.fillStyle = gr; g.strokeStyle = rand; g.lineWidth = 3; g.beginPath(); g.moveTo(-18, 0); g.quadraticCurveTo(-21, 40, -12, 64); g.lineTo(-11, 100); g.lineTo(11, 100); g.lineTo(12, 64); g.quadraticCurveTo(20, 38, 18, 0); g.closePath(); g.fill(); g.stroke();
     if (P.stil.gamaschen){ g.fillStyle = P.stil.gamaschen; g.beginPath(); g.roundRect(-14, 58, 28, 42, 6); g.fill(); g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 2; for (let k = 0; k < 3; k++){ g.beginPath(); g.moveTo(-13, 66 + k * 11); g.lineTo(13, 62 + k * 11); g.stroke(); } }
-    g.fillStyle = "#5A3A2C"; g.beginPath(); g.moveTo(-13, 98); g.lineTo(13, 98); g.lineTo(17, 116); g.lineTo(-16, 116); g.closePath(); g.fill(); g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(-9, 101, 6, 11); g.restore(); };
+    g.fillStyle = P.acc.goldhufe ? "#F2C230" : "#5A3A2C"; g.beginPath(); g.moveTo(-13, 98); g.lineTo(13, 98); g.lineTo(17, 116); g.lineTo(-16, 116); g.closePath(); g.fill(); g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(-9, 101, 6, 11); g.restore(); };
   bein(-66, 0, true); bein(64, 1.6, true); bein(-42, 3.1, false); bein(88, 4.7, false);
   // Hals (hinter dem Körper)
   { const ng = g.createLinearGradient(60, -300, 140, -150); ng.addColorStop(0, fell); ng.addColorStop(1, dunkler(fell, .88)); g.save(); g.translate(0, kopfY * .5); g.fillStyle = ng; g.strokeStyle = rand; g.lineWidth = 4; g.beginPath(); g.moveTo(38, -186); g.quadraticCurveTo(78, -272, 124, -300); g.lineTo(168, -262); g.quadraticCurveTo(132, -214, 112, -128); g.closePath(); g.fill(); g.stroke(); g.restore(); }
@@ -45,7 +45,9 @@ function pony(x, y, s, o){
     g.fillStyle = "rgba(255,255,255,.28)"; g.beginPath(); g.ellipse(-25, -186 + atem, 52, 14, -0.12, 0, 7); g.fill(); }
   // Decke / Sattel
   if (P.acc.decke){ g.fillStyle = "#7C5CFF"; g.beginPath(); g.roundRect(-75, -205 + atem, 120, 85, 18); g.fill(); g.strokeStyle = "#FFD54A"; g.lineWidth = 6; g.setLineDash([2, 10]); g.stroke(); g.setLineDash([]); }
-  if (P.acc.sattel){ g.fillStyle = P.stil.schabracke; g.beginPath(); g.roundRect(-62, -212 + atem, 100, 66, 14); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 4; g.beginPath(); g.roundRect(-56, -206 + atem, 88, 54, 10); g.stroke(); g.fillStyle = "#B5462F"; g.beginPath(); g.ellipse(-10, -205 + atem, 48, 18, 0, 0, 7); g.fill(); g.fillStyle = "#8E3322"; g.beginPath(); g.roundRect(-14, -200 + atem, 10, 60, 4); g.fill(); g.fillStyle = "#C9C9C9"; g.beginPath(); g.roundRect(-18, -142 + atem, 18, 8, 3); g.fill(); }
+  if (P.acc.sattel){ g.fillStyle = P.stil.schabracke; g.beginPath(); g.roundRect(-62, -212 + atem, 100, 66, 14); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 4; g.beginPath(); g.roundRect(-56, -206 + atem, 88, 54, 10); g.stroke(); g.fillStyle = P.acc.goldsattel ? "#E0A800" : "#B5462F"; g.beginPath(); g.ellipse(-10, -205 + atem, 48, 18, 0, 0, 7); g.fill(); g.fillStyle = "#8E3322"; g.beginPath(); g.roundRect(-14, -200 + atem, 10, 60, 4); g.fill(); g.fillStyle = "#C9C9C9"; g.beginPath(); g.roundRect(-18, -142 + atem, 18, 8, 3); g.fill(); }
+  if (P.acc.sternendecke){ g.fillStyle = "#1E2A6E"; g.beginPath(); g.roundRect(-80, -208 + atem, 128, 90, 18); g.fill(); g.fillStyle = "#FFD54A"; [[-60,-185],[-30,-160],[0,-190],[20,-150],[-50,-140],[30,-180]].forEach(([sx, sy], k) => { g.font = (k % 2 ? 14 : 18) + "px system-ui"; g.fillText(k === 2 ? "🌙" : "★", sx, sy + atem); }); }
+  if (P.acc.glitzerfell) for (let k = 0; k < 12; k++){ const sx = -90 + (k * 53) % 190, sy = -190 + (k * 37) % 80, z = 3 + 3 * Math.abs(Math.sin(t * 3 + k)); g.fillStyle = k % 2 ? "#fff" : "#FFB3E0"; g.beginPath(); g.moveTo(sx, sy - z * 2); g.lineTo(sx + z * .5, sy - z * .5); g.lineTo(sx + z * 2, sy); g.lineTo(sx + z * .5, sy + z * .5); g.lineTo(sx, sy + z * 2); g.lineTo(sx - z * .5, sy + z * .5); g.lineTo(sx - z * 2, sy); g.lineTo(sx - z * .5, sy - z * .5); g.closePath(); g.fill(); }
   // Dreck
   (o.dreck || []).forEach(d => { g.globalAlpha = d.a * .85; g.fillStyle = "#7A5530"; g.beginPath(); g.arc(d.x, d.y + atem, d.r, 0, 7); g.arc(d.x + d.r * .7, d.y + atem + 4, d.r * .6, 0, 7); g.fill(); g.globalAlpha = 1; });
   // Flügel
@@ -69,6 +71,7 @@ function pony(x, y, s, o){
   else if (ms === "geflochten"){ for (let i = 0; i < 12; i++){ g.fillStyle = maehnenFarbe(i); g.beginPath(); g.ellipse(116 - i * 6, -308 + i * 13, 11, 9, -0.9, 0, 7); g.fill(); g.strokeStyle = "rgba(0,0,0,.13)"; g.lineWidth = 2; g.stroke(); } }
   else if (ms === "wild"){ for (let i = 0; i < 12; i++){ g.fillStyle = maehnenFarbe(i); g.beginPath(); g.ellipse(106 - i * 7 + Math.sin(t * 2.5 + i) * 4 * (1 + lauf), -310 + i * 14, 27, 17, -0.7 + Math.sin(i) * .3, 0, 7); g.fill(); } }
   else for (let i = 0; i < 9; i++){ g.fillStyle = maehnenFarbe(i); g.beginPath(); g.ellipse(112 - i * 7 + Math.sin(t * 2 + i) * 2 * (1 + lauf), -305 + i * 17, 20, 14, -0.9, 0, 7); g.fill(); }
+  if (P.acc.blumenmaehne) for (let k = 0; k < 6; k++){ const fx = 108 - k * 8, fy = -300 + k * 22; g.fillStyle = ["#FFFFFF","#FFD54A","#FF7EB6"][k % 3]; for (let q = 0; q < 5; q++){ g.beginPath(); g.arc(fx + Math.cos(q * 1.26) * 5, fy + Math.sin(q * 1.26) * 5, 4, 0, 7); g.fill(); } g.fillStyle = "#FF9F1C"; g.beginPath(); g.arc(fx, fy, 3, 0, 7); g.fill(); }
   g.fillStyle = maehnenFarbe(2); g.beginPath(); g.ellipse(150, -310, 22, 12, 0.5, 0, 7); g.fill(); g.fillStyle = maehnenFarbe(4); g.beginPath(); g.ellipse(165, -302, 14, 9, 0.9, 0, 7); g.fill();
   // Krone
   if (P.acc.krone){ g.fillStyle = "#FFC928"; g.strokeStyle = "#D69E00"; g.lineWidth = 2; g.beginPath(); g.moveTo(122, -318); g.lineTo(122, -345); g.lineTo(134, -330); g.lineTo(145, -352); g.lineTo(156, -330); g.lineTo(168, -345); g.lineTo(168, -318); g.closePath(); g.fill(); g.stroke(); g.fillStyle = "#FF5E9C"; g.beginPath(); g.arc(145, -330, 4, 0, 7); g.fill(); }
@@ -100,7 +103,9 @@ function reiterin(x, y, s, o){
   const wipp = sitzt ? Math.sin(t * 12) * (o.lauf ? 3 : 0) : Math.sin(t * 2) * 1.2;
   g.translate(0, wipp);
   // --- Haare hinten
-  const haar = F.haar, haarD = dunkler(haar, .8), kx = 4, ky = -188;
+  let haar = F.haar, haarD; const kx = 4, ky = -188;
+  if (haar === "regenbogen"){ const hg = g.createLinearGradient(-60, -240, 40, -80); ["#FF5E7E","#FF9F43","#FFD54A","#4CD97B","#4FA8FF","#9B6BFF"].forEach((c, i) => hg.addColorStop(i / 5, c)); haar = hg; haarD = "#9B6BFF"; } else haarD = dunkler(haar, .8);
+  if (F.umhang){ const ug = g.createLinearGradient(-60, -130, -40, 60); ug.addColorStop(0, "#FF7EB6"); ug.addColorStop(1, "#9B6BFF"); g.fillStyle = ug; g.beginPath(); g.moveTo(-26, -126); g.quadraticCurveTo(-70 - Math.sin(t * 3) * 6 - (o.lauf ? 20 : 0), -40, -78 - (o.lauf ? 30 : 0), sitzt ? 20 : 70); g.lineTo(-10, sitzt ? 10 : 60); g.lineTo(20, -126); g.closePath(); g.fill(); g.fillStyle = "#fff"; for (let k = 0; k < 4; k++){ g.font = "12px system-ui"; g.fillText("✦", -50 + k * 8, -60 + k * 26); } }
   g.fillStyle = haar;
   if (F.frisur === "offen"){ rr(-54, -226, 72, 150, 30); g.fill(); g.fillStyle = haarD; rr(-50, -140, 30, 60, 14); g.fill(); }
   if (F.frisur === "locken") for (let i = 0; i < 14; i++){ const a = Math.PI * .55 + i * .19; g.fillStyle = i % 2 ? haar : haarD; g.beginPath(); g.arc(kx + Math.cos(a) * 52, ky + Math.sin(a) * 50 + (i > 7 ? (i - 7) * 7 : 0), 17, 0, 7); g.fill(); }
@@ -118,12 +123,13 @@ function reiterin(x, y, s, o){
     if (F.unten === "rock"){ g.fillStyle = F.untenF; g.beginPath(); g.moveTo(-30, -24); g.lineTo(34, -24); g.lineTo(52, 56); g.lineTo(-46, 56); g.closePath(); g.fill(); g.fillStyle = "rgba(255,255,255,.35)"; for (let k = 0; k < 4; k++){ g.fillRect(-36 + k * 22, 6, 4, 46); } }
   }
   // --- Oberkörper
-  const top = F.obenF, topD = dunkler(top, .8);
+  const top = F.oben === "glitzer" ? "#E86BC8" : F.obenF, topD = dunkler(top, .8);
   { const tg = g.createLinearGradient(-34, 0, 34, 0); tg.addColorStop(0, dunkler(top, .85)); tg.addColorStop(.6, top); tg.addColorStop(1, dunkler(top, .92)); g.fillStyle = tg; } g.strokeStyle = topD; g.lineWidth = 3; g.beginPath(); g.moveTo(-30, -122); g.quadraticCurveTo(-4, -134, 26, -122); g.lineTo(34, 4); g.lineTo(-34, 4); g.closePath(); g.fill(); g.stroke();
   if (F.oben === "jacke"){ g.fillStyle = "#fff"; g.beginPath(); g.moveTo(-6, -126); g.lineTo(18, -126); g.lineTo(8, -98); g.closePath(); g.fill(); g.fillStyle = "#FFD54A"; for (let k = 0; k < 3; k++){ g.beginPath(); g.arc(12, -86 + k * 26, 3.5, 0, 7); g.fill(); } g.fillStyle = topD; g.fillRect(-34, -8, 68, 10); }
   if (F.oben === "pulli"){ g.fillStyle = "rgba(255,255,255,.55)"; for (let k = 0; k < 3; k++) g.fillRect(-32, -90 + k * 28, 64, 8); }
   if (F.oben === "top"){ g.fillStyle = haut; g.beginPath(); g.moveTo(-26, -122); g.quadraticCurveTo(-4, -134, 22, -122); g.lineTo(18, -104); g.quadraticCurveTo(-4, -94, -22, -104); g.closePath(); g.fill(); g.fillStyle = "#FFFFFF"; g.font = "bold 22px system-ui"; g.fillText("♥", -9, -54); }
-  if (F.oben === "kleid"){ g.fillStyle = top; g.beginPath(); g.moveTo(-34, -10); g.lineTo(34, -10); g.lineTo(sitzt ? 70 : 54, sitzt ? 26 : 62); g.lineTo(sitzt ? -40 : -54, sitzt ? 26 : 62); g.closePath(); g.fill(); g.fillStyle = "#fff"; for (let k = 0; k < 5; k++){ g.beginPath(); g.arc(-40 + k * 22, sitzt ? 20 : 52, 4, 0, 7); g.fill(); } }
+  if (F.oben === "kleid" || F.oben === "glitzer"){ g.fillStyle = top; g.beginPath(); g.moveTo(-34, -10); g.lineTo(34, -10); g.lineTo(sitzt ? 70 : 54, sitzt ? 26 : 62); g.lineTo(sitzt ? -40 : -54, sitzt ? 26 : 62); g.closePath(); g.fill(); g.fillStyle = "#fff"; for (let k = 0; k < 5; k++){ g.beginPath(); g.arc(-40 + k * 22, sitzt ? 20 : 52, 4, 0, 7); g.fill(); } }
+  if (F.oben === "glitzer"){ for (let k = 0; k < 14; k++){ const sx = -30 + (k * 37) % 64, sy = -110 + (k * 53) % (sitzt ? 130 : 170), z = 1.5 + 2 * Math.abs(Math.sin(t * 4 + k)); g.fillStyle = k % 3 ? "#fff" : "#FFE27A"; g.beginPath(); g.arc(sx, sy, z, 0, 7); g.fill(); } }
   // --- Arm
   const aermel = F.oben === "top" ? haut : top;
   g.save(); g.translate(4, -112);
@@ -146,14 +152,17 @@ function reiterin(x, y, s, o){
   g.strokeStyle = hautD; g.lineWidth = 2.5; g.beginPath(); g.moveTo(45, -184); g.lineTo(49, -174); g.lineTo(44, -172); g.stroke();
   if (F.rouge){ g.fillStyle = "rgba(255,110,150,.35)"; g.beginPath(); g.ellipse(26, -170, 10, 6, 0, 0, 7); g.fill(); }
   g.fillStyle = F.lippe; g.beginPath(); g.ellipse(36, -158, 8, 4.2, 0.1, 0, 7); g.fill(); g.strokeStyle = dunkler(F.lippe, .75); g.lineWidth = 1.5; g.beginPath(); g.moveTo(29, -158); g.quadraticCurveTo(36, -155, 43, -159); g.stroke();
-  if (F.brille){ g.strokeStyle = "#3A2A6A"; g.lineWidth = 3; g.beginPath(); g.arc(ex + 1, ey, 15, 0, 7); g.stroke(); g.beginPath(); g.moveTo(ex - 14, ey - 2); g.lineTo(-6, ey - 4); g.stroke(); }
+  if (F.herzbrille){ g.fillStyle = "rgba(255,79,160,.35)"; g.strokeStyle = "#FF2D8A"; g.lineWidth = 3; const hz = (hx, hy) => { g.beginPath(); g.moveTo(hx, hy + 12); g.bezierCurveTo(hx - 22, hy - 2, hx - 12, hy - 18, hx, hy - 8); g.bezierCurveTo(hx + 12, hy - 18, hx + 22, hy - 2, hx, hy + 12); g.closePath(); g.fill(); g.stroke(); }; hz(ex + 1, ey); g.beginPath(); g.moveTo(ex - 15, ey - 4); g.lineTo(-6, ey - 4); g.stroke(); }
+  if (F.brille && !F.herzbrille){ g.strokeStyle = "#3A2A6A"; g.lineWidth = 3; g.beginPath(); g.arc(ex + 1, ey, 15, 0, 7); g.stroke(); g.beginPath(); g.moveTo(ex - 14, ey - 2); g.lineTo(-6, ey - 4); g.stroke(); }
   // --- Haare vorne / Kappe
   g.fillStyle = haar;
   if (F.frisur === "kurz"){ g.beginPath(); g.moveTo(-44, -150); g.quadraticCurveTo(-56, -215, -6, -238); g.quadraticCurveTo(42, -240, 50, -205); g.quadraticCurveTo(28, -214, 12, -204); g.quadraticCurveTo(-14, -196, -18, -160); g.closePath(); g.fill(); }
   else { g.beginPath(); g.moveTo(-46, -160); g.quadraticCurveTo(-54, -226, -4, -238); g.quadraticCurveTo(44, -240, 50, -206); g.quadraticCurveTo(34, -218, 18, -208); g.quadraticCurveTo(4, -214, -6, -204); g.quadraticCurveTo(-20, -198, -22, -168); g.closePath(); g.fill(); }
   if (F.frisur === "zoepfe"){ for (let k = 0; k < 6; k++){ g.fillStyle = k % 2 ? haar : haarD; g.beginPath(); g.ellipse(-8 + k * 0.5, -160 + k * 13, 10, 8, -.3, 0, 7); g.fill(); } g.fillStyle = "#FF4FA0"; g.beginPath(); g.arc(-6, -84, 6, 0, 7); g.fill(); }
   if (F.frisur === "offen"){ g.fillStyle = haar; rr(-26, -200, 18, 90, 9); g.fill(); }
+  if (F.tiara && !F.helm){ g.fillStyle = "#F2C230"; g.strokeStyle = "#C99A00"; g.lineWidth = 2; g.beginPath(); g.moveTo(-30, -226); g.lineTo(-22, -250); g.lineTo(-10, -232); g.lineTo(2, -262); g.lineTo(14, -232); g.lineTo(26, -250); g.lineTo(32, -224); g.quadraticCurveTo(0, -214, -30, -226); g.fill(); g.stroke(); g.fillStyle = "#FF4FA0"; g.beginPath(); g.arc(2, -238, 5, 0, 7); g.fill(); g.fillStyle = "#9EE6FF"; g.beginPath(); g.arc(-20, -234, 3, 0, 7); g.arc(24, -234, 3, 0, 7); g.fill(); }
   // --- Helm
+  if (F.helm && F.einhornhelm){ const hg = g.createLinearGradient(0, -230, 20, -290); hg.addColorStop(0, "#FFD54A"); hg.addColorStop(1, "#FFF6C2"); g.fillStyle = hg; g.beginPath(); g.moveTo(-6, -228); g.lineTo(14, -292); g.lineTo(18, -226); g.closePath(); g.fill(); g.strokeStyle = "#E0A800"; g.lineWidth = 2; g.stroke(); }
   if (F.helm){ g.fillStyle = F.helmF; g.beginPath(); g.ellipse(kx - 2, ky - 18, 52, 44, 0, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); g.fill(); g.fillRect(-48, ky - 22, 96, 6); g.fillStyle = dunkler(F.helmF, .7); g.beginPath(); g.ellipse(44, ky - 19, 20, 6, 0.1, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,.3)"; g.beginPath(); g.ellipse(-10, ky - 44, 18, 7, -0.3, 0, 7); g.fill();
   }
   g.restore();
@@ -427,13 +436,103 @@ function stilPanel(){
       box.append(z); }); };
   baue("#stil-reiterin", STIL.reiterin, P.reiterin); baue("#stil-pony", STIL.pony, P.stil); }
 
+/* ---------- Händler: Aufgaben lösen und Taler verdienen ---------- */
+const SHOP = [
+  ["tiara", "👑 Glitzer-Tiara", 25, "r"], ["herzbrille", "💖 Herzchenbrille", 20, "r"], ["einhornhelm", "🦄 Einhorn-Helm", 35, "r"], ["umhang", "🦸 Glitzer-Umhang", 40, "r"], ["glitzerkleid", "👗 Glitzerkleid", 45, "r-oben"], ["regenbogenhaar", "🌈 Regenbogen-Haare", 50, "r-haar"],
+  ["goldhufe", "✨ Goldene Hufe", 30, "p"], ["blumenmaehne", "🌸 Blumen in der Mähne", 25, "p"], ["sternendecke", "🌙 Sternendecke", 35, "p"], ["goldsattel", "🏆 Goldsattel", 40, "p"], ["glitzerfell", "💫 Glitzerfell", 60, "p"]];
+function shopAn(k){ const it = SHOP.find(x => x[0] === k), F = P.reiterin; if (it[3] === "p") return !!P.acc[k]; if (it[3] === "r-oben") return F.oben === "glitzer"; if (it[3] === "r-haar") return F.haar === "regenbogen"; return !!F[k]; }
+function shopUmschalten(k){ const it = SHOP.find(x => x[0] === k), F = P.reiterin, an = shopAn(k);
+  if (it[3] === "p") P.acc[k] = !an; else if (it[3] === "r-oben"){ if (an) F.oben = F.obenAlt || "kleid"; else { F.obenAlt = F.oben; F.oben = "glitzer"; } } else if (it[3] === "r-haar"){ if (an) F.haar = F.haarAlt || "#7A4A2A"; else { F.haarAlt = F.haar; F.haar = "regenbogen"; } } else { F[k] = !an; if (k === "einhornhelm" && !an) F.helm = true; if (k === "tiara" && !an) F.helm = false; } }
+function shopListe(){ const box = $("#shopliste"); box.innerHTML = "";
+  SHOP.forEach(([k, n, preis, art]) => { const hat = P.shop.includes(k), an = hat && shopAn(k), b = document.createElement("button"); b.type = "button"; b.className = "py-ware" + (an ? " an" : "") + (!hat && P.taler < preis ? " teuer" : "");
+    b.innerHTML = "<span>" + n + "</span><small>" + (art === "p" ? "fürs Pony" : "für die Reiterin") + "</small><b>" + (hat ? (an ? "✓ trägt es" : "anziehen") : "🪙 " + preis) + "</b>";
+    b.onclick = () => { if (!hat){ if (P.taler < preis){ ton("fehler"); ladenSag("Dafür brauchst du noch " + (preis - P.taler) + " Taler. Löse ein paar Aufgaben! 📚"); return; } P.taler -= preis; P.shop.push(k); shopUmschalten(k); ton("sieg"); ladenSag("Sehr schön! " + n.replace(/^\S+\s/, "") + " gehört jetzt dir. 🎉"); for (let i = 0; i < 6; i++) teil(300 + Math.random() * 360, 260 + Math.random() * 80, "glitzer"); }
+      else { shopUmschalten(k); ton("zug"); } speichern(); shopListe(); balken(); };
+    box.append(b); }); }
+let ladenText = "Hallo! Ich bin Händler Hugo. Löse Aufgaben, dann bekommst du Taler – und bei mir gibt es dafür ganz besondere Sachen!", ladenT = 0;
+function ladenSag(t){ ladenText = t; ladenT = zeit; }
+function ladenSzene(dt){
+  const sky = g.createLinearGradient(0, 0, 0, 380); sky.addColorStop(0, "#FFE3B8"); sky.addColorStop(1, "#FFF6E6"); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#E9D29B"; g.fillRect(0, 430, W, 170); g.fillStyle = "rgba(201,170,100,.35)"; for (let i = 0; i < 40; i++) g.fillRect((i * 97) % W, 445 + (i * 41) % 140, 30, 4);
+  // Stand
+  g.fillStyle = "#8C5E34"; g.fillRect(120, 160, 18, 300); g.fillRect(822, 160, 18, 300);
+  for (let i = 0; i < 12; i++){ g.fillStyle = i % 2 ? "#fff" : "#FF6F9E"; g.beginPath(); g.moveTo(100 + i * 63, 110); g.lineTo(163 + i * 63, 110); g.lineTo(163 + i * 63, 175); g.quadraticCurveTo(131 + i * 63, 200, 100 + i * 63, 175); g.closePath(); g.fill(); }
+  g.fillStyle = "#B5462F"; rr(100, 70, 760, 46, 10); g.fill(); g.fillStyle = "#fff"; g.font = "bold 30px system-ui"; g.textAlign = "center"; g.fillText("🛍️ Hugos Pony-Laden", 480, 104); g.textAlign = "left";
+  // Regal mit Waren
+  g.fillStyle = "#C98B5B"; g.fillRect(150, 250, 660, 14); g.fillRect(150, 340, 660, 14);
+  SHOP.forEach(([k, n], i) => { const x = 175 + (i % 6) * 108, y = i < 6 ? 240 : 330; g.font = "46px system-ui"; g.fillText(n.split(" ")[0], x, y + Math.sin(zeit * 2 + i) * 2); if (P.shop.includes(k)){ g.font = "18px system-ui"; g.fillText("✅", x + 34, y - 30); } });
+  // Theke
+  g.fillStyle = "#A8693F"; rr(120, 380, 720, 90, 14); g.fill(); g.fillStyle = "#8C5534"; g.fillRect(120, 380, 720, 14);
+  // Händler Hugo (eigene Figur)
+  g.save(); g.translate(560, 250 + Math.sin(zeit * 2) * 2);
+  g.fillStyle = "#3E6BB5"; rr(-60, 40, 120, 100, 30); g.fill(); g.fillStyle = "#fff"; rr(-26, 50, 52, 70, 10); g.fill();
+  g.fillStyle = "#F2C9A0"; g.beginPath(); g.arc(0, 0, 52, 0, 7); g.fill(); g.fillStyle = "#8A5A3C"; g.beginPath(); g.ellipse(0, 22, 40, 26, 0, 0, Math.PI); g.fill();
+  g.fillStyle = "#6B4430"; g.beginPath(); g.ellipse(-14, 14, 18, 8, 0.3, 0, 7); g.ellipse(14, 14, 18, 8, -0.3, 0, 7); g.fill();
+  g.fillStyle = "#2B1D14"; g.beginPath(); g.arc(-17, -8, 6, 0, 7); g.arc(17, -8, 6, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(-15, -10, 2, 0, 7); g.arc(19, -10, 2, 0, 7); g.fill();
+  g.fillStyle = "rgba(255,120,150,.4)"; g.beginPath(); g.arc(-28, 6, 8, 0, 7); g.arc(28, 6, 8, 0, 7); g.fill(); g.fillStyle = "#E89C7A"; g.beginPath(); g.arc(0, 4, 8, 0, 7); g.fill();
+  g.fillStyle = "#2E7D4F"; g.beginPath(); g.ellipse(0, -44, 64, 14, 0, 0, 7); g.fill(); rr(-36, -90, 72, 48, 12); g.fill(); g.fillStyle = "#FFD54A"; g.fillRect(-36, -56, 72, 10);
+  g.restore();
+  // Sprechblase
+  g.font = "bold 19px system-ui"; const zeilen = []; let z = ""; ladenText.split(" ").forEach(w => { if (g.measureText(z + w).width > 300){ zeilen.push(z); z = ""; } z += w + " "; }); zeilen.push(z);
+  const bh = 26 * zeilen.length + 24; g.fillStyle = "#fff"; g.strokeStyle = "#F2B8D0"; g.lineWidth = 3; rr(110, 470 - bh - 10, 340, bh, 18); g.fill(); g.stroke(); g.beginPath(); g.moveTo(440, 470 - bh + 20); g.lineTo(492, 300); g.lineTo(440, 470 - bh + 50); g.fill();
+  g.fillStyle = "#4A2A66"; zeilen.forEach((l, i) => g.fillText(l, 128, 470 - bh + 22 + i * 26));
+  g.fillStyle = "rgba(255,255,255,.9)"; rr(W - 230, 14, 216, 46, 14); g.fill(); g.fillStyle = "#4A2A66"; g.font = "bold 22px system-ui"; g.fillText("🪙 " + P.taler + " Taler", W - 210, 45);
+  teileZeichnen(dt);
+}
+/* Aufgaben */
+const WOERTER = [["Pferd","🐴"],["Apfel","🍎"],["Katze","🐱"],["Hund","🐶"],["Sonne","☀️"],["Blume","🌸"],["Haus","🏠"],["Auto","🚗"],["Baum","🌳"],["Herz","💖"],["Stern","⭐"],["Karotte","🥕"],["Fisch","🐟"],["Eis","🍦"],["Ball","⚽"],["Buch","📖"],["Mond","🌙"],["Kuchen","🍰"],["Schmetterling","🦋"],["Regenbogen","🌈"],["Krone","👑"],["Schuh","👟"],["Biene","🐝"],["Ente","🦆"],["Maus","🐭"],["Erdbeere","🍓"],["Schnecke","🐌"],["Hase","🐰"]];
+const NAMEN = ["Mia","Lea","Emma","Ben","Paul","Lina","Tom","Sophie"], PONYS = ["Luna","Sternchen","Flocke","Wolke","Blitz","Bella"];
+const FARBEN = ["rosa","blau","gelb","grün","lila","weiß","braun","rot"], ORTE = [["im Stall","Stall"],["auf der Wiese","Wiese"],["am See","See"],["im Wald","Wald"],["auf dem Reitplatz","Reitplatz"]];
+const ESSEN = [["eine Karotte","🥕 Karotte","einer Karotte"],["einen Apfel","🍎 Apfel","einem Apfel"],["Heu","🌾 Heu","Heu"],["eine Birne","🍐 Birne","einer Birne"],["ein Leckerli","🍬 Leckerli","einem Leckerli"]];
+const SIE = n => ["Ben","Paul","Tom"].includes(n) ? "er" : "sie";
+const zf = a => a[Math.floor(Math.random() * a.length)], misch = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+function optionen(richtig, pool, n){ const o = new Set([richtig]); let sch = 0; while (o.size < n && sch++ < 200) o.add(zf(pool)); return misch([...o]); }
+function rechenAufgabe(st){ let a, b, op, erg, txt;
+  const r = (x, y) => x + Math.floor(Math.random() * (y - x + 1));
+  if (st === "leicht"){ op = Math.random() < .6 ? "+" : "−"; if (op === "+"){ a = r(1, 6); b = r(1, 10 - a); erg = a + b; } else { a = r(2, 10); b = r(1, a); erg = a - b; } txt = a + " " + op + " " + b + " = ?"; if (a <= 5 && b <= 5) txt = "🍎".repeat(a) + " " + op + " " + "🍎".repeat(b) + "\n" + txt; }
+  else if (st === "mittel"){ op = Math.random() < .5 ? "+" : "−"; if (op === "+"){ a = r(3, 15); b = r(2, 20 - a); erg = a + b; } else { a = r(8, 20); b = r(2, a - 1); erg = a - b; } txt = a + " " + op + " " + b + " = ?"; }
+  else if (st === "schwer"){ const t = Math.random(); if (t < .35){ a = r(10, 70); b = r(5, 100 - a); erg = a + b; txt = a + " + " + b + " = ?"; } else if (t < .65){ a = r(30, 100); b = r(5, a - 5); erg = a - b; txt = a + " − " + b + " = ?"; } else { a = r(2, 5); b = r(2, 10); erg = a * b; txt = a + " · " + b + " = ?"; } }
+  else { const t = Math.random(); if (t < .3){ a = r(3, 10); b = r(3, 10); erg = a * b; txt = a + " · " + b + " = ?"; } else if (t < .55){ b = r(2, 10); erg = r(2, 10); a = b * erg; txt = a + " : " + b + " = ?"; } else if (t < .8){ a = r(20, 60); b = r(10, 30); const c = r(5, a + b - 5); erg = a + b - c; txt = a + " + " + b + " − " + c + " = ?"; } else { a = r(2, 9); b = r(2, 9); const c = r(1, 20); erg = a * b + c; txt = a + " · " + b + " + " + c + " = ?"; } }
+  const pool = []; for (let d = -10; d <= 10; d++) if (d && erg + d >= 0) pool.push(String(erg + d));
+  return {frage:txt, richtig:String(erg), opt:optionen(String(erg), pool, 4), art:"rechnen"}; }
+function leseAufgabe(st){
+  if (st === "leicht"){ const w = zf(WOERTER); return {frage:"Lies und klicke auf das richtige Bild:\n" + w[0], richtig:w[1], opt:optionen(w[1], WOERTER.map(x => x[1]), 4), art:"lesen", gross:true}; }
+  const n = zf(NAMEN), p = zf(PONYS.filter(x => x !== n));
+  if (st === "mittel"){ const e = zf(ESSEN); if (Math.random() < .5) return {frage:n + " füttert das Pony " + p + " mit " + e[2] + ".\nWas bekommt " + p + "?", richtig:e[1], opt:optionen(e[1], ESSEN.map(x => x[1]), 3), art:"lesen"};
+    return {frage:n + " putzt das Pony " + p + ".\nWie heißt das Pony?", richtig:p, opt:optionen(p, PONYS.concat(NAMEN), 3), art:"lesen"}; }
+  const f = zf(FARBEN), o = zf(ORTE), e = zf(ESSEN);
+  if (st === "schwer"){ const t = Math.random();
+    if (t < .34) return {frage:"Das Pony heißt " + p + ". " + p + " hat eine " + (["rosa","lila"].includes(f) ? f : f + "e") + " Mähne. " + n + " flicht ihm Zöpfe.\nWelche Farbe hat die Mähne?", richtig:f, opt:optionen(f, FARBEN, 4), art:"lesen"};
+    if (t < .67) return {frage:"Am Morgen reitet " + n + " mit " + p + " " + o[0] + ". Danach gibt es " + e[0] + ".\nWo reitet " + n + "?", richtig:o[1], opt:optionen(o[1], ORTE.map(x => x[1]), 4), art:"lesen"};
+    return {frage:n + " hat zwei Ponys: " + p + " und " + zf(PONYS.filter(x => x !== p)) + ". " + p + " ist " + f + ".\nWelches Pony ist " + f + "?", richtig:p, opt:optionen(p, PONYS, 3), art:"lesen"}; }
+  // extrem: Reihenfolge und Schlussfolgern
+  const t = Math.random(), n2 = zf(NAMEN.filter(x => x !== n));
+  if (t < .5) return {frage:"Zuerst bürstet " + n + " das Pony " + p + ". Dann gibt " + SIE(n) + " ihm Wasser. Zum Schluss reitet " + SIE(n) + " " + o[0] + ".\nWas macht " + n + " als Zweites?", richtig:"Wasser geben", opt:misch(["Wasser geben","Bürsten","Reiten","Füttern"]), art:"lesen"};
+  const a1 = 2 + Math.floor(Math.random() * 4), a2 = a1 + 1 + Math.floor(Math.random() * 3);
+  return {frage:n + " hat " + a1 + " Äpfel. " + n2 + " hat " + a2 + " Äpfel. Beide wollen die Äpfel an " + p + " verfüttern.\nWer hat mehr Äpfel?", richtig:n2, opt:misch([n, n2, "Beide gleich viele", p]), art:"lesen"};
+}
+const LOHN = {leicht:2, mittel:3, schwer:5, extrem:8};
+let A = null, serie = 0;
+function neueAufgabe(){ const st = $("#a-stufe").value, art = $("#a-art").value === "mix" ? (Math.random() < .5 ? "rechnen" : "lesen") : $("#a-art").value;
+  A = art === "rechnen" ? rechenAufgabe(st) : leseAufgabe(st); A.st = st; A.versuche = 0;
+  $("#a-frage").innerHTML = A.frage.split("\n").map((l, i, arr) => i === arr.length - 1 && A.art === "rechnen" ? "<b class='py-rechnung'>" + l + "</b>" : (A.gross && i === 1 ? "<b class='py-wort'>" + l + "</b>" : l)).join("<br>");
+  const box = $("#a-optionen"); box.innerHTML = "";
+  A.opt.forEach(o => { const b = document.createElement("button"); b.type = "button"; b.className = "py-antwort" + (A.gross ? " bild" : ""); b.textContent = o; b.onclick = () => antworten(o, b); box.append(b); });
+  $("#a-lohn").textContent = "Richtig = 🪙 " + LOHN[st] + (serie >= 4 ? " + Serienbonus" : ""); }
+function antworten(o, b){ if (!A || A.fertig) return;
+  if (o === A.richtig){ A.fertig = true; serie++; const bonus = serie % 5 === 0 ? 5 : 0, lohn = (A.versuche ? Math.max(1, LOHN[A.st] - 1) : LOHN[A.st]) + bonus; P.taler += lohn; P.aufgaben = (P.aufgaben || 0) + 1; b.classList.add("richtig"); ton("punkt"); if (bonus) ton("sieg");
+    ladenSag(zf(["Super! ", "Richtig! ", "Toll gemacht! ", "Klasse! ", "Genau! "]) + "Hier sind " + lohn + " Taler." + (bonus ? " Und 5 Bonus-Taler für 5 richtige hintereinander! 🎉" : ""));
+    for (let i = 0; i < 4; i++) teil(W - 120 + Math.random() * 60, 50, "stern"); speichern(); balken(); shopListe(); setTimeout(neueAufgabe, 1100);
+    try { if (window.GHKonto) GHKonto.score("pony-aufgaben", P.aufgaben, "max"); } catch(e){} }
+  else { A.versuche++; serie = 0; b.classList.add("falsch"); b.disabled = true; ton("fehler"); ladenSag(zf(["Fast! Versuch es nochmal. 😊", "Hmm, nicht ganz. Lies noch einmal genau.", "Probier eine andere Antwort!"])); } }
+
 /* ---------- Schleife ---------- */
 let DPR = 1;
 function hd(){ const r = cv.getBoundingClientRect(); const k = Math.min(3, Math.max(1, (r.width || W) * (window.devicePixelRatio || 1) / W)); if (Math.abs(k - DPR) > .05 || cv.width !== Math.round(W * k)){ DPR = k; cv.width = Math.round(W * k); cv.height = Math.round(H * k); grasMuster = null; } }
 window.addEventListener("resize", () => setTimeout(hd, 60)); document.addEventListener("fullscreenchange", () => setTimeout(hd, 200));
 function bild(t){ const dt = Math.min(.05, (t - (letzt || t)) / 1000); letzt = t; zeit += dt;
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingQuality = "high";
-  if (modus === "stall") stall(dt); else if (modus === "stil") stilSzene(dt); else if (modus === "karte") karteZeichnen(dt); else ritt(dt);
+  if (modus === "stall") stall(dt); else if (modus === "stil") stilSzene(dt); else if (modus === "karte") karteZeichnen(dt); else if (modus === "laden") ladenSzene(dt); else ritt(dt);
   if (Math.floor(zeit * 2) !== Math.floor((zeit - dt) * 2)) balken();
   requestAnimationFrame(bild); }
 
@@ -443,6 +542,7 @@ let streichelT = 0;
 cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); const p = pos(e); zeiger = p;
   if (modus === "ritt"){ if (R && (R.aus || R.fertig)){ rittStart(); } else springen(); return; }
   if (modus === "karte"){ if (M.bau){ M.ziehen = {x:p.x, y:p.y, cx:M.cx, cy:M.cy, bewegt:false}; } return; }
+  if (modus === "laden"){ ladenSag(zf(["Willkommen in meinem Laden!", "Schau dir die schönen Sachen an! ✨", "Mit Aufgaben verdienst du Taler!", "Ich habe heute ganz besondere Sachen für dich."])); ton("zug"); return; }
   if (modus === "stil"){ if (p.x > 420){ teil(p.x, p.y, "herz", 2); ton("punkt"); P.glueck = clamp(P.glueck + 2); } else { teil(p.x, p.y, "glitzer", 3); ton("punkt"); } return; }
   if (buerste) return buersten(p);
   if (aufPony(p.x, p.y) && !aktion){ if (zeit - streichelT > .4){ streichelT = zeit; P.glueck = clamp(P.glueck + 4); teil(p.x, p.y, "herz", 2); ton("punkt"); speichern(); balken(); if (Math.random() < .3) say(["Hihi! 💖", P.name + " schmust mit dir.", "Wieher! 🐴", P.name + " freut sich!"][Math.floor(Math.random() * 4)]); } } });
@@ -477,13 +577,14 @@ function tun(was){ if (aktion) return;
   speichern(); knoepfe(); }
 function modusSetzen(m){ modus = m; buerste = false; aktion = null; tasten.clear(); M.bau = false; if (m === "ritt"){ R = null; rittStart(); }
   else if (m === "karte"){ if (P.energie < 10){ say(P.name + " ist zu müde. Lass es erst im Stall schlafen 💤"); ton("fehler"); modus = "stall"; } else say("Reite frei herum! Steuern mit Pfeiltasten/WASD oder dem Stick, Shift = Galopp, Leertaste/⤒ = Springen. Sammle 🍎 ⭐ 💖 – und bau dir eigene Hindernisse!"); }
+  else if (m === "laden"){ shopListe(); if (!A) neueAufgabe(); say("Löse Rechen- und Leseaufgaben und verdiene Taler 🪙 – dafür gibt es bei Hugo besondere Sachen!"); }
   else if (m === "stil"){ stilPanel(); say("Mach euch hübsch! Frisuren, Kleidung und Make-up – alles wird gespeichert. 💄"); } else say("");
   knoepfe(); }
-function knoepfe(){ document.querySelectorAll("[data-modus]").forEach(b => { b.classList.toggle("an", b.dataset.modus === modus); b.classList.toggle("alt", b.dataset.modus !== modus); }); $("#pflege").hidden = modus !== "stall"; $("#rittleiste").hidden = modus !== "ritt"; $("#stilpanel").hidden = modus !== "stil"; $("#kartenleiste").hidden = modus !== "karte"; $("#py-wrap").classList.toggle("py-ritt-karte", modus === "karte" && !M.bau);
+function knoepfe(){ document.querySelectorAll("[data-modus]").forEach(b => { b.classList.toggle("an", b.dataset.modus === modus); b.classList.toggle("alt", b.dataset.modus !== modus); }); $("#pflege").hidden = modus !== "stall"; $("#rittleiste").hidden = modus !== "ritt"; $("#stilpanel").hidden = modus !== "stil"; $("#ladenpanel").hidden = modus !== "laden"; $("#kartenleiste").hidden = modus !== "karte"; $("#py-wrap").classList.toggle("py-ritt-karte", modus === "karte" && !M.bau);
   $("#b-bau").textContent = M.bau ? "🏇 Zurück zum Reiten" : "🔨 Hindernisse bauen"; $("#bauopts").hidden = !M.bau; document.querySelectorAll("[data-werkzeug]").forEach(b => { b.classList.toggle("alt", b.dataset.werkzeug !== M.werkzeug); }); const bb = $("#b-buerste"); if (bb) bb.classList.toggle("an", buerste); }
 let bT; function balkenBald(){ clearTimeout(bT); bT = setTimeout(() => { speichern(); balken(); }, 300); }
 function balken(){ [["hunger","🥕 Futter"],["durst","💧 Wasser"],["sauber","🪮 Sauber"],["glueck","💖 Glück"],["energie","⚡ Energie"]].forEach(([k, n]) => { const el = $("#bar-" + k); if (!el) return; const v = Math.round(P[k]); el.querySelector("i").style.width = v + "%"; el.querySelector("i").style.background = v < 30 ? "#FF6F61" : v < 60 ? "#FFC14D" : "#5CCB7A"; el.title = n + ": " + v + " %"; });
-  $("#sterne").textContent = P.sterne; }
+  $("#sterne").textContent = P.sterne; const tl = $("#taler"); if (tl) tl.textContent = P.taler || 0; }
 // Anziehen
 function schrank(){
   const f = $("#fellwahl"), m = $("#maehnewahl"), a = $("#accwahl"); f.innerHTML = m.innerHTML = a.innerHTML = "";
@@ -502,6 +603,7 @@ $("#b-bau").onclick = () => { M.bau = !M.bau; if (M.bau){ tasten.clear(); stick.
 $("#bautyp").onchange = () => { M.typ = $("#bautyp").value; M.werkzeug = "setzen"; knoepfe(); };
 document.querySelectorAll("[data-werkzeug]").forEach(b => b.onclick = () => { M.werkzeug = b.dataset.werkzeug; knoepfe(); });
 $("#b-allesweg").onclick = () => { const b = $("#b-allesweg"); if (b.dataset.s !== "1"){ b.dataset.s = "1"; b.textContent = "Wirklich alle abbauen?"; setTimeout(() => { b.dataset.s = ""; b.textContent = "🗑️ Alle abbauen"; }, 3000); return; } P.hind = []; speichern(); b.dataset.s = ""; b.textContent = "🗑️ Alle abbauen"; say("Alle Hindernisse abgebaut."); };
+$("#a-neu").onclick = () => { serie = 0; neueAufgabe(); }; $("#a-stufe").onchange = neueAufgabe; $("#a-art").onchange = neueAufgabe;
 $("#stufe").onchange = () => { if (modus === "ritt"){ R = null; rittStart(); } };
 $("#neu").onclick = () => { if (modus !== "ritt") modusSetzen("ritt"); else { R = null; rittStart(); } };
 $("#neupony").onclick = () => { if ($("#neupony").dataset.sicher !== "1"){ $("#neupony").dataset.sicher = "1"; $("#neupony").textContent = "Wirklich neu anfangen?"; setTimeout(() => { $("#neupony").dataset.sicher = ""; $("#neupony").textContent = "Neues Pony"; }, 3000); return; } P = JSON.parse(JSON.stringify(START)); P.ts = Date.now(); speichern(); schrank(); balken(); say("Willkommen auf dem Hof, " + P.name + "! 🐴"); $("#neupony").dataset.sicher = ""; $("#neupony").textContent = "Neues Pony"; };
