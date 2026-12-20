@@ -18,6 +18,7 @@ const maxSpieler = () => spiel().max || (art() === "duell" ? 2 : 8);
 const handler = {}, ereignis = (t, ...a) => (handler[t] || []).forEach(f => { try { f(...a); } catch(e){ console.error(e); } });
 let peer = null, hostConn = null, conns = new Map(), istHost = false, code = "", ich = "", spieler = [], runde = null, verbunden = false, origRandom = Math.random;
 let name = ""; try { name = localStorage.getItem("gh-netz-name") || ""; } catch(e){}
+if (!name && window.GHKonto && GHKonto.name) name = GHKonto.name;
 if (!name) name = "Spieler " + (1 + Math.floor(Math.random() * 90));
 
 /* ---------- Verbindung ---------- */

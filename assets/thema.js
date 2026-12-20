@@ -132,7 +132,7 @@ document.addEventListener("DOMContentLoaded", () => {
   zeig(); const leiste = main.querySelector(".sp-bar"); if (leiste) leiste.append(b); else { b.style.cssText += ";position:fixed;left:14px;bottom:64px;z-index:9998"; document.body.append(b); }
   // Online-Mehrspieler (lädt erst beim Antippen)
   const nb = document.createElement("button"); nb.type = "button"; nb.className = "gh-vb-knopf gh-netz-knopf"; nb.innerHTML = "🌐 Online"; nb.title = "Online mit anderen spielen – Raum öffnen oder mit Code beitreten";
-  const netz = () => window.GHNetz ? Promise.resolve() : new Promise((ok, f) => { const s = document.createElement("script"); s.src = "assets/netz.js?v=1"; s.onload = ok; s.onerror = f; document.head.append(s); });
+  const netz = () => window.GHNetz ? Promise.resolve() : new Promise((ok, f) => { const s = document.createElement("script"); s.src = "assets/netz.js?v=2"; s.onload = ok; s.onerror = f; document.head.append(s); });
   nb.onclick = () => netz().then(() => GHNetz.panel());
   if (leiste) leiste.append(nb); else { nb.style.cssText += ";position:fixed;left:14px;bottom:110px;z-index:9998"; document.body.append(nb); }
   if (/[?&]raum=/.test(location.search)) netz();
