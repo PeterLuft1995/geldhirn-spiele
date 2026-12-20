@@ -50,3 +50,20 @@ html.gh-vollbild [data-vb-frei] .sp-status{margin-bottom:6px;padding:6px 12px;fo
 .bk-ego .bk-sprung{display:block;position:absolute;right:18px;bottom:26px;width:72px;height:72px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(11,31,69,.45);color:#fff;font-size:2rem;touch-action:none}}
 .bk-projekte input{border:1px solid #CBD5E1;border-radius:10px;padding:10px 12px;font:inherit;width:11em;margin-left:6px}
 html.gh-vollbild .bk-projekte{display:none}
+/* Pony-Hof */
+.py-canvas{width:100%;max-width:960px;height:auto;display:block;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.12);touch-action:none;user-select:none;-webkit-user-select:none;background:#F6E2C6}
+.py-sterne{margin-left:auto;font-size:1.15rem;background:#FFF6D6;border:2px solid #FFD54A;border-radius:999px;padding:6px 14px}
+.py-balken{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 4px}
+.py-balken span{display:flex;align-items:center;gap:6px;font-size:1.25rem}
+.py-balken b{display:block;width:90px;height:14px;background:#EADCF5;border-radius:999px;overflow:hidden}.py-balken i{display:block;height:100%;width:50%;border-radius:999px;transition:width .4s}
+.py-pflege{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.py-gruppe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.py-gruppe>b{min-width:80px}
+.py-gruppe .gbtn{font-size:1.05rem;padding:11px 14px;border-radius:14px}
+#b-buerste.an,.py-acc .gbtn:not(.alt){background:#FF4FA0;color:#fff}
+.py-farben{display:flex;flex-wrap:wrap;gap:8px}
+.py-farbe{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #CBD5E1;cursor:pointer}.py-farbe.an{box-shadow:0 0 0 4px #FF4FA0}
+.py-acc{display:flex;flex-wrap:wrap;gap:8px}
+.py-schrank{background:#FFF4FA;border:2px solid #FFD1E8;border-radius:16px;padding:12px 16px}.py-schrank summary{font-weight:800;font-size:1.1rem;cursor:pointer;color:#B0307A}
+.py-schrank>*+*{margin-top:10px}
+.py-name input{margin-left:8px;border:2px solid #FFD1E8;border-radius:10px;padding:8px 10px;font:inherit;font-size:1.05rem;width:12em}
+html.gh-vollbild .py-pflege .py-schrank{display:none}
