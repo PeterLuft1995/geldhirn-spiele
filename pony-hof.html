@@ -3,15 +3,15 @@
 <title>Pony-Hof – Pony pflegen und reiten | Geldhirn Spiele</title><meta name="description" content="Pony-Hof kostenlos im Browser: Pony pflegen, Reiterin mit Frisur, Kleidung und Make-up gestalten, frei über eine große Karte reiten und eigene Hindernisse bauen. Für Kinder, ohne Anmeldung und ohne Werbung im Spiel."><link rel="canonical" href="https://spiele.geldhirn.de/pony-hof.html">
 <meta name="theme-color" content="#0A4DB0"><link rel="icon" href="https://geldhirn.de/assets/icons/favicon-32.png">
 <meta property="og:title" content="Pony-Hof"><meta property="og:description" content="Pony-Hof kostenlos im Browser: Pony pflegen, Reiterin mit Frisur, Kleidung und Make-up gestalten, frei über eine große Karte reiten und eigene Hindernisse bauen. Für Kinder, ohne Anmeldung und ohne Werbung im Spiel."><meta property="og:image" content="https://geldhirn.de/assets/og/_start.png">
-<link rel="stylesheet" href="assets/hub.css?v=7"><link rel="stylesheet" href="assets/spiele.css?v=7"><link rel="stylesheet" href="assets/logik.css?v=8">
+<link rel="stylesheet" href="assets/hub.css?v=7"><link rel="stylesheet" href="assets/spiele.css?v=7"><link rel="stylesheet" href="assets/logik.css?v=9">
 <script src="assets/konto.js?v=7"></script>
 <script src="assets/thema.js?v=10"></script>
 </head><body>
 <header class="hub-kopf"><div class="hub-wrap"><a class="hub-marke" href="index.html"><span>🎲</span> <b><span class="gelb">Geld</span>hirn</b> Spiele</a>
 <nav><a href="index.html">Alle Spiele</a><a href="rekorde.html">🏆 Rekorde</a><button type="button" class="gbtn" id="konto-knopf">👤 Anmelden</button></nav></div></header>
-<header class="page-header"><div class="container"><p class="breadcrumb"><a href="index.html">Spiele</a><span>/</span>Pony-Hof</p><p class="eyebrow">Für Kinder · kostenlos · wird automatisch gespeichert</p><h1>Pony-Hof 🐴</h1><p>Dein eigenes Pony und deine eigene Reiterin! Füttern, bürsten und waschen, Frisuren flechten, Kleidung und Make-up aussuchen – und dann frei über eine riesige Karte mit Wald, Seen und Reitplatz reiten. Baue eigene Hindernisse und spring drüber. Beim Reiten sammelst du Sterne für neuen Schmuck.</p></div></header>
+<header class="page-header"><div class="container"><p class="breadcrumb"><a href="index.html">Spiele</a><span>/</span>Pony-Hof</p><p class="eyebrow">Für Kinder · kostenlos · wird automatisch gespeichert</p><h1>Pony-Hof 🐴</h1><p>Dein eigenes Pony und deine eigene Reiterin! Füttern, bürsten und waschen, Frisuren flechten, Kleidung und Make-up aussuchen – und dann frei über eine riesige Karte mit Wald, Seen und Reitplatz reiten. Baue eigene Hindernisse und spring drüber. Beim Reiten sammelst du Sterne für neuen Schmuck – und mit Rechen- und Leseaufgaben verdienst du Taler für ganz besondere Sachen bei Händler Hugo.</p></div></header>
 <main id="hauptinhalt"><section class="section"><div class="container py-container">
-<div class="sp-bar"><button type="button" class="gbtn" data-modus="stall">🏠 Stall</button><button type="button" class="gbtn alt" data-modus="stil">💄 Schmücken</button><button type="button" class="gbtn alt" data-modus="karte">🗺️ Ausreiten</button><button type="button" class="gbtn alt" data-modus="ritt">🏆 Parcours</button><span class="py-sterne">⭐ <b id="sterne">0</b></span></div>
+<div class="sp-bar"><button type="button" class="gbtn" data-modus="stall">🏠 Stall</button><button type="button" class="gbtn alt" data-modus="stil">💄 Schmücken</button><button type="button" class="gbtn alt" data-modus="karte">🗺️ Ausreiten</button><button type="button" class="gbtn alt" data-modus="ritt">🏆 Parcours</button><button type="button" class="gbtn alt" data-modus="laden">🛍️ Händler &amp; Aufgaben</button><span class="py-sterne">⭐ <b id="sterne">0</b> · 🪙 <b id="taler">0</b></span></div>
 <div class="py-balken"><span id="bar-hunger">🥕<b><i></i></b></span><span id="bar-durst">💧<b><i></i></b></span><span id="bar-sauber">🪮<b><i></i></b></span><span id="bar-glueck">💖<b><i></i></b></span><span id="bar-energie">⚡<b><i></i></b></span></div>
 <p class="sp-status" id="status" role="status" aria-live="polite"></p>
 <div class="py-wrap" id="py-wrap"><canvas id="pony" width="960" height="600" class="py-canvas" aria-label="Pony-Hof Spielfläche"></canvas><div class="py-stick" id="py-stick" aria-label="Steuern"><div class="py-knauf" id="py-knauf"></div></div><button type="button" class="py-sprung" id="py-sprung" aria-label="Springen">⤒</button></div>
@@ -32,6 +32,15 @@
 <button type="button" class="gbtn alt" id="neupony">Neues Pony</button>
 </details>
 </div></div>
+<div id="ladenpanel" class="py-pflege" hidden>
+<div class="py-aufgabe">
+<div class="py-gruppe"><b>📚 Aufgaben</b><label>Art<select id="a-art"><option value="mix">Gemischt</option><option value="rechnen">Rechnen</option><option value="lesen">Lesen</option></select></label><label>Stufe<select id="a-stufe"><option value="leicht">Leicht (Klasse 1)</option><option value="mittel">Mittel (Klasse 2)</option><option value="schwer">Schwer (Klasse 3–4)</option><option value="extrem">🔥 Extrem</option></select></label><button type="button" class="gbtn alt" id="a-neu">↻ Andere Aufgabe</button></div>
+<p class="py-frage" id="a-frage"></p>
+<div class="py-optionen" id="a-optionen"></div>
+<p class="sp-hint" id="a-lohn"></p>
+</div>
+<details class="py-schrank" open><summary>🛍️ Hugos Laden – kaufen mit Talern</summary><div class="py-shop" id="shopliste"></div><p class="sp-hint">Gekaufte Sachen kannst du hier jederzeit an- und ausziehen.</p></details>
+</div>
 <div id="kartenleiste" class="py-pflege" hidden>
 <div class="py-gruppe"><button type="button" class="gbtn" id="b-bau">🔨 Hindernisse bauen</button><span id="bauopts" hidden style="display:contents"><label>Hindernis<select id="bautyp"><option value="steil">Steilsprung</option><option value="oxer">Oxer</option><option value="kreuz">Kreuz</option><option value="heu">Heuballen</option><option value="wasser">Wassergraben</option><option value="blumen">Blumenkasten</option><option value="mauer">Mauer</option></select></label><button type="button" class="gbtn" data-werkzeug="setzen">➕ Setzen</button><button type="button" class="gbtn alt" data-werkzeug="abreissen">✖ Abreißen</button><button type="button" class="gbtn alt" id="b-allesweg">🗑️ Alle abbauen</button></span></div>
 <p class="sp-hint">Computer: Pfeiltasten oder W/A/S/D, Shift = Galopp, Leertaste = Springen. Handy: Stick links, ⤒ rechts. Ganz nach außen drücken = Galopp. Für hohe Hindernisse brauchst du Anlauf!</p></div>
@@ -43,7 +52,7 @@
 <p class="hub-netz"><a href="https://geldhirn.de">Geldhirn – Rechner &amp; Ratgeber</a><a href="https://vermieterentlastung.de">Vermieterentlastung</a><a href="https://plauschpartner.de">Plauschpartner</a><a href="https://geldhirn.de/impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></p>
 <p class="hub-klein">© 2026 Peter Luft, Schmalkalden · Alle Spiele sind eigene Umsetzungen klassischer, frei spielbarer Spielideen.</p></div></footer>
 
-<script src="assets/pony.js?v=2"></script>
+<script src="assets/pony.js?v=3"></script>
 <script src="assets/assistent.js?v=7" data-site="spiele" defer></script>
 <script>window.goatcounter={path:function(p){return location.host+p}}</script><script data-goatcounter="https://geldhirn.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>
