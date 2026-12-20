@@ -92,3 +92,48 @@ document.addEventListener("DOMContentLoaded", () => {
   if (window.MutationObserver){ let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(passen, 200); }).observe(ziel, {childList:true, subtree:true}); }
 });
 })();
+/* Töne: einschaltbar per Knopf, Zug-Klick, Punkt, Sieg, Niederlage – alles im Browser erzeugt (keine Dateien) */
+(function(){
+"use strict";
+let an = false; try { an = localStorage.getItem("gh-ton") === "1"; } catch(e){}
+let ctx = null, master = null; const zuletzt = {};
+function audio(){ if (!ctx){ const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ctx = new A(); master = ctx.createGain(); master.gain.value = .35; master.connect(ctx.destination); } if (ctx.state === "suspended") ctx.resume(); return ctx; }
+function ton(f, start, dauer, typ, laut, bis){ const o = ctx.createOscillator(), g = ctx.createGain(); o.type = typ || "sine"; o.frequency.setValueAtTime(f, start); if (bis) o.frequency.exponentialRampToValueAtTime(bis, start + dauer);
+  g.gain.setValueAtTime(0, start); g.gain.linearRampToValueAtTime(laut || .5, start + .008); g.gain.exponentialRampToValueAtTime(.001, start + dauer); o.connect(g); g.connect(master); o.start(start); o.stop(start + dauer + .02); }
+function rauschen(start, dauer, laut, frei){ const n = Math.floor(ctx.sampleRate * dauer), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; fl.type = "bandpass"; fl.frequency.value = frei || 1800; fl.Q.value = .8; g.gain.value = laut || .4; s.connect(fl); fl.connect(g); g.connect(master); s.start(start); }
+const KLANG = {
+  zug: t => { ton(520, t, .07, "triangle", .45, 380); rauschen(t, .03, .25, 2500); },
+  punkt: t => { ton(988, t, .07, "square", .18); ton(1319, t + .07, .16, "square", .18); },
+  fehler: t => { ton(220, t, .18, "sawtooth", .18, 160); },
+  sieg: t => { [523, 659, 784, 1047].forEach((f, i) => ton(f, t + i * .11, .25, "triangle", .45)); [523, 659, 784].forEach(f => ton(f * 2, t + .5, .7, "sine", .22)); ton(1568, t + .5, .7, "triangle", .2); },
+  verloren: t => { [392, 330, 262].forEach((f, i) => ton(f, t + i * .18, .3, "sawtooth", .16, f * .97)); ton(196, t + .56, .6, "triangle", .3, 150); },
+  ende: t => { ton(659, t, .2, "triangle", .35); ton(523, t + .18, .35, "triangle", .35); },
+  setzen: t => { ton(300, t, .09, "sine", .6, 140); rauschen(t, .05, .3, 900); },
+  hauen: t => { rauschen(t, .16, .7, 700); ton(140, t, .12, "square", .12, 80); },
+  sprung: t => { ton(330, t, .12, "sine", .25, 520); },
+  schritt: t => { rauschen(t, .05, .18, 500); }
+};
+window.GHTon = function(name){ if (!an || !KLANG[name]) return; const now = performance.now(), min = name === "zug" || name === "punkt" || name === "schritt" ? 70 : 400; if (now - (zuletzt[name] || 0) < min) return;
+  if ((name === "zug") && now - (zuletzt.gross || 0) < 500) return; zuletzt[name] = now; if (["sieg","verloren","ende"].includes(name)) zuletzt.gross = now; if (!audio()) return; KLANG[name](ctx.currentTime + .01); };
+function einordnen(t){ const s = t.toLowerCase();
+  if (/computer gewinnt|bank gewinnt|gewinnt die bank|du hast verloren|verloren|leider nicht|nicht geschafft|pleite!|aus!|spiel vorbei|bombe/.test(s)) return "verloren";
+  if (/kugel weg/.test(s)) return "fehler";
+  if (/🎉|gewonnen|sieg|geknackt|gelöst|geschafft!|glückwunsch/.test(s)) return "sieg";
+  if (/unentschieden|patt|remis|gleichstand/.test(s)) return "ende";
+  if (/leider kein|falsch|ungültig|nicht erlaubt|geht nicht/.test(s)) return "fehler";
+  if (/paar gefunden|richtig|mühle!/.test(s)) return "punkt";
+  return "zug"; }
+document.addEventListener("DOMContentLoaded", () => {
+  const main = document.querySelector("main"); if (!main || /(^|\/)(index|rekorde|datenschutz)\.html$|\/$/.test(location.pathname)) return;
+  const b = document.createElement("button"); b.type = "button"; b.className = "gh-vb-knopf gh-ton-knopf";
+  const zeig = () => { b.innerHTML = an ? "🔊 Ton an" : "🔇 Ton aus"; b.title = an ? "Töne ausschalten" : "Töne einschalten"; b.setAttribute("aria-pressed", an ? "true" : "false"); b.style.background = an ? "#F5B301" : ""; b.style.color = an ? "#0B1F45" : ""; };
+  b.onclick = () => { an = !an; try { localStorage.setItem("gh-ton", an ? "1" : "0"); } catch(e){} zeig(); if (an){ audio(); window.GHTon("punkt"); } };
+  zeig(); const leiste = main.querySelector(".sp-bar"); if (leiste) leiste.append(b); else { b.style.cssText += ";position:fixed;left:14px;bottom:64px;z-index:9998"; document.body.append(b); }
+  if (main.querySelector("[data-ton-eigen]")) return; // Spiel spielt eigene Töne
+  const st = document.querySelector("#status"); let alt = st ? st.textContent : "";
+  if (st) new MutationObserver(() => { const t = st.textContent.trim(); if (!t || t === alt) return; alt = t; window.GHTon(einordnen(t)); }).observe(st, {childList:true, characterData:true, subtree:true});
+  ["#punkte", "#zuege", "#rest"].forEach(sel => { const e = document.querySelector(sel); if (!e || e.closest(".sp-bar")) return; let a = e.textContent; new MutationObserver(() => { const t = e.textContent; if (t === a) return; const z1 = parseFloat(a.replace(/\D+/g, "")) || 0, z2 = parseFloat(t.replace(/\D+/g, "")) || 0; a = t; window.GHTon(sel === "#punkte" && z2 > z1 ? "punkt" : "zug"); }).observe(e, {childList:true, characterData:true, subtree:true}); });
+  main.addEventListener("pointerdown", e => { if (e.target.closest(".sp-bar, select, label, .gh-vb-knopf, a, .sp-hint")) return; if (e.target.closest("button, canvas, svg, [class*='feld'], [class*='karte'], [class*='zelle'], .container > div")) window.GHTon("zug"); }, true);
+});
+})();

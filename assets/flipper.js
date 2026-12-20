@@ -45,7 +45,7 @@ function physik(dt){
   const v = Math.hypot(ball.vx, ball.vy); if (v > 1400){ ball.vx *= 1400/v; ball.vy *= 1400/v; }
   if (ball.y > H + 20){ balls--; if (balls <= 0){ laeuft = false; if (score > best){ best = score; try { localStorage.setItem("gh-flipper", best); } catch(e){} } if (window.GHKonto) GHKonto.score(G > 900 ? "flipper-extrem" : "flipper", score, "max"); $("#status").textContent = "Spiel vorbei: " + score.toLocaleString("de-DE") + " Punkte. Nochmal?"; } else { mult = 1; neuerBall(); $("#status").textContent = "Kugel weg! Noch " + balls + "."; } }
 }
-function punkte(p){ score += p * mult; }
+function punkte(p){ score += p * mult; if (window.GHTon) GHTon("punkt"); }
 function loop(t){
   const dt = Math.min(.033, last ? (t - last)/1000 : 0); last = t;
   if (laeuft){ if (ball.inLane && plungeHalt) plunger = Math.min(1, plunger + dt*1.2); for (let i = 0; i < 6; i++) physik(dt/6); }

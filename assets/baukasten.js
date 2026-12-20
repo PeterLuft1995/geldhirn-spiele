@@ -57,7 +57,7 @@ const welt = new Map(); let typ = 0, modus = "bauen", verlauf = [];
 const key = (x, y, z) => x + "," + y + "," + z;
 const inWelt = (x, y, z) => Math.abs(x + .5) < GROESSE / 2 && Math.abs(z + .5) < GROESSE / 2 && y >= 0 && y < HOEHE;
 function setze(x, y, z, t, merken){
-  const k = key(x, y, z); if (welt.has(k) || !inWelt(x, y, z)) return false;
+  const k = key(x, y, z); if (welt.has(k) || !inWelt(x, y, z)) return false; if (merken && laufen && imSpieler(x, y, z)) return false;
   const m = new T.Mesh(geo, B[t].m); m.position.set(x + .5, y + .5, z + .5); m.userData = {x, y, z, t}; gruppe.add(m); welt.set(k, m);
   if (merken) { verlauf.push(["+", x, y, z, t]); speichernBald(); } return true;
 }
@@ -88,16 +88,17 @@ function verschieben(dx, dy){ const f = abst / 600; const r = new T.Vector3(Math
 /* ---------- Zeigen & Klicken ---------- */
 const ray = new T.Raycaster(), maus = new T.Vector2();
 function treffer(cx, cy){
-  const r = renderer.domElement.getBoundingClientRect(); maus.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(maus, cam);
+  const r = renderer.domElement.getBoundingClientRect(); if (cx === null) maus.set(0, 0); else maus.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(maus, cam); ray.far = laufen ? 7 : Infinity;
   const h = ray.intersectObjects(gruppe.children.concat([boden]), false)[0]; if (!h) return null;
   if (h.object === boden){ const x = Math.floor(h.point.x), z = Math.floor(h.point.z); return {neu:[x, 0, z], alt:null}; }
   const d = h.object.userData, n = h.face.normal; return {neu:[d.x + Math.round(n.x), d.y + Math.round(n.y), d.z + Math.round(n.z)], alt:[d.x, d.y, d.z]};
 }
 function aktion(cx, cy, abbauen){
   const h = treffer(cx, cy); if (!h) return;
-  if (abbauen || modus === "abbauen"){ if (h.alt){ weg(...h.alt, true); hau(h.alt); } }
+  if (laufen && h.alt === null && modus !== "bauen") return;
+  if (abbauen || modus === "abbauen"){ if (h.alt){ weg(...h.alt, true); hau(h.alt); ton("hauen"); } }
   else if (modus === "pipette"){ if (h.alt){ const m = welt.get(key(...h.alt)); waehle(m.userData.t); setModus("bauen"); } }
-  else if (!setze(...h.neu, typ, true)) say(inWelt(...h.neu) ? "Da ist schon ein Baustein." : "Hier ist der Rand der Welt (" + GROESSE + "×" + GROESSE + ", " + HOEHE + " hoch).");
+  else if (setze(...h.neu, typ, true)) ton("setzen"); else if (laufen && imSpieler(...h.neu)) say("Da stehst du gerade selbst."); else say(inWelt(...h.neu) ? "Da ist schon ein Baustein." : "Hier ist der Rand der Welt (" + GROESSE + "×" + GROESSE + ", " + HOEHE + " hoch).");
   zeigeVorschau(cx, cy); zeichne();
 }
 const splitter = [];
@@ -114,10 +115,75 @@ function schritt(t){ const dt = Math.min(.05, (t - tAlt) / 1000); tAlt = t;
 function zeigeVorschau(cx, cy){ const h = treffer(cx, cy); if (!h){ vorschau.visible = false; return zeichne(); } const p = (modus === "bauen") ? h.neu : h.alt; if (!p){ vorschau.visible = false; return zeichne(); } vorschau.position.set(p[0] + .5, p[1] + .5, p[2] + .5); vorschau.material.color.set(modus === "abbauen" ? "#ff4d4d" : "#ffffff"); vorschau.visible = true; zeichne(); }
 
 /* Zeiger: 1 Finger/linke Maus = drehen, 2 Finger = zoomen + schieben, Tippen = Aktion, rechte Maus = abbauen, mittlere/Shift = schieben */
-const el = renderer.domElement, zeiger = new Map(); let start = null, bewegt = false, pinch = null;
+/* ---------- Laufen (Ego-Ansicht) ---------- */
+const el = renderer.domElement;
+let laufen = false; const ton = n => { if (window.GHTon) GHTon(n); };
+const SP = {x:0, y:0, z:6, vx:0, vy:0, vz:0, gier:0, nick:-.15, boden:false, B:.3, H:1.75, A:1.6};
+const fester = (x, y, z) => { if (y < 0) return true; const m = welt.get(key(x, y, z)); return !!m && m.userData.t !== 7; };
+function imSpieler(x, y, z){ return x + 1 > SP.x - SP.B && x < SP.x + SP.B && z + 1 > SP.z - SP.B && z < SP.z + SP.B && y + 1 > SP.y && y < SP.y + SP.H; }
+function kollidiert(px, py, pz){ for (let x = Math.floor(px - SP.B); x <= Math.floor(px + SP.B - 1e-6); x++) for (let z = Math.floor(pz - SP.B); z <= Math.floor(pz + SP.B - 1e-6); z++) for (let y = Math.floor(py); y <= Math.floor(py + SP.H - 1e-6); y++) if (fester(x, y, z)) return true;
+  return Math.abs(px) > GROESSE / 2 - SP.B || Math.abs(pz) > GROESSE / 2 - SP.B; }
+function obenFrei(x, z){ let y = 0; while (y < HOEHE && (fester(Math.floor(x), y, Math.floor(z)) || fester(Math.floor(x), y + 1, Math.floor(z)))) y++; return y; }
+// Spielfigur (eigene Klötzchenfigur) für die Draufsicht
+const figur = new T.Group(); (() => { const bx = (w, h, d, c, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshLambertMaterial({color:c})); m.position.set(x, y, z); figur.add(m); };
+  bx(.5, .7, .3, "#1E5BC6", 0, 1.05, 0); bx(.22, .7, .26, "#24324F", -.13, .35, 0); bx(.22, .7, .26, "#24324F", .13, .35, 0); bx(.18, .62, .22, "#F2C9A0", -.36, 1.08, 0); bx(.18, .62, .22, "#F2C9A0", .36, 1.08, 0);
+  bx(.44, .44, .44, "#F2C9A0", 0, 1.62, 0); bx(.48, .14, .5, "#F5B301", 0, 1.88, .03); bx(.48, .06, .2, "#F5B301", 0, 1.82, .3); bx(.07, .07, .02, "#0B1F45", -.1, 1.66, .23); bx(.07, .07, .02, "#0B1F45", .1, 1.66, .23); })();
+scene.add(figur);
+function figurZeigen(){ figur.position.set(SP.x, SP.y, SP.z); figur.rotation.y = SP.gier + Math.PI; figur.visible = !laufen; }
+const tasten = new Set(), stick = {x:0, y:0}; let springen = false;
+document.addEventListener("keydown", e => { if (!laufen || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; const k = e.key.toLowerCase(); if (["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"," ","shift"].includes(k)){ tasten.add(k); e.preventDefault(); } });
+document.addEventListener("keyup", e => tasten.delete(e.key.toLowerCase()));
+window.addEventListener("blur", () => tasten.clear());
+let tLauf = 0, schrittTon = 0;
+function laufSchritt(t){
+  if (!laufen) return; const dt = Math.min(.05, (t - (tLauf || t)) / 1000); tLauf = t;
+  let f = (tasten.has("w") || tasten.has("arrowup") ? 1 : 0) - (tasten.has("s") || tasten.has("arrowdown") ? 1 : 0) - stick.y, q = (tasten.has("d") || tasten.has("arrowright") ? 1 : 0) - (tasten.has("a") || tasten.has("arrowleft") ? 1 : 0) + stick.x;
+  const l = Math.hypot(f, q); if (l > 1){ f /= l; q /= l; }
+  const tempo = tasten.has("shift") ? 7 : 4.3, nass = welt.has(key(Math.floor(SP.x), Math.floor(SP.y + .5), Math.floor(SP.z))) && welt.get(key(Math.floor(SP.x), Math.floor(SP.y + .5), Math.floor(SP.z))).userData.t === 7;
+  const sx = Math.sin(SP.gier), cz = Math.cos(SP.gier), v = tempo * (nass ? .5 : 1);
+  const vx = (-sx * f + cz * q) * v, vz = (-cz * f - sx * q) * v;
+  if ((tasten.has(" ") || springen) && (SP.boden || nass)){ SP.vy = nass ? 4 : 8.2; SP.boden = false; if (!nass) ton("sprung"); }
+  SP.vy -= (nass ? 8 : 25) * dt; SP.vy = Math.max(SP.vy, nass ? -3 : -40);
+  let nx = SP.x + vx * dt; if (!kollidiert(nx, SP.y, SP.z)) SP.x = nx; else if (SP.boden && !kollidiert(nx, SP.y + 1.01, SP.z) && !kollidiert(SP.x, SP.y + 1.01, SP.z)) { SP.x = nx; SP.y += 1.01; } // automatisch 1 Stufe hoch
+  let nz = SP.z + vz * dt; if (!kollidiert(SP.x, SP.y, nz)) SP.z = nz; else if (SP.boden && !kollidiert(SP.x, SP.y + 1.01, nz) && !kollidiert(SP.x, SP.y + 1.01, SP.z)) { SP.z = nz; SP.y += 1.01; }
+  const ny = SP.y + SP.vy * dt; if (!kollidiert(SP.x, ny, SP.z)){ SP.y = ny; SP.boden = false; } else { if (SP.vy < 0){ SP.boden = true; SP.y = Math.ceil(ny - 1e-6) > ny ? Math.floor(ny) + (kollidiert(SP.x, Math.floor(ny) + 1, SP.z) ? 1 : 1) : Math.round(ny); while (kollidiert(SP.x, SP.y, SP.z) && SP.y < HOEHE) SP.y = Math.floor(SP.y) + 1; } SP.vy = 0; }
+  if (SP.y < -5){ SP.y = obenFrei(SP.x, SP.z); SP.vy = 0; }
+  if (SP.boden && l > .1){ schrittTon += dt * tempo; if (schrittTon > 1.7){ schrittTon = 0; ton("schritt"); } }
+  cam.position.set(SP.x, SP.y + SP.A, SP.z); cam.rotation.set(SP.nick, SP.gier, 0, "YXZ");
+  if (!touch && document.pointerLockElement === el){ const h = treffer(null); const p = h && (modus === "bauen" ? h.neu : h.alt); if (p){ vorschau.position.set(p[0] + .5, p[1] + .5, p[2] + .5); vorschau.material.color.set(modus === "abbauen" ? "#ff4d4d" : "#ffffff"); vorschau.visible = true; } else vorschau.visible = false; } else vorschau.visible = false;
+  renderer.render(scene, cam); requestAnimationFrame(laufSchritt);
+}
+const touch = matchMedia("(pointer: coarse)").matches;
+function laufenAn(an){
+  laufen = an; $("#laufen").textContent = an ? "🛰️ Draufsicht" : "🚶 Laufen"; $("#laufen").classList.toggle("an", an); $("#laufen").classList.toggle("alt", !an);
+  wrap.classList.toggle("bk-ego", an); vorschau.visible = false; zeiger.clear(); start = null; tasten.clear(); stick.x = stick.y = 0;
+  if (an){ if (!SP.gesetzt){ SP.x = ziel.x + .01; SP.z = ziel.z + 6.01; SP.gesetzt = true; } SP.y = Math.max(SP.y, 0); if (kollidiert(SP.x, SP.y, SP.z)) SP.y = obenFrei(SP.x, SP.z); SP.vy = 0; SP.gier = Math.atan2(SP.x - ziel.x, SP.z - ziel.z); cam.fov = 70; cam.updateProjectionMatrix(); figurZeigen(); tLauf = 0; requestAnimationFrame(laufSchritt);
+    say(touch ? "🚶 Laufen: Links der Stick zum Gehen, rechts wischen zum Umschauen, ⤒ zum Springen. Antippen setzt bzw. baut ab." : "🚶 Laufen: Klicke ins Bild, dann W/A/S/D gehen, Maus umschauen, Leertaste springen, Shift rennen. Linksklick = " + (modus === "abbauen" ? "abbauen" : "bauen") + ", Rechtsklick = abbauen, Esc = Maus frei.");
+  } else { if (document.pointerLockElement) document.exitPointerLock(); cam.fov = 55; cam.updateProjectionMatrix(); ziel.set(SP.x, Math.max(2, SP.y + 1), SP.z); figurZeigen(); kamera(); setModus(modus); }
+}
+// Maus: Zeiger fangen, umschauen, klicken
+el.addEventListener("mousedown", e => { if (!laufen || touch) return; if (document.pointerLockElement !== el){ el.requestPointerLock(); return; } aktion(null, null, e.button === 2); });
+document.addEventListener("mousemove", e => { if (!laufen || document.pointerLockElement !== el) return; SP.gier -= e.movementX * .0025; SP.nick = Math.max(-1.5, Math.min(1.5, SP.nick - e.movementY * .0025)); });
+// Touch: Stick links, Umschauen rechts, Tippen = Aktion
+const tz = new Map();
+el.addEventListener("pointerdown", e => { if (!laufen || e.pointerType === "mouse") return; el.setPointerCapture(e.pointerId); tz.set(e.pointerId, {x:e.clientX, y:e.clientY, sx:e.clientX, sy:e.clientY, b:false}); });
+el.addEventListener("pointermove", e => { const p = tz.get(e.pointerId); if (!laufen || !p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 8) p.b = true; if (p.b){ SP.gier -= dx * .006; SP.nick = Math.max(-1.5, Math.min(1.5, SP.nick - dy * .005)); } });
+el.addEventListener("pointerup", e => { const p = tz.get(e.pointerId); tz.delete(e.pointerId); if (!laufen || !p) return; if (!p.b) aktion(e.clientX, e.clientY, false); });
+el.addEventListener("pointercancel", e => tz.delete(e.pointerId));
+const stickEl = $("#stick"), knauf = $("#knauf"); let stickId = null, sMitte = null;
+stickEl.addEventListener("pointerdown", e => { stickId = e.pointerId; stickEl.setPointerCapture(e.pointerId); const r = stickEl.getBoundingClientRect(); sMitte = {x:r.left + r.width / 2, y:r.top + r.height / 2, r:r.width / 2}; stickBew(e); e.preventDefault(); });
+function stickBew(e){ if (e.pointerId !== stickId) return; let dx = e.clientX - sMitte.x, dy = e.clientY - sMitte.y; const d = Math.hypot(dx, dy), m = sMitte.r * .8; if (d > m){ dx *= m / d; dy *= m / d; } stick.x = dx / m; stick.y = dy / m; knauf.style.transform = "translate(" + dx + "px," + dy + "px)"; }
+stickEl.addEventListener("pointermove", stickBew);
+const stickLos = e => { if (e.pointerId !== stickId) return; stickId = null; stick.x = stick.y = 0; knauf.style.transform = ""; };
+stickEl.addEventListener("pointerup", stickLos); stickEl.addEventListener("pointercancel", stickLos);
+const spr = $("#springen"); spr.addEventListener("pointerdown", e => { springen = true; e.preventDefault(); }); ["pointerup","pointercancel","pointerleave"].forEach(ev => spr.addEventListener(ev, () => springen = false));
+$("#laufen").onclick = () => laufenAn(!laufen);
+document.addEventListener("pointerlockchange", () => { if (laufen && !document.pointerLockElement) say("Maus ist frei. Ins Bild klicken, um weiterzulaufen."); });
+
+const zeiger = new Map(); let start = null, bewegt = false, pinch = null;
 el.addEventListener("contextmenu", e => e.preventDefault());
-el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); zeiger.set(e.pointerId, {x:e.clientX, y:e.clientY}); if (zeiger.size === 1){ start = {x:e.clientX, y:e.clientY, b:e.button, s:e.shiftKey}; bewegt = false; } else { start = null; bewegt = true; } pinch = null; });
-el.addEventListener("pointermove", e => {
+el.addEventListener("pointerdown", e => { if (laufen) return; el.setPointerCapture(e.pointerId); zeiger.set(e.pointerId, {x:e.clientX, y:e.clientY}); if (zeiger.size === 1){ start = {x:e.clientX, y:e.clientY, b:e.button, s:e.shiftKey}; bewegt = false; } else { start = null; bewegt = true; } pinch = null; });
+el.addEventListener("pointermove", e => { if (laufen) return;
   const p = zeiger.get(e.pointerId);
   if (!p){ if (e.pointerType === "mouse") zeigeVorschau(e.clientX, e.clientY); return; }
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
@@ -127,11 +193,11 @@ el.addEventListener("pointermove", e => {
   if (!bewegt) return;
   if (start && (start.b === 1 || start.s || modus === "schieben")) verschieben(dx, dy); else { dreh -= dx * .008; neig += dy * .006; kamera(); }
 });
-function hoch(e){ const war = zeiger.has(e.pointerId); zeiger.delete(e.pointerId); if (!war) return; if (zeiger.size === 0){ if (start && !bewegt && modus !== "schieben") aktion(e.clientX, e.clientY, start.b === 2); start = null; pinch = null; } }
+function hoch(e){ if (laufen) return; const war = zeiger.has(e.pointerId); zeiger.delete(e.pointerId); if (!war) return; if (zeiger.size === 0){ if (start && !bewegt && modus !== "schieben") aktion(e.clientX, e.clientY, start.b === 2); start = null; pinch = null; } }
 el.addEventListener("pointerup", hoch); el.addEventListener("pointercancel", e => { zeiger.delete(e.pointerId); start = null; });
 el.addEventListener("pointerleave", () => { if (!zeiger.size){ vorschau.visible = false; zeichne(); } });
-el.addEventListener("wheel", e => { e.preventDefault(); abst *= Math.exp(e.deltaY * .001); kamera(); }, {passive:false});
-document.addEventListener("keydown", e => { if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; const k = e.key.toLowerCase();
+el.addEventListener("wheel", e => { if (laufen) return; e.preventDefault(); abst *= Math.exp(e.deltaY * .001); kamera(); }, {passive:false});
+document.addEventListener("keydown", e => { if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; const k = e.key.toLowerCase(); if (laufen){ if (/^[1-9]$/.test(k)) waehle(+k - 1); else if (k === "b") setModus("bauen"); else if (k === "x") setModus("abbauen"); else if (k === "z" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); rueckgaengig(); } return; }
   if (k === "w") verschieben(0, 40); else if (k === "s") verschieben(0, -40); else if (k === "a") verschieben(40, 0); else if (k === "d") verschieben(-40, 0);
   else if (k === "q"){ dreh += .15; kamera(); } else if (k === "e"){ dreh -= .15; kamera(); } else if (k === "r"){ ziel.y = Math.min(HOEHE, ziel.y + 1); kamera(); } else if (k === "f"){ ziel.y = Math.max(0, ziel.y - 1); kamera(); }
   else if (k === "z" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); rueckgaengig(); }
@@ -150,10 +216,10 @@ $("#zin").onclick = () => { abst *= .8; kamera(); }; $("#zout").onclick = () => 
 $("#foto").onclick = () => { renderer.render(scene, cam); const a = document.createElement("a"); a.download = "meine-welt.png"; a.href = renderer.domElement.toDataURL("image/png"); a.click(); };
 
 /* ---------- Größe & Zeichnen ---------- */
-let zgeplant = false; function zeichne(){ if (zgeplant || anim) return; zgeplant = true; requestAnimationFrame(() => { zgeplant = false; renderer.render(scene, cam); }); }
+let zgeplant = false; function zeichne(){ if (zgeplant || anim || laufen) return; zgeplant = true; requestAnimationFrame(() => { zgeplant = false; renderer.render(scene, cam); }); }
 function groesse(){ const vb = document.documentElement.classList.contains("gh-vollbild"); const w = vb ? window.innerWidth : wrap.clientWidth;
   const h = vb ? Math.max(200, window.innerHeight - wrap.getBoundingClientRect().top - 4) : Math.max(320, Math.min(window.innerHeight * .68, 640));
   wrap.style.height = h + "px"; renderer.setSize(w, h, false); renderer.domElement.style.width = w + "px"; renderer.domElement.style.height = h + "px"; cam.aspect = w / h; cam.updateProjectionMatrix(); zeichne(); }
 window.addEventListener("resize", groesse); new MutationObserver(() => setTimeout(groesse, 50)).observe(document.documentElement, {attributes:true, attributeFilter:["class"]});
-laden(); groesse(); kamera(); setModus("bauen");
+laden(); groesse(); kamera(); setModus("bauen"); figurZeigen();
 })();
