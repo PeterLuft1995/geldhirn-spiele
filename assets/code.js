@@ -7,7 +7,10 @@ const LV = {leicht:{n:4, f:5, v:12, wdh:false}, mittel:{n:4, f:6, v:10, wdh:true
 let cfg, code, rows, cur, over, mode, phase, runde, ergebnis, eingabe;
 const say = t => $("#status").textContent = t;
 function zufallsCode(){ const c = []; while (c.length < cfg.n){ const x = Math.floor(Math.random() * cfg.f); if (cfg.wdh || !c.includes(x)) c.push(x); } return c; }
-function bewerte(g, c){ let s = 0, w = 0; const a = [], b = []; g.forEach((x, i) => { if (x === c[i]) s++; else { a.push(x); b.push(c[i]); } }); a.forEach(x => { const k = b.indexOf(x); if (k >= 0){ w++; b.splice(k, 1); } }); return [s, w]; }
+// Bewertung je Position: "s" = richtiges Symbol am richtigen Platz, "w" = Symbol kommt vor, aber an anderer Stelle, "" = kommt (so oft) nicht vor
+function bewerte(g, c){ const m = g.map((x, i) => x === c[i] ? "s" : ""), rest = c.filter((x, i) => g[i] !== x);
+  g.forEach((x, i) => { if (m[i]) return; const k = rest.indexOf(x); if (k >= 0){ m[i] = "w"; rest.splice(k, 1); } });
+  return [m.filter(x => x === "s").length, m.filter(x => x === "w").length, m]; }
 function neu(){
   cfg = LV[$("#stufe").value]; mode = $("#modus").value; rows = []; cur = []; over = false; runde = 1; ergebnis = [];
   if (mode === "zwei"){ phase = "verstecken"; eingabe = []; say("Spieler 1: Code verdeckt eingeben (" + cfg.n + " Symbole" + (cfg.wdh ? "" : ", jedes nur einmal") + "). Spieler 2 schaut weg!"); }
@@ -28,7 +31,7 @@ function pruefe(){
     say("Code versteckt. Spieler " + (runde === 1 ? 2 : 1) + " rät jetzt – " + cfg.v + " Versuche."); return render();
   }
   if (cur.length < cfg.n) return say("Bitte alle " + cfg.n + " Felder belegen.");
-  const [s, w] = bewerte(cur, code); rows.push({g:cur, s, w}); cur = [];
+  const [s, w, m] = bewerte(cur, code); rows.push({g:cur, s, w, m}); cur = [];
   if (s === cfg.n) fertig(true); else if (rows.length >= cfg.v) fertig(false);
   else say(s + " richtig platziert, " + w + " richtiges Symbol an falscher Stelle. Noch " + (cfg.v - rows.length) + " Versuche.");
   render();
@@ -60,9 +63,9 @@ function render(){
       const row = rows[r], z = document.createElement("div"); z.className = "cd-zeile" + (r === rows.length && !over ? " aktiv" : "");
       z.innerHTML = '<span class="cd-nr">' + (r + 1) + "</span>";
       const g = row ? row.g : r === rows.length ? cur : [];
-      for (let i = 0; i < cfg.n; i++){ const f = document.createElement("div"); f.className = "cd-feld"; f.textContent = g[i] !== undefined ? SYM[g[i]] : ""; z.append(f); }
-      const p = document.createElement("div"); p.className = "cd-pins"; p.title = row ? row.s + " richtig platziert, " + row.w + " an falscher Stelle" : "";
-      for (let i = 0; i < cfg.n; i++){ const q = document.createElement("span"); q.className = "cd-pin" + (row ? (i < row.s ? " s" : i < row.s + row.w ? " w" : "") : ""); p.append(q); }
+      for (let i = 0; i < cfg.n; i++){ const f = document.createElement("div"); f.className = "cd-feld" + (row && row.m ? " " + (row.m[i] || "x") : ""); f.textContent = g[i] !== undefined ? SYM[g[i]] : ""; z.append(f); }
+      const p = document.createElement("div"); p.className = "cd-pins"; p.style.gridTemplateColumns = "repeat(" + cfg.n + ", 20px)";
+      for (let i = 0; i < cfg.n; i++){ const q = document.createElement("span"); const m = row && row.m ? row.m[i] : ""; q.className = "cd-pin" + (m ? " " + m : row ? " x" : ""); q.textContent = m === "s" ? "✓" : m === "w" ? "↔" : row ? "✕" : ""; q.title = "Platz " + (i + 1) + ": " + (m === "s" ? "richtig" : m === "w" ? "Symbol kommt vor, aber an anderer Stelle" : row ? "kommt nicht vor" : ""); p.append(q); }
       z.append(p); b.append(z);
     }
   }

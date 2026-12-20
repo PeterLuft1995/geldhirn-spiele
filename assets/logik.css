@@ -4,9 +4,11 @@
 .cd-zeile.aktiv{background:rgba(255,213,74,.18)}
 .cd-nr{width:22px;font-size:.8rem;opacity:.7;text-align:right}
 .cd-feld{width:38px;height:38px;border-radius:50%;background:#1E3A6E;display:flex;align-items:center;justify-content:center;font-size:1.35rem}
-.cd-pins{display:grid;grid-template-columns:repeat(3,11px);gap:3px;margin-left:auto}
-.cd-pin{width:11px;height:11px;border-radius:50%;background:#1E3A6E}
-.cd-pin.s{background:#FFD54A}.cd-pin.w{background:#fff}
+.cd-pins{display:grid;grid-template-columns:repeat(4,20px);gap:3px;margin-left:auto}
+.cd-pin{width:20px;height:20px;border-radius:50%;background:#1E3A6E;font:800 12px/20px system-ui,sans-serif;text-align:center;color:#0B1F45}
+.cd-pin.s{background:#22C55E;color:#fff}.cd-pin.w{background:#FFD54A}.cd-pin.x{background:#475569;color:#CBD5E1}
+.cd-feld.s{box-shadow:0 0 0 3px #22C55E}.cd-feld.w{box-shadow:0 0 0 3px #FFD54A}.cd-feld.x{opacity:.55}
+.cd-legende{display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem;margin:6px 0}.cd-legende span{display:inline-flex;align-items:center;gap:4px}
 .cd-palette{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .cd-palette .gbtn{font-size:1.4rem;padding:8px 10px;min-width:52px}
 .cd-geheim{display:flex;gap:6px;margin:8px 0}
