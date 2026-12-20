@@ -2,8 +2,8 @@
 (function(){
 "use strict";
 const $ = s => document.querySelector(s);
-const SYM = ["💶","🪙","💎","🐷","🐂","🐻","🦊","⭐"];
-const LV = {leicht:{n:4, f:5, v:12, wdh:false}, mittel:{n:4, f:6, v:10, wdh:true}, schwer:{n:5, f:7, v:10, wdh:true}, extrem:{n:6, f:8, v:8, wdh:true}};
+const SYM = ["💶","🪙","💎","🐷","🐂","🐻","🦊","⭐","🍀","🔑","🎲","🚀"];
+const LV = {leicht:{n:4, f:6, v:12, wdh:false}, mittel:{n:5, f:7, v:10, wdh:true}, schwer:{n:6, f:10, v:9, wdh:true}, extrem:{n:7, f:12, v:8, wdh:true}};
 let cfg, code, rows, cur, over, mode, phase, runde, ergebnis, eingabe;
 const say = t => $("#status").textContent = t;
 function zufallsCode(){ const c = []; while (c.length < cfg.n){ const x = Math.floor(Math.random() * cfg.f); if (cfg.wdh || !c.includes(x)) c.push(x); } return c; }
@@ -40,7 +40,7 @@ function fertig(ok){
   const n = ok ? rows.length : cfg.v + 1;
   if (mode !== "zwei"){
     over = true; say(ok ? "Geknackt in " + rows.length + " Versuchen! 🎉" : "Leider nicht geknackt. Der Code war: " + code.map(i => SYM[i]).join(" "));
-    if (ok && window.GHKonto) GHKonto.score("code-" + $("#stufe").value, rows.length, "zeit"); return;
+    if (ok && window.GHKonto) GHKonto.score("code2-" + $("#stufe").value, rows.length, "zeit"); return;
   }
   const rater = runde === 1 ? 2 : 1; ergebnis.push(n);
   if (runde === 1){
@@ -73,7 +73,7 @@ function render(){
   for (let i = 0; i < cfg.f; i++){ const k = document.createElement("button"); k.type = "button"; k.className = "gbtn alt"; k.textContent = SYM[i]; k.onclick = () => tippe(i); pal.append(k); }
   $("#pruefen").textContent = phase === "verstecken" ? "🔒 Code verstecken" : "✔ Prüfen";
 }
-document.addEventListener("keydown", e => { if (e.key === "Backspace") loesch(); else if (e.key === "Enter") pruefe(); else if (/^[1-8]$/.test(e.key) && +e.key <= cfg.f) tippe(+e.key - 1); });
+document.addEventListener("keydown", e => { if (e.key === "Backspace") loesch(); else if (e.key === "Enter") pruefe(); else { const i = "1234567890qw".indexOf(e.key.toLowerCase()); if (i >= 0 && i < cfg.f) tippe(i); } });
 $("#neu").onclick = neu; $("#loeschen").onclick = loesch; $("#pruefen").onclick = pruefe; $("#stufe").onchange = neu; $("#modus").onchange = neu;
 neu();
 window.GHNetzSpiel = {art:"wettkampf", neu:() => { $("#modus").value = "allein"; neu(); }};
