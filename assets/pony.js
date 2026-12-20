@@ -511,7 +511,7 @@ function leseAufgabe(st){
   const a1 = 2 + Math.floor(Math.random() * 4), a2 = a1 + 1 + Math.floor(Math.random() * 3);
   return {frage:n + " hat " + a1 + " Äpfel. " + n2 + " hat " + a2 + " Äpfel. Beide wollen die Äpfel an " + p + " verfüttern.\nWer hat mehr Äpfel?", richtig:n2, opt:misch([n, n2, "Beide gleich viele", p]), art:"lesen"};
 }
-const LOHN = {leicht:2, mittel:3, schwer:5, extrem:8};
+const LOHN = {leicht:1, mittel:3, schwer:6, extrem:12};
 let A = null, serie = 0;
 function neueAufgabe(){ const st = $("#a-stufe").value, art = $("#a-art").value === "mix" ? (Math.random() < .5 ? "rechnen" : "lesen") : $("#a-art").value;
   A = art === "rechnen" ? rechenAufgabe(st) : leseAufgabe(st); A.st = st; A.versuche = 0;
