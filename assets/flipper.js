@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 const $ = s => document.querySelector(s), cv = $("#flipper"), ctx = cv.getContext("2d");
-const W = 400, H = 680, R = 10, G = 900;
+const W = 400, H = 680, R = 10; let G = 900;
 // Wände als Liniensegmente
 const WALLS = [
   [20,660,20,120],[20,120,80,40],[80,40,300,40],[300,40,370,100],[370,100,370,660], // Außen (rechts = Abschussrinne-Außenwand)
@@ -20,7 +20,7 @@ let ball, score, balls, plunger, laeuft, raf, last, mult, flash = [], best;
 try { best = +localStorage.getItem("gh-flipper") || 0; } catch(e){ best = 0; }
 function tip(f){ const ang = f.dir === 1 ? f.a : Math.PI - f.a; return [f.px + Math.cos(ang) * f.len, f.py + Math.sin(ang) * f.len]; }
 function neuerBall(){ ball = {x:355, y:620, vx:0, vy:0, inLane:true}; plunger = 0; }
-function neu(){ score = 0; balls = 3; mult = 1; ZIELE.forEach(z => z.on = false); neuerBall(); laeuft = true; $("#status").textContent = "Abschuss: Leertaste/↓ halten oder unten rechts gedrückt halten. Flipper: ← → oder linke/rechte Bildschirmhälfte."; }
+function neu(){ const x = (document.querySelector("#stufe") || {}).value === "extrem"; G = x ? 1450 : 900; score = 0; balls = x ? 1 : 3; mult = 1; ZIELE.forEach(z => z.on = false); neuerBall(); laeuft = true; $("#status").textContent = "Abschuss: Leertaste/↓ halten oder unten rechts gedrückt halten. Flipper: ← → oder linke/rechte Bildschirmhälfte."; }
 function segHit(x1, y1, x2, y2, rest, boost){
   const dx = x2 - x1, dy = y2 - y1, L2 = dx*dx + dy*dy; let t = ((ball.x - x1)*dx + (ball.y - y1)*dy) / L2; t = Math.max(0, Math.min(1, t));
   const cx = x1 + t*dx, cy = y1 + t*dy, ex = ball.x - cx, ey = ball.y - cy, d = Math.hypot(ex, ey);
@@ -43,7 +43,7 @@ function physik(dt){
     if (h && f.av < -1){ const along = Math.min(1, Math.hypot(ball.x - f.px, ball.y - f.py) / f.len); const kick = 150 + (-f.av) * f.len * along * .55; ball.vx += h.nx * kick; ball.vy += h.ny * kick; }
   }
   const v = Math.hypot(ball.vx, ball.vy); if (v > 1400){ ball.vx *= 1400/v; ball.vy *= 1400/v; }
-  if (ball.y > H + 20){ balls--; if (balls <= 0){ laeuft = false; if (score > best){ best = score; try { localStorage.setItem("gh-flipper", best); } catch(e){} } if (window.GHKonto) GHKonto.score("flipper", score, "max"); $("#status").textContent = "Spiel vorbei: " + score.toLocaleString("de-DE") + " Punkte. Nochmal?"; } else { mult = 1; neuerBall(); $("#status").textContent = "Kugel weg! Noch " + balls + "."; } }
+  if (ball.y > H + 20){ balls--; if (balls <= 0){ laeuft = false; if (score > best){ best = score; try { localStorage.setItem("gh-flipper", best); } catch(e){} } if (window.GHKonto) GHKonto.score(G > 900 ? "flipper-extrem" : "flipper", score, "max"); $("#status").textContent = "Spiel vorbei: " + score.toLocaleString("de-DE") + " Punkte. Nochmal?"; } else { mult = 1; neuerBall(); $("#status").textContent = "Kugel weg! Noch " + balls + "."; } }
 }
 function punkte(p){ score += p * mult; }
 function loop(t){

@@ -5,7 +5,7 @@ const $ = s => document.querySelector(s), N = 20, cv = $("#schlange"), ctx = cv.
 let snake, dir, nextDir, coin, score, alive, timer, speed, best;
 try { best = +localStorage.getItem("gh-schlange") || 0; } catch(e){ best = 0; }
 function place(){ do { coin = {x: Math.floor(Math.random()*N), y: Math.floor(Math.random()*N), gold: Math.random() < .15, i: 1 + Math.floor(Math.random()*19)}; } while (snake.some(s => s.x === coin.x && s.y === coin.y)); }
-function neu(){ snake = [{x:8,y:10},{x:7,y:10},{x:6,y:10}]; dir = {x:1,y:0}; nextDir = dir; score = 0; alive = true; speed = {langsam:170, normal:120, schnell:80}[$("#tempo").value]; place(); clearInterval(timer); timer = setInterval(tick, speed); $("#status").textContent = "Wischen oder Pfeiltasten. 🪙 = 1 Punkt, 💰 = 5 Punkte."; draw(); }
+function neu(){ snake = [{x:8,y:10},{x:7,y:10},{x:6,y:10}]; dir = {x:1,y:0}; nextDir = dir; score = 0; alive = true; speed = {langsam:170, normal:120, schnell:80, extrem:52}[$("#tempo").value]; place(); clearInterval(timer); timer = setInterval(tick, speed); $("#status").textContent = "Wischen oder Pfeiltasten. 🪙 = 1 Punkt, 💰 = 5 Punkte."; draw(); }
 function tick(){
   if (!alive) return; dir = nextDir; const h = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
   if ($("#waende").value === "durch"){ h.x = (h.x + N) % N; h.y = (h.y + N) % N; }
@@ -14,7 +14,7 @@ function tick(){
   if (h.x === coin.x && h.y === coin.y){ score += coin.gold ? 5 : 1; place(); } else snake.pop();
   draw();
 }
-function tot(){ alive = false; clearInterval(timer); if (score > best){ best = score; try { localStorage.setItem("gh-schlange", best); } catch(e){} } if (window.GHKonto) GHKonto.score("schlange", score, "max"); $("#status").textContent = "Aus! " + score + " Punkte. Nochmal?"; draw(); }
+function tot(){ alive = false; clearInterval(timer); if (score > best){ best = score; try { localStorage.setItem("gh-schlange", best); } catch(e){} } if (window.GHKonto) GHKonto.score($("#tempo").value === "extrem" ? "schlange-extrem" : "schlange", score, "max"); $("#status").textContent = "Aus! " + score + " Punkte. Nochmal?"; draw(); }
 function draw(){
   const s = cv.width / N; ctx.fillStyle = "#0F5132"; ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.fillStyle = "rgba(255,255,255,.04)"; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if ((i + j) % 2) ctx.fillRect(i*s, j*s, s, s);

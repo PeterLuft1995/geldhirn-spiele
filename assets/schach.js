@@ -122,8 +122,9 @@ function quiesce(st, alpha, beta, depth){
   for (const m of caps){ const u = make(st, m); if (inCheck(st, me)){ unmake(st, u); continue; } const sc = -quiesce(st, -beta, -alpha, depth - 1); unmake(st, u); if (sc >= beta) return beta; if (sc > alpha) alpha = sc; }
   return alpha;
 }
+let deadline = 0, aborted = false;
 function negamax(st, depth, alpha, beta, ply){
-  nodes++; if (nodes > 300000) return evaluate(st);
+  nodes++; if (deadline){ if ((nodes & 1023) === 0 && Date.now() > deadline) aborted = true; if (aborted) return 0; } else if (nodes > 300000) return evaluate(st);
   if (depth === 0) return quiesce(st, alpha, beta, 4);
   const me = st.turn; stRef = st; const ms = order(pseudo(st)); let any = false, best = -1e9;
   for (const m of ms){ const u = make(st, m); if (inCheck(st, me)){ unmake(st, u); continue; } any = true;
@@ -138,6 +139,14 @@ function bestMove(st, level){
     if (Math.random() < .45) return ms[Math.floor(Math.random() * ms.length)];
     const sc = ms.map(m => { const u = make(st, m); const v = -evaluate(st) + Math.random() * 120; unmake(st, u); return [v, m]; });
     sc.sort((a, b) => b[0] - a[0]); return sc[0][1];
+  }
+  if (level === "extrem"){ // iterative Vertiefung, ca. 3,5 Sekunden, kein Zufall
+    deadline = Date.now() + 3500; aborted = false; nodes = 0; let list = order(ms.slice()), best = list[0];
+    for (let d = 2; d <= 10; d++){ let bS = -1e9, bM = null; const sc = [];
+      for (const m of list){ stRef = st; const u = make(st, m); const v = -negamax(st, d - 1, -1e9, -bS, 1); unmake(st, u); if (aborted) break; sc.push([v, m]); if (v > bS){ bS = v; bM = m; } }
+      if (bM && (!aborted || sc.length)) best = bM; if (aborted || Math.abs(bS) > 90000) break;
+      const rest = list.filter(m => !sc.some(x => x[1] === m)); sc.sort((a, b) => b[0] - a[0]); list = sc.map(x => x[1]).concat(rest); }
+    deadline = 0; aborted = false; return best;
   }
   const depth = level === "mittel" ? 2 : 4; nodes = 0; stRef = st;
   let best = null, bestSc = -1e9; const list = order(ms.slice());

@@ -45,7 +45,12 @@ function ende(){
 function bestFeld(p, d){ let best = null, bv = -Infinity; for (const [k] of F){ if (B[p][k] !== undefined) continue; let v = punkte(k, d);
   const w = k[0] === "e" ? v - (+k[1]) * 3 * .6 : k === "ch" ? v - 22 : k === "f5" ? (v ? 60 : -8) : k === "p3" || k === "p4" ? v - 18 : v ? v + 5 : -(k === "gs" ? 6 : 4);
   if (w > bv){ bv = w; best = k; } } return best; }
-function haltenKI(){
+function wertBest(p, d){ let bv = -Infinity; for (const [k] of F){ if (B[p][k] !== undefined) continue; const v = punkte(k, d); const w = k[0] === "e" ? v - (+k[1]) * 3 * .6 : k === "ch" ? v - 22 : k === "f5" ? (v ? 60 : -8) : k === "p3" || k === "p4" ? v - 18 : v ? v + 5 : -(k === "gs" ? 6 : 4); if (w > bv) bv = w; } return bv; }
+function haltenExtrem(){ let best = null, bv = -Infinity; const N = 160;
+  for (let m = 0; m < 32; m++){ let sum = 0; for (let t = 0; t < N; t++){ const d = dice.map((x, i) => m >> i & 1 ? x : 1 + Math.floor(Math.random() * 6)); sum += wertBest(1, d); }
+    const v = sum / N; if (v > bv){ bv = v; best = m; } }
+  return dice.map((x, i) => !!(best >> i & 1)); }
+function haltenKI(){ if ($("#stufe").value === "extrem") return haltenExtrem();
   const c = [0,0,0,0,0,0,0]; dice.forEach(x => c[x]++);
   const st4 = [[1,2,3,4],[2,3,4,5],[3,4,5,6]].find(s => s.every(x => c[x])); const offenS = B[1].ks === undefined || B[1].gs === undefined;
   if (punkte("gs", dice) && B[1].gs === undefined) return [true,true,true,true,true];

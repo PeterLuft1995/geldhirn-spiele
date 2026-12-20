@@ -3,10 +3,10 @@
 "use strict";
 const $ = s => document.querySelector(s), K = window.GHKarten;
 const RANKS = ["A","2","3","4","5","6","7","8","9","10","B","D","K"], RV = r => RANKS.indexOf(r) + 1;
-let stock, waste, found, tab, moves, hist, ziehen3, t0, timer;
+let stock, waste, found, tab, moves, hist, ziehen3, t0, timer, extrem = false;
 const red = c => K.red(c.s);
 function neu(){
-  ziehen3 = $("#ziehen").value === "3";
+  ziehen3 = $("#ziehen").value !== "1"; extrem = $("#ziehen").value === "x";
   const d = K.deck(RANKS).filter(c => c.r !== "JK"); tab = []; for (let i = 0; i < 7; i++){ tab.push(d.splice(0, i + 1).map((c, j) => ({c, up: j === i}))); }
   stock = d; waste = []; found = [[], [], [], []]; moves = 0; hist = []; clearInterval(timer); t0 = 0; $("#zeit").textContent = "0 s";
   $("#status").textContent = "Karte antippen = automatisch passend legen. Stapel oben links antippen = Karte ziehen."; render();
@@ -14,7 +14,7 @@ function neu(){
 function snap(){ hist.push(JSON.stringify({stock, waste, found, tab, moves})); if (hist.length > 100) hist.shift(); if (!t0){ t0 = Date.now(); timer = setInterval(() => $("#zeit").textContent = Math.floor((Date.now() - t0)/1000) + " s", 1000); } }
 function canFound(c, f){ return f.length ? f[f.length-1].s === c.s && RV(c.r) === RV(f[f.length-1].r) + 1 : c.r === "A"; }
 function canTab(c, col){ if (!col.length) return c.r === "K"; const t = col[col.length-1]; return t.up && red(t.c) !== red(c) && RV(t.c.r) === RV(c.r) + 1; }
-function ziehen(){ snap(); if (!stock.length){ stock = waste.reverse(); waste = []; } else { for (let i = 0; i < (ziehen3 ? 3 : 1) && stock.length; i++) waste.push(stock.pop()); } moves++; render(); }
+function ziehen(){ if (!stock.length && extrem){ $("#status").textContent = "Extrem: Der Stapel darf nur einmal durchgegangen werden."; return; } snap(); if (!stock.length){ stock = waste.reverse(); waste = []; } else { for (let i = 0; i < (ziehen3 ? 3 : 1) && stock.length; i++) waste.push(stock.pop()); } moves++; render(); }
 function flipTop(){ tab.forEach(col => { if (col.length && !col[col.length-1].up) col[col.length-1].up = true; }); }
 function tryMove(src, idx){
   // src: {t:'w'} | {t:'f', i} | {t:'t', i, k}

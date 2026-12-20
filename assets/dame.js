@@ -82,7 +82,7 @@ function search(st, depth, alpha, beta, col){
 function bestMove(st, level){
   const ms = moves(st); if (!ms.length) return null;
   if (level === "leicht" && Math.random() < .5) return ms[Math.floor(Math.random() * ms.length)];
-  const depth = level === "leicht" ? 1 : level === "mittel" ? 3 : 6, noise = level === "schwer" ? 2 : 15;
+  const depth = level === "leicht" ? 1 : level === "mittel" ? 3 : level === "schwer" ? 6 : 8, noise = level === "extrem" ? 0 : level === "schwer" ? 2 : 15;
   let best = null, bv = -1e12;
   for (const m of ms){ const v = search(apply(st, m), depth - 1, -1e9, 1e9, st.turn) + Math.random() * noise; if (v > bv){ bv = v; best = m; } }
   return best;

@@ -51,9 +51,10 @@ function search(st, depth, a, bt, col){
 function bestMove(st, level){
   const ms = moves(st); if (!ms.length) return null;
   if (level === "leicht" && Math.random() < .55) return ms[Math.floor(Math.random() * ms.length)];
-  let depth = level === "leicht" ? 1 : level === "mittel" ? 2 : 4;
+  let depth = level === "leicht" ? 1 : level === "mittel" ? 2 : level === "schwer" ? 4 : 5;
   if (level === "schwer" && phase(st, st.turn) === "springen") depth = 3;
-  let best = null, bv = -1e12; const noise = level === "schwer" ? 1 : 12;
+  if (level === "extrem" && phase(st, st.turn) === "springen") depth = 4;
+  let best = null, bv = -1e12; const noise = level === "extrem" ? 0 : level === "schwer" ? 1 : 12;
   for (const m of ms){ const v = search(apply(st, m), depth - 1, -1e9, 1e9, st.turn) + Math.random() * noise; if (v > bv){ bv = v; best = m; } }
   return best;
 }

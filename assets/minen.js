@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 const $ = s => document.querySelector(s);
-const LV = {leicht:{w:9,h:9,m:10}, mittel:{w:12,h:14,m:30}, schwer:{w:14,h:18,m:50}};
+const LV = {leicht:{w:9,h:9,m:10}, mittel:{w:12,h:14,m:30}, schwer:{w:14,h:18,m:50}, extrem:{w:16,h:30,m:99}};
 let W, H, M, mines, open, flag, first, over, t0, timer, flagMode = false, lvName = "leicht";
 const grid = $("#minen"), st = $("#status"), zeit = $("#zeit"), rest = $("#rest"), best = $("#rekord");
 const key = () => "gh-minen-rekord-" + lvName;

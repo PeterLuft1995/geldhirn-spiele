@@ -25,7 +25,7 @@ const MAP = [
 "#.................#",
 "###################"];
 const H = MAP.length, W = MAP[0].length;
-let wall, dots, pl, ghosts, score, lives, power, over, raf, last, lvl, best;
+let wall, dots, pl, ghosts, score, lives, power, over, raf, last, lvl, best, X = false;
 try { best = +localStorage.getItem("gh-muenzjagd") || 0; } catch(e){ best = 0; }
 const isWall = (x, y) => { if (x < 0 || x >= W) return false; return wall[y] && wall[y][x]; };
 function reset(full){
@@ -36,7 +36,7 @@ function reset(full){
   ghosts = gs.map((g, i) => ({x:g.x, y:g.y, fx:g.x, fy:g.y, dx:0, dy:-1, home:{x:g.x, y:g.y}, wait: i * 2.5, scared:0, eaten:false}));
   power = 0;
 }
-function neu(){ lvl = 1; score = 0; lives = 3; over = false; reset(true); cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(loop); $("#status").textContent = "Wischen oder Pfeiltasten. Sammle alle 🪙 – 🐷 macht die Pleitegeier für kurze Zeit harmlos!"; }
+function neu(){ X = $("#stufe").value === "extrem"; lvl = 1; score = 0; lives = X ? 1 : 3; over = false; reset(true); cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(loop); $("#status").textContent = "Wischen oder Pfeiltasten. Sammle alle 🪙 – 🐷 macht die Pleitegeier für kurze Zeit harmlos!"; }
 function canGo(x, y, dx, dy, ghost){ const nx = (x + dx + W) % W, ny = y + dy; if (!ghost && MAP[ny] && MAP[ny][nx] === "-") return false; return !(wall[ny] && wall[ny][nx]) || (ghost && MAP[ny][nx] === "-"); }
 function stepEnt(e, speed, dt, choose){
   // bewegt sich kachelweise: fx/fy = Position, x/y = Zielkachel
@@ -55,7 +55,7 @@ function chooseGhost(i){ return e => {
   let tx = pl.x, ty = pl.y; if (i === 1){ tx += pl.dx * 4; ty += pl.dy * 4; } if (i === 2 && Math.hypot(e.x - pl.x, e.y - pl.y) < 6){ tx = 0; ty = H; }
   if (e.eaten){ tx = e.home.x; ty = e.home.y; }
   const flee = e.scared > 0 && !e.eaten;
-  if (!e.eaten && Math.random() < (flee ? .4 : .18 - lvl * .02)) return all[Math.floor(Math.random() * all.length)];
+  if (!e.eaten && Math.random() < (flee ? .4 : X ? 0 : .18 - lvl * .02)) return all[Math.floor(Math.random() * all.length)];
   all.sort((a, b) => { const da = Math.hypot(e.x + a[0] - tx, e.y + a[1] - ty), db = Math.hypot(e.x + b[0] - tx, e.y + b[1] - ty); return flee ? db - da : da - db; });
   return all[0];
 }; }
@@ -63,18 +63,18 @@ function loop(t){
   const dt = Math.min(.05, last ? (t - last) / 1000 : 0); last = t;
   if (!over){
     stepEnt(pl, 6, dt, choosePl);
-    const k = pl.x + "," + pl.y; if (dots.has(k) && Math.hypot(pl.fx - pl.x, pl.fy - pl.y) < .5){ const v = dots.get(k); dots.delete(k); score += v === 2 ? 50 : 10; if (v === 2){ power = 7; ghosts.forEach(g => { if (!g.eaten) g.scared = 7; }); } }
+    const k = pl.x + "," + pl.y; if (dots.has(k) && Math.hypot(pl.fx - pl.x, pl.fy - pl.y) < .5){ const v = dots.get(k); dots.delete(k); score += v === 2 ? 50 : 10; if (v === 2){ power = X ? 3.5 : 7; ghosts.forEach(g => { if (!g.eaten) g.scared = 7; }); } }
     if (!dots.size){ lvl++; score += 500; reset(true); $("#status").textContent = "Level " + lvl + " – die Pleitegeier werden schneller!"; }
     power = Math.max(0, power - dt);
     ghosts.forEach((g, i) => {
       if (g.wait > 0){ g.wait -= dt; return; }
       g.scared = Math.max(0, g.scared - dt);
-      stepEnt(g, g.eaten ? 10 : g.scared ? 3.5 : 4.6 + lvl * .4, dt, chooseGhost(i));
+      stepEnt(g, g.eaten ? 10 : g.scared ? 3.5 : (4.6 + lvl * .4) * (X ? 1.3 : 1), dt, chooseGhost(i));
       if (g.eaten && g.x === g.home.x && g.y === g.home.y){ g.eaten = false; g.scared = 0; }
       if (Math.hypot(g.fx - pl.fx, g.fy - pl.fy) < .7){
         if (g.eaten) return;
         if (g.scared){ g.eaten = true; score += 200; }
-        else { lives--; if (lives <= 0){ over = true; if (score > best){ best = score; try { localStorage.setItem("gh-muenzjagd", best); } catch(e){} } if (window.GHKonto) GHKonto.score("muenzjagd", score, "max"); $("#status").textContent = "Pleite! " + score + " Punkte. Nochmal?"; } else { reset(false); $("#status").textContent = "Erwischt! Noch " + lives + " Leben."; } }
+        else { lives--; if (lives <= 0){ over = true; if (score > best){ best = score; try { localStorage.setItem("gh-muenzjagd", best); } catch(e){} } if (window.GHKonto) GHKonto.score(X ? "muenzjagd-extrem" : "muenzjagd", score, "max"); $("#status").textContent = "Pleite! " + score + " Punkte. Nochmal?"; } else { reset(false); $("#status").textContent = "Erwischt! Noch " + lives + " Leben."; } }
       }
     });
   }

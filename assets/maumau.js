@@ -42,7 +42,7 @@ function drawTurn(p){
   if (canPlay(c)){ aiPlayIdx(p, P[p].hand.length - 1); return; }
   say(P[p].name + " zieht eine Karte."); next(); render(); loop();
 }
-function aiWish(p){ const cnt = {}; for (const c of P[p].hand) if (c.r !== "B") cnt[c.s] = (cnt[c.s] || 0) + 1; let b = K.SUITS[Math.floor(Math.random() * 4)], m = 0; for (const s in cnt) if (cnt[s] > m){ m = cnt[s]; b = s; } return b; }
+function aiWish(p){ if (level === "extrem"){ const nx = P[(p + 1) % P.length].hand; const sc = s => P[p].hand.filter(c => c.s === s && c.r !== "B").length * 2 - nx.filter(c => c.s === s).length * 3; return K.SUITS.slice().sort((a, b) => sc(b) - sc(a))[0]; } const cnt = {}; for (const c of P[p].hand) if (c.r !== "B") cnt[c.s] = (cnt[c.s] || 0) + 1; let b = K.SUITS[Math.floor(Math.random() * 4)], m = 0; for (const s in cnt) if (cnt[s] > m){ m = cnt[s]; b = s; } return b; }
 function aiPlayIdx(p, i){ play(p, i, P[p].hand[i].r === "B" ? aiWish(p) : null); }
 function aiMove(p){
   const h = P[p].hand, ok = h.map((c, i) => [c, i]).filter(([c]) => canPlay(c));
@@ -51,7 +51,7 @@ function aiMove(p){
   if (level === "leicht") pick = ok[Math.floor(Math.random() * ok.length)];
   else {
     const nextLen = P[(p + 1) % P.length].hand.length;
-    const score = ([c]) => (c.r === "B" ? -5 : 0) + (c.r === "7" && nextLen <= 2 ? 8 : 0) + (c.r === "8" && nextLen <= 2 ? 6 : 0) + h.filter(x => x.s === c.s).length + (["7","8"].includes(c.r) ? 1 : 0) + (h.length <= 2 && c.r === "B" ? 10 : 0);
+    const score = ([c]) => (c.r === "B" ? -5 : 0) + (c.r === "7" && nextLen <= 2 ? 8 : 0) + (c.r === "8" && nextLen <= 2 ? 6 : 0) + h.filter(x => x.s === c.s).length + (["7","8"].includes(c.r) ? 1 : 0) + (h.length <= 2 && c.r === "B" ? 10 : 0) + (level === "extrem" ? (P[(p + 1) % P.length].hand.some(x => x.s === c.s || x.r === c.r || x.r === "B") ? 0 : 7) + (c.r === "7" ? 3 : 0) : 0);
     ok.sort((a, b) => score(b) - score(a)); pick = ok[0];
   }
   aiPlayIdx(p, pick[1]);

@@ -7,7 +7,7 @@ function ok(g, i, v){ const r = (i / 9) | 0, c = i % 9, br = r - r % 3, bc = c -
 function fill(g){ const i = g.indexOf(0); if (i < 0) return true; const vs = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - .5); for (const v of vs){ if (ok(g, i, v)){ g[i] = v; if (fill(g)) return true; g[i] = 0; } } return false; }
 function count(g, lim){ const i = g.indexOf(0); if (i < 0) return 1; let n = 0; for (let v = 1; v <= 9 && n < lim; v++){ if (ok(g, i, v)){ g[i] = v; n += count(g, lim - n); g[i] = 0; } } return n; }
 function neu(){
-  const lv = $("#stufe").value, ziel = lv === "leicht" ? 40 : lv === "mittel" ? 32 : 26;
+  const lv = $("#stufe").value, ziel = lv === "leicht" ? 40 : lv === "mittel" ? 32 : lv === "schwer" ? 26 : 21;
   sol = Array(81).fill(0); fill(sol); puz = sol.slice(); const ord = [...Array(81).keys()].sort(() => Math.random() - .5); let left = 81;
   for (const i of ord){ if (left <= ziel) break; const v = puz[i]; puz[i] = 0; if (count(puz.slice(), 2) !== 1) puz[i] = v; else left--; }
   cur = puz.slice(); notes = Array.from({length:81}, () => new Set()); sel = -1; fehler = 0; clearInterval(timer); t0 = Date.now(); timer = setInterval(() => $("#zeit").textContent = Math.floor((Date.now() - t0) / 1000) + " s", 1000);

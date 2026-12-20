@@ -20,7 +20,7 @@ function klick(i){
     moves++; const [a, b] = open;
     if (cards[a] === cards[b]){ done.add(a); done.add(b); open = []; punkte[aktuell]++; render();
       if (done.size === cards.length) return fertig(); say(spieler === 2 ? "Paar! Spieler " + (aktuell + 1) + " darf nochmal." : "Paar gefunden! 👍"); }
-    else { lock = true; setTimeout(() => { open = []; lock = false; if (spieler === 2) aktuell = 1 - aktuell; render(); say(spieler === 2 ? "Spieler " + (aktuell + 1) + " ist dran." : "Leider kein Paar."); }, 900); }
+    else { lock = true; setTimeout(() => { open = []; lock = false; if (spieler === 2) aktuell = 1 - aktuell; render(); say(spieler === 2 ? "Spieler " + (aktuell + 1) + " ist dran." : "Leider kein Paar."); }, paare === 20 ? 450 : 900); }
   }
 }
 function fertig(){

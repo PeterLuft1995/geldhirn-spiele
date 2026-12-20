@@ -93,14 +93,15 @@ function weiter(){
 }
 function ki(i){
   const p = P[i], need = toCall - p.bet, opp = imSpiel().length - 1;
-  const eq = equity(p.hole, board, Math.max(1, opp), level === "leicht" ? 60 : level === "mittel" ? 150 : 300);
-  const potOdds = need / (pot + need || 1), r = Math.random(), mut = level === "leicht" ? .25 : level === "mittel" ? .12 : .08;
+  const eq = equity(p.hole, board, Math.max(1, opp), level === "leicht" ? 60 : level === "mittel" ? 150 : level === "schwer" ? 300 : 700);
+  const potOdds = need / (pot + need || 1), r = Math.random(), mut = level === "leicht" ? .25 : level === "mittel" ? .12 : level === "schwer" ? .08 : .05;
   const stark = eq > (opp >= 2 ? .5 : .65);
   if (need === 0){
     if (stark && r < .7 || r < mut) return act(i, "raise", toCall + Math.max(BB, Math.round(pot * (.5 + Math.random() * .5))));
     return act(i, "call");
   }
   if (eq < potOdds - (level === "leicht" ? -.1 : .02) && r > mut) return act(i, "fold");
+  if (level === "extrem" && eq > .8 && p.ch > need) return act(i, "raise", toCall + Math.max(lastRaise, Math.round(pot * .9)));
   if (stark && r < .45 && p.ch > need) return act(i, "raise", toCall + Math.max(lastRaise, Math.round(pot * .6)));
   return act(i, "call");
 }

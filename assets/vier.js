@@ -31,8 +31,8 @@ function mm(bd, d, a, be, max, p){
 function kiZug(p){
   const free = ORDER.filter(c => !b[0][c]);
   if (level === "leicht" && Math.random() < .5) return free[Math.floor(Math.random() * free.length)];
-  const d = level === "leicht" ? 2 : level === "mittel" ? 4 : 7; let best = free[0], bv = -1e12;
-  for (const c of free){ const r = drop(b, c, p); const v = mm(b, d - 1, -1e9, 1e9, false, p) + Math.random(); b[r][c] = 0; if (v > bv){ bv = v; best = c; } }
+  const d = level === "leicht" ? 2 : level === "mittel" ? 4 : level === "schwer" ? 7 : 9; let best = free[0], bv = -1e12;
+  for (const c of free){ const r = drop(b, c, p); const v = mm(b, d - 1, -1e9, 1e9, false, p) + (level === "extrem" ? 0 : Math.random()); b[r][c] = 0; if (v > bv){ bv = v; best = c; } }
   return best;
 }
 function zug(c){

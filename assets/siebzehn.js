@@ -29,14 +29,17 @@ function start(n){
 }
 function karte(){ ich.push(draw()); if (sum(ich) > 21) return ende(); if (sum(ich) === 21) return stopp(); render(); }
 function doppel(){ if (!G.take(einsatz)) return; einsatz *= 2; verdoppelt = true; ich.push(draw()); if (sum(ich) > 21) return ende(); stopp(); }
-function stopp(){ phase = "bank"; while (sum(bank) < 17) bank.push(draw()); ende(); }
+const XT = () => (document.querySelector("#stufe") || {}).value === "extrem";
+function weich(h){ let hard = 0; for (const c of h) hard += c.r === "A" ? 1 : val(c); return sum(h) !== hard; }
+function stopp(){ phase = "bank"; while (sum(bank) < 17 || (XT() && sum(bank) === 17 && weich(bank) && sum(ich) > 17)) bank.push(draw()); ende(); }
 function ende(){
   phase = "aus"; const s = sum(ich), b = sum(bank); let gew = 0, txt;
   if (s > 21) txt = "Überkauft mit " + s + " – die Bank gewinnt.";
-  else if (bj(ich) && !bj(bank)){ gew = Math.floor(einsatz * 2.5); txt = "17 und 4! 🎉 Natürliche 21 – du bekommst 3:2."; }
+  else if (bj(ich) && !bj(bank)){ gew = XT() ? einsatz * 2 : Math.floor(einsatz * 2.5); txt = XT() ? "17 und 4! 🎉 Natürliche 21 – Extrem-Bank zahlt nur 1:1." : "17 und 4! 🎉 Natürliche 21 – du bekommst 3:2."; }
   else if (bj(bank) && !bj(ich)) txt = "Die Bank hat 21 mit zwei Karten.";
   else if (b > 21){ gew = einsatz * 2; txt = "Die Bank überkauft sich (" + b + ") – du gewinnst! 🎉"; }
   else if (s > b){ gew = einsatz * 2; txt = s + " gegen " + b + " – du gewinnst! 🎉"; }
+  else if (s === b && XT()) txt = "Gleichstand (" + s + ") – bei der Extrem-Bank gewinnt die Bank.";
   else if (s === b){ gew = einsatz; txt = "Gleichstand (" + s + ") – Einsatz zurück."; }
   else txt = s + " gegen " + b + " – die Bank gewinnt.";
   if (gew) G.add(gew);

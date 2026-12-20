@@ -137,7 +137,7 @@ function aiTurn(){
   // Ziehen: Ablagekarte nehmen, wenn sie eine Meldung ermöglicht
   const top = disc[disc.length - 1]; let took = false;
   if (top && level !== "leicht"){ const before = bestMelds(ai, useJ).reduce((s, x) => s + x.cs.length, 0), after = bestMelds(ai.concat(top), useJ).reduce((s, x) => s + x.cs.length, 0); if (after > before){ ai.push(disc.pop()); took = true; } }
-  if (!took){ refill(); if (stock.length) ai.push(stock.pop()); }
+  if (!took){ refill(); if (stock.length){ if (level === "extrem" && stock.length > 2){ const sc = c => bestMelds(ai.concat(c), useJ).reduce((s, x) => s + x.cs.length, 0) * 3 + usefulness(c, ai); const a = stock.length - 1, b2 = stock.length - 2; if (sc(stock[b2]) > sc(stock[a])){ const t = stock[a]; stock[a] = stock[b2]; stock[b2] = t; } } ai.push(stock.pop()); } }
   // Auslegen
   let melds = bestMelds(ai, useJ), msg = took ? "Computer nimmt die Ablagekarte" : "Computer zieht";
   const total = melds.reduce((s, x) => s + x.v, 0);
@@ -151,7 +151,7 @@ function aiTurn(){
   if (!ai.length){ say(msg + "."); return finish(false); }
   // Abwerfen: am wenigsten nützliche, bei Gleichstand höchste Karte
   const nonJ = ai.filter(c => !isJ(c)); const pool = nonJ.length ? nonJ : ai;
-  pool.sort((a, b) => level === "leicht" ? Math.random() - .5 : (usefulness(a, ai) - usefulness(b, ai)) || (CV(b) - CV(a)));
+  pool.sort((a, b) => level === "leicht" ? Math.random() - .5 : level === "extrem" ? ((usefulness(a, ai) + usefulness(a, hand) * 1.5) - (usefulness(b, ai) + usefulness(b, hand) * 1.5)) || (CV(b) - CV(a)) : (usefulness(a, ai) - usefulness(b, ai)) || (CV(b) - CV(a)));
   const d = pool[0]; ai = ai.filter(c => c !== d); disc.push(d);
   if (!ai.length){ say(msg + " und wirft die letzte Karte ab."); return finish(false); }
   turn = 0; phase = "ziehen"; say(msg + ". Du bist dran – ziehe eine Karte."); render();
