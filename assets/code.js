@@ -73,4 +73,5 @@ function render(){
 document.addEventListener("keydown", e => { if (e.key === "Backspace") loesch(); else if (e.key === "Enter") pruefe(); else if (/^[1-8]$/.test(e.key) && +e.key <= cfg.f) tippe(+e.key - 1); });
 $("#neu").onclick = neu; $("#loeschen").onclick = loesch; $("#pruefen").onclick = pruefe; $("#stufe").onchange = neu; $("#modus").onchange = neu;
 neu();
+window.GHNetzSpiel = {art:"wettkampf", neu:() => { $("#modus").value = "allein"; neu(); }};
 })();

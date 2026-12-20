@@ -20,9 +20,16 @@
 .wh-aktion{position:absolute;right:16px;bottom:16px;min-width:120px;max-width:44%;min-height:64px;border-radius:18px;border:3px solid rgba(255,255,255,.8);background:rgba(22,163,74,.85);color:#fff;font-weight:800;font-size:1rem;padding:8px 12px;cursor:pointer;touch-action:manipulation}
 .wh-aktion.eilig{background:#EF4444;animation:whPuls .4s infinite alternate}
 @keyframes whPuls{to{transform:scale(1.08)}}
-.wh-craft{position:absolute;right:10px;top:90px;max-width:330px;background:rgba(255,255,255,.95);border-radius:14px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.wh-craft{position:absolute;right:10px;top:142px;max-width:330px;background:rgba(255,255,255,.95);border-radius:14px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 .wh-craft summary{font-weight:800;cursor:pointer}
 .wh-rezepte{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:46vh;overflow:auto}
 .wh-rezept{text-align:left;border:2px solid #86EFAC;background:#F0FDF4;border-radius:10px;padding:7px 10px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px}.wh-rezept small{color:#475569}
 .wh-rezept.aus{border-color:#E2E8F0;background:#F8FAFC;opacity:.75}
 html.gh-vollbild .wh-welt{border-radius:0}
+
+.wh-aufgabe{max-width:260px;text-align:right;margin-top:3px;font-weight:700;color:#FDE68A!important;opacity:1!important}
+.wh-dialog{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,92%);max-height:80%;overflow:auto;background:rgba(255,255,255,.97);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:5}
+.wh-dialog .wh-spalten{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}
+.wh-dialog .wh-inv{justify-content:flex-start;min-height:56px;background:#F1F5F9;border-radius:10px;padding:6px}
+.wh-dialog .wh-slot{background:#0B1F45}.wh-eins{float:right;font-size:.85rem}
+@media (max-width:600px){.wh-aufgabe{max-width:170px;font-size:.72rem}}

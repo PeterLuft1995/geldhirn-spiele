@@ -49,7 +49,7 @@ scene.add(new T.HemisphereLight("#ffffff", "#5b6b48", .9)); const sonne = new T.
 const boden = new T.Mesh(new T.PlaneGeometry(GROESSE, GROESSE), (() => { const t = tex(rausch(["#5DA03A","#4E8F2F","#68AE43","#57983A"], 31)); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(GROESSE, GROESSE); return new T.MeshLambertMaterial({map:t}); })());
 boden.rotation.x = -Math.PI / 2; scene.add(boden);
 let raster = null;
-function feldSetzen(g){ GROESSE = g; boden.geometry.dispose(); boden.geometry = new T.PlaneGeometry(g, g); boden.material.map.repeat.set(g, g);
+function feldSetzen(g){ GROESSE = g; if (typeof weltBald === "function") weltBald(); boden.geometry.dispose(); boden.geometry = new T.PlaneGeometry(g, g); boden.material.map.repeat.set(g, g);
   if (raster){ scene.remove(raster); raster.geometry.dispose(); } raster = new T.GridHelper(g, g, "#3E7A28", "#3E7A28"); raster.position.y = .002; raster.material.transparent = true; raster.material.opacity = .25; scene.add(raster);
   scene.fog.near = Math.max(70, g * .9); scene.fog.far = Math.max(150, g * 2.2); cam.far = Math.max(500, g * 3); cam.updateProjectionMatrix(); }
 feldSetzen(GROESSE);
@@ -63,13 +63,13 @@ const inWelt = (x, y, z) => Math.abs(x + .5) < GROESSE / 2 && Math.abs(z + .5) <
 function setze(x, y, z, t, merken){
   const k = key(x, y, z); if (welt.has(k) || !inWelt(x, y, z)) return false; if (merken && laufen && imSpieler(x, y, z)) return false;
   const m = new T.Mesh(geo, B[t].m); m.position.set(x + .5, y + .5, z + .5); m.userData = {x, y, z, t}; gruppe.add(m); welt.set(k, m);
-  if (merken) { verlauf.push(["+", x, y, z, t]); speichernBald(); } return true;
+  if (merken) { verlauf.push(["+", x, y, z, t]); speichernBald(); netzB(["+", x, y, z, t]); } return true;
 }
 function weg(x, y, z, merken){
   const k = key(x, y, z), m = welt.get(k); if (!m) return false; gruppe.remove(m); welt.delete(k);
-  if (merken) { verlauf.push(["-", x, y, z, m.userData.t]); speichernBald(); } return true;
+  if (merken) { verlauf.push(["-", x, y, z, m.userData.t]); speichernBald(); netzB(["-", x, y, z]); } return true;
 }
-function rueckgaengig(){ const v = verlauf.pop(); if (!v) return say("Nichts mehr rückgängig zu machen."); if (v[0] === "+") weg(v[1], v[2], v[3]); else setze(v[1], v[2], v[3], v[4]); speichernBald(); zeichne(); }
+function rueckgaengig(){ const v = verlauf.pop(); if (!v) return say("Nichts mehr rückgängig zu machen."); if (v[0] === "+"){ weg(v[1], v[2], v[3]); netzB(["-", v[1], v[2], v[3]]); } else { setze(v[1], v[2], v[3], v[4]); netzB(v); } speichernBald(); zeichne(); }
 /* ---------- Projekte (5 Speicherplätze) ---------- */
 let projekt = 0, meta = null;
 function metaLaden(){ try { meta = JSON.parse(localStorage.getItem(PMETA) || "null"); } catch(e){}
@@ -78,10 +78,10 @@ function metaLaden(){ try { meta = JSON.parse(localStorage.getItem(PMETA) || "nu
   projekt = Math.min(PANZ - 1, Math.max(0, meta.aktiv | 0)); }
 function metaSpeichern(){ try { localStorage.setItem(PMETA, JSON.stringify(meta)); } catch(e){} }
 let spT; function speichernBald(){ clearTimeout(spT); spT = setTimeout(speichern, 400); $("#anzahl").textContent = welt.size; }
-function speichern(){ const steine = [...welt.values()].map(m => [m.userData.x, m.userData.y, m.userData.z, m.userData.t]);
+function speichern(){ if (netzGast) return; const steine = [...welt.values()].map(m => [m.userData.x, m.userData.y, m.userData.z, m.userData.t]);
   try { localStorage.setItem(PDATEN(projekt), JSON.stringify({g:GROESSE, steine, sp:[+SP.x.toFixed(2), +SP.y.toFixed(2), +SP.z.toFixed(2)]})); } catch(e){ say("Speicher voll – das Projekt ist zu groß, um es im Browser zu speichern."); }
   meta.liste[projekt].n = steine.length; meta.liste[projekt].g = GROESSE; metaSpeichern(); projektListe(); }
-function leeren(){ for (const m of [...welt.values()]) gruppe.remove(m); welt.clear(); verlauf = []; }
+function leeren(){ for (const m of [...welt.values()]) gruppe.remove(m); welt.clear(); verlauf = []; weltBald(); }
 function startwelt(){ // kleiner Baum und ein Häuschen als Anregung
   for (let y = 0; y < 4; y++) setze(-6, y, -4, 3);
   for (let x = -8; x <= -4; x++) for (let z = -6; z <= -2; z++) for (let y = 3; y <= 5; y++) if (Math.abs(x + 6) + Math.abs(z + 4) + (y - 3) < 4 && !(x === -6 && z === -4 && y === 3)) setze(x, y, z, 8);
@@ -249,5 +249,32 @@ function groesse(){ const vb = document.documentElement.classList.contains("gh-v
   const h = vb ? Math.max(200, window.innerHeight - wrap.getBoundingClientRect().top - 4) : Math.max(320, Math.min(window.innerHeight * .68, 640));
   wrap.style.height = h + "px"; renderer.setSize(w, h, false); renderer.domElement.style.width = w + "px"; renderer.domElement.style.height = h + "px"; cam.aspect = w / h; cam.updateProjectionMatrix(); zeichne(); }
 window.addEventListener("resize", groesse); new MutationObserver(() => setTimeout(groesse, 50)).observe(document.documentElement, {attributes:true, attributeFilter:["class"]});
+
+/* ---------- Online zusammen bauen ---------- */
+let netzGast = false, netzInit = false, weltT = null, posAlt = "";
+const andere = new Map(); function NZ(){ return !!(window.GHNetz && GHNetz.aktiv); }
+const steineListe = () => [...welt.values()].map(m => [m.userData.x, m.userData.y, m.userData.z, m.userData.t]);
+function netzB(d){ if (NZ()) GHNetz.senden("b", d); }
+function weltBald(){ if (!NZ() || !GHNetz.host) return; clearTimeout(weltT); weltT = setTimeout(() => GHNetz.senden("welt", {g:GROESSE, steine:steineListe()}), 400); }
+function schild(text, gross){ const c = document.createElement("canvas"); c.width = 256; c.height = 64; const x = c.getContext("2d"); x.textAlign = "center"; x.textBaseline = "middle";
+  if (gross){ x.font = "52px system-ui"; x.fillText(text, 128, 34); } else { x.font = "bold 30px system-ui"; const w = Math.min(250, x.measureText(text).width + 24); x.fillStyle = "rgba(11,31,69,.75)"; x.beginPath(); x.roundRect((256 - w) / 2, 10, w, 44, 22); x.fill(); x.fillStyle = "#fff"; x.fillText(text, 128, 33); }
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const sp = new T.Sprite(new T.SpriteMaterial({map:t, depthTest:false, transparent:true})); sp.scale.set(2.4, .6, 1); sp.renderOrder = 5; return sp; }
+function bauer(id){ let a = andere.get(id); if (a) return a; const w = GHNetz.wer(id), g = figur.clone(true); g.children[0].material = new T.MeshLambertMaterial({color:w.farbe}); g.visible = true; const s = schild(w.name); s.position.y = 2.4; g.add(s); scene.add(g); a = {g, z:null}; andere.set(id, a); return a; }
+function netzBild(){ let bewegt = false; andere.forEach(a => { if (!a.z) return; const g = a.g; const d = Math.hypot(a.z[0] - g.position.x, a.z[2] - g.position.z) + Math.abs(a.z[1] - g.position.y); if (d > .01){ bewegt = true; g.position.x += (a.z[0] - g.position.x) * .3; g.position.y += (a.z[1] - g.position.y) * .3; g.position.z += (a.z[2] - g.position.z) * .3; } g.rotation.y = a.z[3] + Math.PI; });
+  if (bewegt) zeichne(); if (andere.size) requestAnimationFrame(netzBild); }
+setInterval(() => { if (!NZ()) return; const p = [+SP.x.toFixed(2), +SP.y.toFixed(2), +SP.z.toFixed(2), +SP.gier.toFixed(2)], k = p.join(); if (k === posAlt) return; posAlt = k; GHNetz.senden("p", p); }, 120);
+window.GHNetzSpiel = {art:"welt", max:8,
+  verbinden(n){
+    if (!netzInit){ netzInit = true;
+      n.nachricht("b", d => { if (d[0] === "+") setze(d[1], d[2], d[3], d[4]); else weg(d[1], d[2], d[3]); if (!netzGast) speichernBald(); else $("#anzahl").textContent = welt.size; zeichne(); });
+      n.nachricht("welt", d => { if (n.host) return; leeren(); feldSetzen(d.g); d.steine.forEach(([x, y, z, t]) => setze(x, y, z, t)); if (kollidiert(SP.x, SP.y, SP.z)) SP.y = obenFrei(SP.x, SP.z); $("#anzahl").textContent = welt.size; kamera(); say("🧱 Du baust jetzt in der Welt von " + ((GHNetz.spieler.find(s => s.host) || {}).name || "deinem Freund") + " mit."); });
+      n.nachricht("p", (d, v) => { const a = bauer(v); if (!a.z) a.g.position.set(d[0], d[1], d[2]); a.z = d; if (andere.size === 1 && !a.lauf){ a.lauf = true; requestAnimationFrame(netzBild); } zeichne(); });
+      n.an("beitritt", s => { posAlt = ""; if (n.host) n.senden("welt", {g:GROESSE, steine:steineListe()}, {an:s.id}); });
+      n.an("abgang", id => { const a = andere.get(id); if (a){ scene.remove(a.g); andere.delete(id); zeichne(); } });
+      n.an("emoji", (id, e) => { const g = id === n.ich ? figur : (andere.get(id) || {}).g; if (!g) return; const s = schild(e, true); s.position.y = 3; g.add(s); zeichne(); setTimeout(() => { g.remove(s); zeichne(); }, 3000); }); }
+    netzGast = !n.host; posAlt = "";
+    say(n.host ? "🌐 Deine Welt ist offen (Code " + n.code + ") – alle im Raum bauen jetzt mit." : "🌐 Verbunden – die Welt wird geladen …");
+  },
+  trennen(){ andere.forEach(a => scene.remove(a.g)); andere.clear(); if (netzGast){ netzGast = false; laden(projekt); say("Zurück in deinem eigenen Projekt."); } zeichne(); } };
 metaLaden(); laden(projekt); groesse(); kamera(); setModus("bauen"); figurZeigen();
 })();

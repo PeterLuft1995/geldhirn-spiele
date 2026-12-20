@@ -48,4 +48,5 @@ function render(){
 function neu(){ window.__vierGen = (window.__vierGen || 0) + 1; busy = false; mode = $("#modus").value; level = $("#stufe").value; human = +$("#farbe").value; $("#kiopts").hidden = mode !== "ki"; b = Array.from({length:H}, () => Array(W).fill(0)); turn = 1; over = false; last = -1; render(); next(); }
 $("#neu").onclick = neu; $("#modus").onchange = () => $("#kiopts").hidden = $("#modus").value !== "ki";
 neu();
+window.GHNetzSpiel = {art:"duell", namen:["💶 Euro","🪙 Bitcoin"], zug:() => over ? -1 : turn - 1, neu:() => { $("#modus").value = "zwei"; neu(); }};
 })();

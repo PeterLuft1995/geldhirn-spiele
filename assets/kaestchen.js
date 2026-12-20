@@ -85,4 +85,5 @@ function render(){
 }
 $("#neu").onclick = neu; ["#modus", "#stufe", "#farbe", "#groesse"].forEach(s => $(s).onchange = neu);
 neu();
+window.GHNetzSpiel = {art:"duell", namen:["💶 Euro","🪙 Bitcoin"], zug:() => over ? -1 : turn - 1, neu:() => { $("#modus").value = "zwei"; neu(); }};
 })();

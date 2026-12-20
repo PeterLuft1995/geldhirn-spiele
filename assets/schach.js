@@ -223,4 +223,5 @@ $("#zurueck").onclick = () => { if (busy) return; gen++;
 };
 newGame();
 window.GeldhirnSchach = {startPos, legal, make, unmake, bestMove, inCheck};
+window.GHNetzSpiel = {art:"duell", drehen:"#brett", namen:["Weiß","Schwarz"], zug:() => over ? -1 : (S.turn === "w" ? 0 : 1), neu:() => { $("#modus").value = "zwei"; $("#modus").onchange(); newGame(); }};
 })();

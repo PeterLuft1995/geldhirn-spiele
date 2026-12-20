@@ -130,6 +130,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const zeig = () => { b.innerHTML = an ? "🔊 Ton an" : "🔇 Ton aus"; b.title = an ? "Töne ausschalten" : "Töne einschalten"; b.setAttribute("aria-pressed", an ? "true" : "false"); b.style.background = an ? "#F5B301" : ""; b.style.color = an ? "#0B1F45" : ""; };
   b.onclick = () => { an = !an; try { localStorage.setItem("gh-ton", an ? "1" : "0"); } catch(e){} zeig(); if (an){ audio(); window.GHTon("punkt"); } };
   zeig(); const leiste = main.querySelector(".sp-bar"); if (leiste) leiste.append(b); else { b.style.cssText += ";position:fixed;left:14px;bottom:64px;z-index:9998"; document.body.append(b); }
+  // Online-Mehrspieler (lädt erst beim Antippen)
+  const nb = document.createElement("button"); nb.type = "button"; nb.className = "gh-vb-knopf gh-netz-knopf"; nb.innerHTML = "🌐 Online"; nb.title = "Online mit anderen spielen – Raum öffnen oder mit Code beitreten";
+  const netz = () => window.GHNetz ? Promise.resolve() : new Promise((ok, f) => { const s = document.createElement("script"); s.src = "assets/netz.js?v=1"; s.onload = ok; s.onerror = f; document.head.append(s); });
+  nb.onclick = () => netz().then(() => GHNetz.panel());
+  if (leiste) leiste.append(nb); else { nb.style.cssText += ";position:fixed;left:14px;bottom:110px;z-index:9998"; document.body.append(nb); }
+  if (/[?&]raum=/.test(location.search)) netz();
   if (main.querySelector("[data-ton-eigen]")) return; // Spiel spielt eigene Töne
   const st = document.querySelector("#status"); let alt = st ? st.textContent : "";
   if (st) new MutationObserver(() => { const t = st.textContent.trim(); if (!t || t === alt) return; alt = t; window.GHTon(einordnen(t)); }).observe(st, {childList:true, characterData:true, subtree:true});

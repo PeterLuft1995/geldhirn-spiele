@@ -49,4 +49,5 @@ function render(){
 $("#nehmen").onclick = () => { if (sel && !over && !busy) nimm(sel[0], sel[1]); };
 $("#neu").onclick = neu; $("#modus").onchange = neu; $("#stufe").onchange = neu;
 neu();
+window.GHNetzSpiel = {art:"duell", namen:["Spieler 1","Spieler 2"], zug:() => over ? -1 : turn, neu:() => { $("#modus").value = "zwei"; neu(); }};
 })();

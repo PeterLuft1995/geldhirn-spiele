@@ -120,4 +120,5 @@ $("#neu").onclick = newGame; const dsel = $("#design"); if (dsel){ for (const [v
 $("#zurueck").onclick = () => { if (busy || !hist.length) return; gen++; passCount = 0; let n = mode === "ki" && S.turn === human && hist.length >= 2 ? 2 : 1; let h; while (n--) h = hist.pop(); S = h.S; last = h.last; over = false; after(); };
 newGame();
 window.GeldhirnMuehle = {startPos, moves, apply, bestMove, lost};
+window.GHNetzSpiel = {art:"duell", namen:["Weiß","Schwarz"], zug:() => over ? -1 : (S.turn === "w" ? 0 : 1), neu:() => { $("#modus").value = "zwei"; $("#modus").onchange(); newGame(); }};
 })();

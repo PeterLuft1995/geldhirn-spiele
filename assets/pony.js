@@ -336,10 +336,13 @@ function karteZeichnen(dt){
   // Tiefensortierte Objekte
   const obj = [];
   KARTE.baeume.forEach(b => { if (sichtbar(b.x, b.y, 140)) obj.push({y:b.y, f:() => baum(b)}); });
-  P.hind.forEach((h, i) => { if (sichtbar(h.x, h.y, 120)) obj.push({y:h.y, f:() => hindernisZeichnen(h, h.x, h.y, 1)}); });
+  HL().forEach((h, i) => { if (sichtbar(h.x, h.y, 120)) obj.push({y:h.y, f:() => hindernisZeichnen(h, h.x, h.y, 1)}); });
   M.items.forEach(it => { if (sichtbar(it.x, it.y, 40)) obj.push({y:it.y, f:() => { g.font = "34px system-ui"; g.fillStyle = "rgba(0,0,0,.15)"; g.beginPath(); g.ellipse(it.x + 2, it.y + 4, 14, 5, 0, 0, 7); g.fill(); g.fillStyle = "#C2185B"; g.fillText({apfel:"🍎", herz:"💖", stern:"⭐", hufeisen:"🧲"}[it.art], it.x - 17, it.y - 6 + Math.sin(zeit * 3 + it.x) * 4); }}); });
   const st = KARTE.stall; obj.push({y:st.y + st.h, f:stallHaus});
   obj.push({y:M.y, f:() => { g.save(); g.translate(M.x, M.y); g.scale(M.dir, 1); pony(0, -M.z, .36, {t:zeit, lauf:Math.min(1, Math.abs(M.v) / 120), stimmung:.9}); reiterin(-4 * .36, -M.z - 206 * .36, .325, {t:zeit, sitzt:true, lauf:M.v > 30}); g.restore(); if (M.verw > 0){ g.font = "bold 22px system-ui"; g.fillStyle = "#B0307A"; g.fillText("Hoppla!", M.x - 36, M.y - 150); } }});
+  andere.forEach(a => { if (!a.p || !a.look || !sichtbar(a.x, a.y, 200)) return; obj.push({y:a.y, f:() => { const echt = P; P = Object.assign({}, echt, a.look); try { g.save(); g.translate(a.x, a.y); g.scale(a.dir, 1); pony(0, -a.z, .36, {t:zeit + a.x * .01, lauf:Math.min(1, Math.abs(a.v) / 120), stimmung:.9}); reiterin(-4 * .36, -a.z - 206 * .36, .325, {t:zeit, sitzt:true, lauf:a.v > 30}); g.restore(); } finally { P = echt; }
+    g.font = "bold 20px system-ui"; g.textAlign = "center"; const tw = g.measureText(a.name).width + 20; g.fillStyle = "rgba(74,42,102,.8)"; rr(a.x - tw / 2, a.y - a.z - 178, tw, 30, 15); g.fill(); g.fillStyle = "#fff"; g.fillText(a.name, a.x, a.y - a.z - 157); if (a.emoji && zeit < a.emojiBis){ g.font = "40px system-ui"; g.fillText(a.emoji, a.x, a.y - a.z - 190); } g.textAlign = "left"; }}); });
+  if (meinEmoji && zeit < meinEmoji.bis) obj.push({y:M.y + 1, f:() => { g.font = "40px system-ui"; g.textAlign = "center"; g.fillText(meinEmoji.e, M.x, M.y - M.z - 170); g.textAlign = "left"; }});
   obj.sort((a, b) => a.y - b.y).forEach(o => o.f());
   if (M.bau && zeiger){ const wx = zeiger.x + cx, wy = zeiger.y + cy; if (M.werkzeug === "setzen"){ g.globalAlpha = .6; hindernisZeichnen({typ:M.typ}, wx, wy, 1); g.globalAlpha = 1; } else { g.strokeStyle = "#FF4F4F"; g.lineWidth = 4; g.beginPath(); g.arc(wx, wy, 40, 0, 7); g.stroke(); } }
   g.restore();
@@ -348,7 +351,8 @@ function karteZeichnen(dt){
   const mk = .05, mx = W - MW * mk - 14, my = 14; g.fillStyle = "rgba(255,255,255,.85)"; rr(mx - 6, my - 6, MW * mk + 12, MH * mk + 12, 10); g.fill(); g.fillStyle = "#8BD16E"; g.fillRect(mx, my, MW * mk, MH * mk);
   g.fillStyle = "#5FA3DE"; [KARTE.see, KARTE.see2].forEach(s => { g.beginPath(); g.ellipse(mx + s.x * mk, my + s.y * mk, s.rx * mk, s.ry * mk, 0, 0, 7); g.fill(); });
   g.fillStyle = "#2E7D32"; KARTE.baeume.forEach(b => g.fillRect(mx + b.x * mk - 1, my + b.y * mk - 1, 3, 3)); g.fillStyle = "#B5462F"; g.fillRect(mx + st.x * mk, my + st.y * mk, st.w * mk, st.h * mk);
-  g.fillStyle = "#FF4FA0"; P.hind.forEach(h => g.fillRect(mx + h.x * mk - 2, my + h.y * mk - 1, 5, 3));
+  g.fillStyle = "#FF4FA0"; HL().forEach(h => g.fillRect(mx + h.x * mk - 2, my + h.y * mk - 1, 5, 3));
+  andere.forEach(a => { if (!a.p) return; g.fillStyle = a.farbe; g.beginPath(); g.arc(mx + a.x * mk, my + a.y * mk, 4, 0, 7); g.fill(); });
   g.strokeStyle = "#333"; g.lineWidth = 1.5; g.strokeRect(mx + cx * mk, my + cy * mk, vw * mk, vh * mk); g.fillStyle = "#FF4FA0"; g.beginPath(); g.arc(mx + M.x * mk, my + M.y * mk, 4.5, 0, 7); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 2; g.stroke();
   // Anzeige
   g.fillStyle = "rgba(255,255,255,.88)"; rr(14, 14, 360, 46, 14); g.fill(); g.fillStyle = "#4A2A66"; g.font = "bold 20px system-ui";
@@ -372,7 +376,7 @@ function bewegen(dt){
   M.verw = Math.max(0, M.verw - dt);
   if (l > .05 && M.v > 5){ const dx = ix / (l || 1) * M.v * dt, dy = iy / (l || 1) * M.v * dt * .8;
     const nx = M.x + dx, ny = M.y + dy;
-    const hTreff = (x, y) => P.hind.find(h => Math.abs(x - h.x) < HTYP[h.typ].w / 2 + 10 && Math.abs(y - h.y) < 22);
+    const hTreff = (x, y) => HL().find(h => Math.abs(x - h.x) < HTYP[h.typ].w / 2 + 10 && Math.abs(y - h.y) < 22);
     const tryMove = (x, y) => { if (blockiert(x, y)) return false; const h = hTreff(x, y); if (h){ if (M.z > HTYP[h.typ].h * .55){ if (!M.sprungGez.has(h)){ M.sprungGez.add(h); P.spruenge = (P.spruenge || 0) + 1; P.sterne += 1; teil(h.x - M.cx, h.y - M.cy - 60, "stern", 4); ton("punkt"); say(["Super Sprung! ⭐", "Hui, drüber! 🎉", "Toll gesprungen!", "Perfekt! " + P.name + " fliegt!"][Math.floor(Math.random() * 4)]); speichernBald(); } return true; }
         if (M.verw <= 0){ M.verw = .8; ton("fehler"); say(P.name + " ist stehen geblieben – nimm Anlauf und spring (Leertaste oder ⤒)!"); } M.v = 0; return false; } return true; };
     if (tryMove(nx, ny)){ M.x = nx; M.y = ny; } else if (tryMove(nx, M.y)) M.x = nx; else if (tryMove(M.x, ny)) M.y = ny;
@@ -386,10 +390,10 @@ function bewegen(dt){
 let spT2; function speichernBald(){ clearTimeout(spT2); spT2 = setTimeout(() => { speichern(); balken(); }, 500); }
 function kartenSprung(){ if (M.bau) return; if (M.z === 0){ M.vz = 470 + (M.gang === "galopp" ? 60 : 0); ton("zug"); } }
 function bauKlick(p){ const wx = p.x + M.cx, wy = p.y + M.cy;
-  if (M.werkzeug === "abreissen"){ const i = P.hind.findIndex(h => Math.hypot(h.x - wx, h.y - 20 - wy) < 70); if (i >= 0){ P.hind.splice(i, 1); ton("zug"); say("Hindernis abgebaut."); speichern(); } return; }
+  if (M.werkzeug === "abreissen"){ const i = HL().findIndex(h => Math.hypot(h.x - wx, h.y - 20 - wy) < 70); if (i >= 0){ const h = HL()[i]; HL().splice(i, 1); netzH("-", h); ton("zug"); say("Hindernis abgebaut."); speichern(); } return; }
   if (blockiert(wx, wy) || Math.hypot(wx - M.x, wy - M.y) < 90) return say("Hier kann nichts stehen.");
-  if (P.hind.length >= 40) return say("Mehr als 40 Hindernisse passen nicht auf die Karte.");
-  P.hind.push({x:Math.round(wx), y:Math.round(wy), typ:M.typ}); ton("punkt"); teil(p.x, p.y - 30, "glitzer", 4); speichern(); say(HTYP[M.typ].n + " gebaut! (" + P.hind.length + "/40)"); }
+  if (HL().length >= 40) return say("Mehr als 40 Hindernisse passen nicht auf die Karte.");
+  const nh = {x:Math.round(wx), y:Math.round(wy), typ:M.typ}; HL().push(nh); netzH("+", nh); ton("punkt"); teil(p.x, p.y - 30, "glitzer", 4); speichern(); say(HTYP[M.typ].n + " gebaut! (" + HL().length + "/40)"); }
 
 /* ---------- Schmücken (Reiterin + Pony) ---------- */
 function stilSzene(dt){
@@ -602,12 +606,38 @@ document.querySelectorAll("[data-tun]").forEach(b => b.onclick = () => tun(b.dat
 $("#b-bau").onclick = () => { M.bau = !M.bau; if (M.bau){ tasten.clear(); stick.x = stick.y = 0; say("Bau-Modus: Ziehen = Karte verschieben, Tippen = Hindernis setzen. Danach mit Anlauf drüberspringen!"); } else say("Los geht's – reite zu deinen Hindernissen und spring drüber! 🏇"); knoepfe(); };
 $("#bautyp").onchange = () => { M.typ = $("#bautyp").value; M.werkzeug = "setzen"; knoepfe(); };
 document.querySelectorAll("[data-werkzeug]").forEach(b => b.onclick = () => { M.werkzeug = b.dataset.werkzeug; knoepfe(); });
-$("#b-allesweg").onclick = () => { const b = $("#b-allesweg"); if (b.dataset.s !== "1"){ b.dataset.s = "1"; b.textContent = "Wirklich alle abbauen?"; setTimeout(() => { b.dataset.s = ""; b.textContent = "🗑️ Alle abbauen"; }, 3000); return; } P.hind = []; speichern(); b.dataset.s = ""; b.textContent = "🗑️ Alle abbauen"; say("Alle Hindernisse abgebaut."); };
+$("#b-allesweg").onclick = () => { if (NZ()) return say("Online kannst du Hindernisse nur einzeln abbauen."); const b = $("#b-allesweg"); if (b.dataset.s !== "1"){ b.dataset.s = "1"; b.textContent = "Wirklich alle abbauen?"; setTimeout(() => { b.dataset.s = ""; b.textContent = "🗑️ Alle abbauen"; }, 3000); return; } P.hind = []; speichern(); b.dataset.s = ""; b.textContent = "🗑️ Alle abbauen"; say("Alle Hindernisse abgebaut."); };
 $("#a-neu").onclick = () => { serie = 0; neueAufgabe(); }; $("#a-stufe").onchange = neueAufgabe; $("#a-art").onchange = neueAufgabe;
 $("#stufe").onchange = () => { if (modus === "ritt"){ R = null; rittStart(); } };
 $("#neu").onclick = () => { if (modus !== "ritt") modusSetzen("ritt"); else { R = null; rittStart(); } };
 $("#neupony").onclick = () => { if ($("#neupony").dataset.sicher !== "1"){ $("#neupony").dataset.sicher = "1"; $("#neupony").textContent = "Wirklich neu anfangen?"; setTimeout(() => { $("#neupony").dataset.sicher = ""; $("#neupony").textContent = "Neues Pony"; }, 3000); return; } P = JSON.parse(JSON.stringify(START)); P.ts = Date.now(); speichern(); schrank(); balken(); say("Willkommen auf dem Hof, " + P.name + "! 🐴"); $("#neupony").dataset.sicher = ""; $("#neupony").textContent = "Neues Pony"; };
-if (location.hash === "#test"){ window.__pony = () => R; window.__karte = () => M; }
+
+/* ---------- Online zusammen ausreiten ---------- */
+const andere = new Map(); let netzHind = null, netzInit = false, meinEmoji = null, posT = 0;
+function HL(){ return netzHind || P.hind; }
+const NZ = () => window.GHNetz && GHNetz.aktiv;
+const aussehen = () => ({fell:P.fell, maehne:P.maehne, stil:P.stil, reiterin:P.reiterin, acc:P.acc, name:P.name});
+function netzH(art, h){ if (NZ()) GHNetz.senden("h", {a:art, x:h.x, y:h.y, typ:h.typ}); }
+setInterval(() => { if (!NZ()) return; const im = modus === "karte"; GHNetz.senden("p", im ? [Math.round(M.x), Math.round(M.y), Math.round(M.z), M.dir, Math.round(M.v)] : 0); }, 110);
+setInterval(() => { if (NZ()) GHNetz.senden("look", aussehen()); }, 5000);
+window.GHNetzSpiel = {art:"welt", max:6,
+  verbinden(n){
+    if (!netzInit){ netzInit = true;
+      n.nachricht("p", (d, v) => { const a = reiter(v); if (!d){ a.p = false; return; } if (!a.p){ a.x = d[0]; a.y = d[1]; } a.p = true; a.zx = d[0]; a.zy = d[1]; a.z = d[2]; a.dir = d[3]; a.v = d[4]; });
+      n.nachricht("look", (d, v) => { reiter(v).look = d; });
+      n.nachricht("hind", d => { if (!n.host) netzHind = d; });
+      n.nachricht("h", d => { const L = HL(); if (d.a === "+"){ if (L.length < 40) L.push({x:d.x, y:d.y, typ:d.typ}); } else { const i = L.findIndex(h => h.x === d.x && h.y === d.y); if (i >= 0) L.splice(i, 1); } if (n.host) speichern(); });
+      n.an("beitritt", s => { n.senden("look", aussehen(), {an:n.host ? s.id : undefined}); if (n.host) n.senden("hind", P.hind, {an:s.id}); });
+      n.an("abgang", id => andere.delete(id));
+      n.an("emoji", (id, e) => { if (id === n.ich) meinEmoji = {e, bis:zeit + 3}; else { const a = reiter(id); a.emoji = e; a.emojiBis = zeit + 3; } }); }
+    n.senden("look", aussehen());
+    if (!n.host) netzHind = []; 
+    modusSetzen("karte"); say(n.host ? "🌐 Deine Koppel ist offen (Code " + n.code + ") – deine Freundinnen und Freunde reiten gleich mit dir!" : "🌐 Verbunden! Ihr reitet jetzt zusammen auf der Karte. Hindernisse baut ihr gemeinsam.");
+  },
+  trennen(){ andere.clear(); netzHind = null; say("Du reitest wieder allein."); } };
+function reiter(id){ let a = andere.get(id); if (!a){ const w = GHNetz.wer(id); a = {x:0, y:0, zx:0, zy:0, z:0, dir:1, v:0, p:false, look:null, name:w.name, farbe:w.farbe}; andere.set(id, a); } return a; }
+setInterval(() => andere.forEach(a => { a.x += (a.zx - a.x) * .35; a.y += (a.zy - a.y) * .35; }), 30);
+if (location.hash === "#test"){ window.__pony = () => R; window.__karte = () => M; window.__andere = andere; }
 hd(); schrank(); stilPanel(); balken(); knoepfe(); speichern();
 say(wunsch() ? P.name + " wartet schon auf dich! " + wunsch() : "Hallo! " + P.name + " freut sich, dich zu sehen. Streichle es mal! 💖");
 requestAnimationFrame(bild);

@@ -243,4 +243,6 @@ function aktienTakt(){ aktienKurse(); pruefen(); if (BY[aktiv].typ === "aktie" &
 aktienKurse(); render(); waehle(aktiv); kryptoTakt();
 setInterval(kryptoTakt, 60000); setInterval(aktienTakt, 4000);
 if (location.hash === "#test") window.__depot = {S:() => S, kurs, A};
+let netzStart = null;
+window.GHNetzSpiel = {art:"wettkampf", info:"Depot-Wettkampf: Ab dem Start zählt, wer die beste Rendite macht. Dein Depot bleibt, wie es ist.", neu:() => { netzStart = depotWert(); say("🏁 Depot-Wettkampf läuft: Wer macht ab jetzt die beste Rendite?"); }, stand:() => { const w = depotWert(), r = netzStart ? (w / netzStart - 1) * 100 : 0; return {text:"Rendite " + (r >= 0 ? "+" : "") + r.toFixed(2).replace(".", ",") + " %", punkte:+r.toFixed(2), fertig:false, gewonnen:false}; }};
 })();
