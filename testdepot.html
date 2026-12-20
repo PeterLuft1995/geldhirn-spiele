@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Testdepot – Börsen-Simulator mit Spielgeld | Geldhirn Spiele</title><meta name="description" content="Testdepot mit Spielgeld: Aktien und Kryptos kaufen, Portfolio aufbauen, mit Hebel üben, Charts einzeichnen und Ratgeber lesen – Kryptokurse live. Keine Anlageberatung."><link rel="canonical" href="https://spiele.geldhirn.de/testdepot.html">
+<meta name="theme-color" content="#0A4DB0"><link rel="icon" href="https://geldhirn.de/assets/icons/favicon-32.png">
+<meta property="og:title" content="Testdepot"><meta property="og:description" content="Testdepot mit Spielgeld: Aktien und Kryptos kaufen, Portfolio aufbauen, mit Hebel üben, Charts einzeichnen und Ratgeber lesen – Kryptokurse live. Keine Anlageberatung."><meta property="og:image" content="https://geldhirn.de/assets/og/_start.png">
+<link rel="stylesheet" href="assets/hub.css?v=7"><link rel="stylesheet" href="assets/spiele.css?v=7"><link rel="stylesheet" href="assets/depot.css?v=1">
+<script src="assets/konto.js?v=7"></script>
+<script src="assets/thema.js?v=10"></script>
+</head><body>
+<header class="hub-kopf"><div class="hub-wrap"><a class="hub-marke" href="index.html"><span>🎲</span> <b><span class="gelb">Geld</span>hirn</b> Spiele</a>
+<nav><a href="index.html">Alle Spiele</a><a href="rekorde.html">🏆 Rekorde</a><button type="button" class="gbtn" id="konto-knopf">👤 Anmelden</button></nav></div></header>
+<header class="page-header"><div class="container"><p class="breadcrumb"><a href="index.html">Spiele</a><span>/</span>Testdepot</p><p class="eyebrow">Spielgeld · Kryptokurse live · keine Anmeldung</p><h1>Testdepot 📈</h1><p>Üben wie an der Börse – ohne echtes Geld. Leg dein Startbudget fest, kauf Aktien und Kryptos, bau dir ein Portfolio, probier Hebel und Short aus, zeichne Trendlinien in den Chart und lies zu jedem Wert den Ratgeber.</p></div></header>
+<main id="hauptinhalt"><section class="section"><div class="container">
+<div class="dp-hinweis">⚠️ <b>Nur Spielgeld, keine Anlageberatung.</b> Alle Einschätzungen sind automatisch berechnete Lern- und Unterhaltungsinhalte. Kryptokurse sind echte Marktkurse, Aktienkurse sind simuliert und entsprechen nicht dem echten Börsenkurs.</div>
+<div class="sp-bar"><label>Startbudget (€)<input id="budget" type="number" min="100" max="10000000" step="100" value="10000"></label><button type="button" class="gbtn alt" id="neustart">🔄 Neu starten</button><label class="dp-check"><input type="checkbox" id="o-gebuehr" checked> 1 € Ordergebühr</label></div>
+<div class="dp-uebersicht"><div><small>Depotwert</small><b id="u-wert">–</b></div><div><small>Verfügbares Geld</small><b id="u-cash">–</b></div><div><small>Gewinn / Verlust</small><b id="u-gv">–</b></div><div><small>Startbudget</small><b id="u-start">–</b></div></div>
+<p class="sp-status" id="status" role="status" aria-live="polite"></p>
+<div class="dp-haupt">
+<aside class="dp-marktbox"><div class="dp-filter"><button type="button" class="gbtn dp-mini" data-filter="alle">Alle</button><button type="button" class="gbtn alt dp-mini" data-filter="aktie">Aktien</button><button type="button" class="gbtn alt dp-mini" data-filter="krypto">Krypto</button></div><div id="markt" class="dp-markt"></div><p class="dp-klein" id="quelle"></p></aside>
+<div class="dp-detail">
+<div class="dp-kopf"><div><h2 id="d-name">–</h2><small id="d-typ"></small></div><div class="dp-preis"><b id="d-kurs">–</b><span id="d-aend"></span></div></div>
+<div class="dp-leiste"><span class="dp-gruppe"><button type="button" class="gbtn alt dp-mini" data-zr="1T">1T</button><button type="button" class="gbtn alt dp-mini" data-zr="1W">1W</button><button type="button" class="gbtn dp-mini" data-zr="1M">1M</button><button type="button" class="gbtn alt dp-mini" data-zr="1J">1J</button><button type="button" class="gbtn alt dp-mini" data-zr="5J">5J</button></span>
+<span class="dp-gruppe"><button type="button" class="gbtn dp-mini" data-wz="maus" title="Fadenkreuz">✛</button><button type="button" class="gbtn alt dp-mini" data-wz="linie" title="Trendlinie">╱ Linie</button><button type="button" class="gbtn alt dp-mini" data-wz="waagerecht" title="Waagerechte Linie">― Marke</button><button type="button" class="gbtn alt dp-mini" data-wz="rechteck" title="Rechteck">▭</button><button type="button" class="gbtn alt dp-mini" data-wz="frei" title="Freihand">✎</button><button type="button" class="gbtn alt dp-mini" data-wz="notiz" title="Notiz">📝</button><button type="button" class="gbtn alt dp-mini" data-wz="radierer" title="Einzelne Zeichnung löschen">⌫</button></span>
+<span class="dp-gruppe"><button type="button" class="dp-farbe an" data-farbe="#FF4FA0" aria-label="Pink"></button><button type="button" class="dp-farbe" data-farbe="#0A4DB0" aria-label="Blau"></button><button type="button" class="dp-farbe" data-farbe="#16A34A" aria-label="Grün"></button><button type="button" class="dp-farbe" data-farbe="#F59E0B" aria-label="Orange"></button><button type="button" class="gbtn alt dp-mini" id="z-indik">Ø 20/50</button><button type="button" class="gbtn alt dp-mini" id="z-loeschen">Alles löschen</button></span>
+<span id="notizfeld" hidden><input id="notiztext" maxlength="30" placeholder="Notiztext, dann in den Chart tippen"></span></div>
+<canvas id="chart" width="900" height="420" class="dp-chart" aria-label="Kurschart"></canvas>
+<div class="dp-zwei">
+<div class="dp-ticket"><h3>Order</h3>
+<label>Richtung<select id="o-richtung"><option value="long">Kaufen / Long (steigt)</option><option value="short">Short (fällt)</option></select></label>
+<label>Hebel<select id="o-hebel"><option value="1">1× (ohne Hebel)</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="20">20×</option><option value="50">50× 🔥</option></select></label>
+<label>Einsatz (€)<input id="o-betrag" type="number" min="1" step="10" value="1000"></label>
+<div class="dp-anteile"><button type="button" class="gbtn alt dp-mini" data-anteil=".1">10 %</button><button type="button" class="gbtn alt dp-mini" data-anteil=".25">25 %</button><button type="button" class="gbtn alt dp-mini" data-anteil=".5">50 %</button><button type="button" class="gbtn alt dp-mini" data-anteil="1">Alles</button></div>
+<div class="dp-zwei-klein"><label>Stop-Loss (% gegen dich)<input id="o-sl" type="number" min="0" max="99" step="1" placeholder="z. B. 8"></label><label>Take-Profit (% Gewinn)<input id="o-tp" type="number" min="0" step="1" placeholder="z. B. 15"></label></div>
+<p class="dp-klein" id="o-info"></p><button type="button" class="gbtn" id="o-kaufen">Kaufen</button>
+<details class="dp-erkl"><summary>Was ist Hebel und Short?</summary><p><b>Hebel:</b> Mit 10× bewegt sich deine Position zehnmal so stark wie der Kurs. Steigt der Kurs um 5 %, machst du 50 % Gewinn – fällt er um 10 %, ist dein ganzer Einsatz weg (Liquidation).</p><p><b>Short:</b> Du setzt auf fallende Kurse. Fällt der Kurs, gewinnst du – steigt er, verlierst du.</p><p><b>Stop-Loss:</b> verkauft automatisch, wenn der Kurs um den eingestellten Prozentsatz gegen dich läuft.</p></details>
+</div>
+<div class="dp-rat"><h3>💡 Ratgeber</h3><div id="ratgeber"></div></div>
+</div>
+</div></div>
+<h2 class="dp-h2">📂 Mein Portfolio</h2>
+<div class="dp-port"><div><canvas id="verteilung" width="220" height="220" class="dp-donut"></canvas><ul id="legende" class="dp-legende"></ul></div><div><h3>Depotwert über die Zeit</h3><canvas id="kurve" width="520" height="220" class="dp-kurve"></canvas></div></div>
+<h3>Offene Positionen</h3><div id="positionen"></div>
+<h3>Verlauf</h3><div id="trades"></div>
+<p style="margin-top:22px"><a href="index.html">← Alle Spiele</a></p>
+</div></section></main>
+<footer class="hub-fuss"><div class="hub-wrap"><p><b>Geldhirn Spiele</b> – kostenlos, ohne Download. Ein Spielkonto für alle Seiten.</p>
+<p class="hub-netz"><a href="https://geldhirn.de">Geldhirn – Rechner &amp; Ratgeber</a><a href="https://vermieterentlastung.de">Vermieterentlastung</a><a href="https://plauschpartner.de">Plauschpartner</a><a href="https://geldhirn.de/impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></p>
+<p class="hub-klein">© 2026 Peter Luft, Schmalkalden · Alle Spiele sind eigene Umsetzungen klassischer, frei spielbarer Spielideen.</p></div></footer>
+
+<script src="assets/depot.js?v=1"></script>
+<script src="assets/assistent.js?v=7" data-site="spiele" defer></script>
+<script>window.goatcounter={path:function(p){return location.host+p}}</script><script data-goatcounter="https://geldhirn.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
