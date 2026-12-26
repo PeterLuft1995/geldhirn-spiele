@@ -128,7 +128,12 @@ const G = [
  {n:"Sandsäcke", i:"🧱", k:"Verteidigung", w:1, h:1, d:1, top:.62, f:b => { for (const [y, o] of [[0,0],[.2,.12],[.4,0]]) for (const x of [-.25,.25]) b.box(.48,.2,.42,y === .2 ? "#B39B6A" : "#C2A878",x + o - .06,y,0); }},
  // Bauteile
  {n:"Leiter", i:"🪜", k:"Bauteile", w:1, h:1, d:1, wand:true, frei:true, leiter:true, f:b => { for (const x of [-.28,.28]) b.box(.06,1,.06,"#9C6B3C",x,0,-.42); for (const y of [.12,.37,.62,.87]) b.box(.56,.05,.05,"#B07B47",0,y,-.42); }},
- {n:"Tür", i:"🚪", k:"Bauteile", w:1, h:2, d:1, wand:true, frei:true, f:b => { b.box(.1,2,.12,"#6D4C33",-.45,0,-.44); b.box(.1,2,.12,"#6D4C33",.45,0,-.44); b.box(1,.1,.12,"#6D4C33",0,1.9,-.44); b.box(.8,1.88,.05,"#A0714A",0,.02,-.44); for (const y of [.3,1.1]) b.box(.6,.6,.01,"#8B5E3C",0,y,-.41); b.kugel(.04,"#C9A64A",.3,.95,-.39); }},
+ {n:"Tür", i:"🚪", k:"Bauteile", w:1, h:2, d:1, wand:true, tuer:true, f:b => { b.box(.1,2,.12,"#6D4C33",-.45,0,-.44); b.box(.1,2,.12,"#6D4C33",.45,0,-.44); b.box(1,.1,.12,"#6D4C33",0,1.9,-.44); const t = b.sub("fluegel", -.4, .02, -.44); t.box(.8,1.88,.05,"#A0714A",.4,0,0); for (const y of [.3,1.1]) t.box(.6,.6,.01,"#8B5E3C",.4,y,.03); t.kugel(.04,"#C9A64A",.7,.93,.05); t.kugel(.04,"#C9A64A",.7,.93,-.05); }},
+ {n:"Haustür", i:"🏠", k:"Bauteile", w:1, h:2, d:1, wand:true, tuer:true, f:b => { b.box(.1,2,.14,"#F4F4F4",-.45,0,-.44); b.box(.1,2,.14,"#F4F4F4",.45,0,-.44); b.box(1,.1,.14,"#F4F4F4",0,1.9,-.44); const t = b.sub("fluegel", -.4, .02, -.44); t.box(.8,1.88,.06,"#1E5BC6",.4,0,0); t.box(.4,.3,.012,"#BFE6F5",.4,1.35,.035,{op:.6}); t.box(.2,.03,.02,"#C9A64A",.4,1.0,.04); t.kugel(.045,"#C9A64A",.7,.93,.05); }},
+ {n:"Glastür", i:"🚪", k:"Bauteile", w:1, h:2, d:1, wand:true, tuer:true, f:b => { b.box(.08,2,.1,"#9AA5B1",-.46,0,-.44); b.box(.08,2,.1,"#9AA5B1",.46,0,-.44); b.box(1,.08,.1,"#9AA5B1",0,1.92,-.44); const t = b.sub("fluegel", -.42, .02, -.44); t.box(.84,1.88,.03,"#BFE6F5",.42,0,0,{op:.4}); t.box(.84,.06,.04,"#9AA5B1",.42,0,0); t.box(.84,.06,.04,"#9AA5B1",.42,1.82,0); t.box(.03,.4,.05,"#C0C7CE",.76,.75,.04); }},
+ {n:"Doppeltür", i:"🚪", k:"Bauteile", w:2, h:2, d:1, wand:true, tuer:true, f:b => { b.box(.1,2,.14,"#5A3A20",-.95,0,-.44); b.box(.1,2,.14,"#5A3A20",.95,0,-.44); b.box(2,.12,.14,"#5A3A20",0,1.88,-.44); const l = b.sub("fluegel", -.9, .02, -.44); l.box(.9,1.86,.06,"#8B5E3C",.45,0,0); l.kugel(.045,"#C9A64A",.8,.93,.05); const r = b.sub("fluegel2", .9, .02, -.44); r.box(.9,1.86,.06,"#8B5E3C",-.45,0,0); r.kugel(.045,"#C9A64A",-.8,.93,.05); }},
+ {n:"Gartentor", i:"🚧", k:"Garten", w:1, h:1, d:1, tuer:true, f:b => { b.box(.1,.9,.1,"#E5E0D5",-.47,0,0); b.box(.1,.9,.1,"#E5E0D5",.47,0,0); const t = b.sub("fluegel", -.42, .05, 0); for (const x of [.08,.3,.52,.74]) t.box(.08,.7,.03,"#F4F1EA",x,0,0); for (const y of [.12,.52]) t.box(.84,.07,.03,"#E5E0D5",.42,y,-.03); }},
+ {n:"Falltür", i:"🟫", k:"Bauteile", w:1, h:1, d:1, tuer:true, falltuer:true, f:b => { const t = b.sub("fluegel", 0, .88, -.48); t.box(.96,.08,.96,"#8B5E3C",0,0,.48); for (const x of [-.3,0,.3]) t.box(.04,.085,.9,"#6D4C33",x,0,.48); t.box(.12,.03,.05,"#333333",0,.08,.85); }},
  {n:"Fenster", i:"🪟", k:"Bauteile", w:1, h:1, d:1, wand:true, f:b => { b.box(1,1,.1,"#F4F4F4",0,0,-.45); b.box(.84,.84,.02,"#BFE6F5",0,.08,-.44,{op:.4}); b.box(.05,.84,.04,"#F4F4F4",0,.08,-.44); b.box(.84,.05,.04,"#F4F4F4",0,.48,-.44); }},
  {n:"Treppe", i:"📶", k:"Bauteile", w:1, h:1, d:1, f:b => { b.box(1,.5,1,"#B0A089",0,0,0); b.box(1,.5,.5,"#B0A089",0,.5,-.25); b.box(1,.02,.5,"#9A8B74",0,.5,.25); }},
  {n:"Säule", i:"🏛️", k:"Bauteile", w:1, h:2, d:1, f:b => { b.box(.8,.15,.8,"#E8E2D6",0,0,0); b.cyl(.28,.3,1.7,"#F2EEE6",0,.15,0,{seg:12}); b.box(.8,.15,.8,"#E8E2D6",0,1.85,0); }},
@@ -199,8 +204,13 @@ function weg(x, y, z, merken, flach){
   if (merken) { verlauf.push(["-", u.x, u.y, u.z, u.t, u.r | 0]); speichernBald(); netzB(["-", u.x, u.y, u.z, u.flach ? 1 : 0]); } return true;
 }
 function rueckgaengig(){ const v = verlauf.pop(); if (!v) return say("Nichts mehr rückgängig zu machen."); if (v[0] === "+"){ const f = flachT(v[4]); weg(v[1], v[2], v[3], false, f); netzB(["-", v[1], v[2], v[3], f ? 1 : 0]); } else { setze(v[1], v[2], v[3], v[4], false, v[5]); netzB(["+", v[1], v[2], v[3], v[4], v[5] | 0]); } speichernBald(); zeichne(); }
-const steinDaten = m => { const u = m.userData; return u.obj ? [u.x, u.y, u.z, u.t, u.r] : [u.x, u.y, u.z, u.t]; };
-function allesSetzen(liste){ [...liste].sort((a, b) => ((istObj(a[3]) && (gDef(a[3]) || {}).klein) ? 1 : 0) - ((istObj(b[3]) && (gDef(b[3]) || {}).klein) ? 1 : 0) || a[1] - b[1]).forEach(s => setze(s[0], s[1], s[2], s[3], false, s[4])); }
+const steinDaten = m => { const u = m.userData; return u.obj ? (u.offen ? [u.x, u.y, u.z, u.t, u.r, 1] : [u.x, u.y, u.z, u.t, u.r]) : [u.x, u.y, u.z, u.t]; };
+function tuerStellen(m, offen){ const g = gDef(m.userData.t); m.userData.offen = !!offen; const f = m.getObjectByName("fluegel"), f2 = m.getObjectByName("fluegel2"); if (g.falltuer){ if (f) f.rotation.x = offen ? -1.45 : 0; } else { if (f) f.rotation.y = offen ? -1.5 : 0; if (f2) f2.rotation.y = offen ? 1.5 : 0; } }
+function tuerUmschalten(u){ const m = welt.get(u.k); if (!m) return false; const g = gDef(u.t), auf = !m.userData.offen;
+  if (!auf && laufen){ const [W, H, D] = masse(g, u.r | 0); for (let dx = 0; dx < W; dx++) for (let dz = 0; dz < D; dz++) for (let dy = 0; dy < H; dy++) if (imSpieler(u.x + dx, u.y + dy, u.z + dz)){ say("Geh erst ganz durch die Tür, dann kannst du sie schließen."); return true; } }
+  if (!auf && wesen.some(w => !w.tot && Math.floor(w.x) >= u.x && Math.floor(w.x) < u.x + masse(g, u.r | 0)[0] && Math.floor(w.z) >= u.z && Math.floor(w.z) < u.z + masse(g, u.r | 0)[2] && w.y < u.y + g.h && w.y + 1.5 > u.y)) { say("Da steht gerade jemand in der Tür."); return true; }
+  tuerStellen(m, auf); ton("zug"); speichernBald(); netzB(["t", u.x, u.y, u.z, auf ? 1 : 0]); say((auf ? "🚪 " + g.n + " ist offen" : "🚪 " + g.n + " ist zu") + (auf ? "" : " – Zombies und Tiere kommen hier nicht mehr durch") + ". Nochmal antippen zum " + (auf ? "Schließen." : "Öffnen.")); zeichne(); return true; }
+function allesSetzen(liste){ const auf = []; [...liste].sort((a, b) => ((istObj(a[3]) && (gDef(a[3]) || {}).klein) ? 1 : 0) - ((istObj(b[3]) && (gDef(b[3]) || {}).klein) ? 1 : 0) || a[1] - b[1]).forEach(s => { if (setze(s[0], s[1], s[2], s[3], false, s[4]) && s[5]){ const m = welt.get(key(s[0], s[1], s[2])); if (m) tuerStellen(m, true); } }); }
 /* ---------- Projekte (5 Speicherplätze) ---------- */
 let projekt = 0, meta = null;
 function metaLaden(){ try { meta = JSON.parse(localStorage.getItem(PMETA) || "null"); } catch(e){}
@@ -259,6 +269,7 @@ function aktion(cx, cy, abbauen){
   const h = treffer(cx, cy); if (!h) return;
   if (modus === "waffe" && !abbauen){ if (laufen) angriff(); else say("⚔️ Die Waffe benutzt du beim 🚶 Laufen."); return; }
   if (h.wesen && (abbauen || modus === "abbauen")){ kriegerEntfernen(h.wesen); return; }
+  if (!abbauen && modus !== "abbauen" && modus !== "pipette" && h.alt && h.alt.obj && gDef(h.alt.t).tuer){ tuerUmschalten(h.alt); zeigeVorschau(cx, cy); return; }
   if (laufen && h.alt === null && modus !== "bauen") return;
   if (abbauen || modus === "abbauen"){ if (h.alt){ const a = h.alt; weg(a.x, a.y, a.z, true, !!a.flach); hau([a.x, a.y, a.z]); ton("hauen"); } }
   else if (modus === "pipette"){ if (h.alt){ if (h.alt.obj){ rot = h.alt.r | 0; } waehle(h.alt.t); setModus("bauen"); } else if (h.wesen && h.wesen.kNr !== undefined) waehle(KR + h.wesen.kNr); }
@@ -292,7 +303,7 @@ function zeigeVorschau(cx, cy){ vorschauSetzen(treffer(cx, cy)); zeichne(); }
 const el = renderer.domElement;
 let laufen = false; const ton = n => { if (window.GHTon) GHTon(n); };
 const SP = {x:0, y:0, z:6, vx:0, vy:0, vz:0, gier:0, nick:-.15, boden:false, B:.3, H:1.75, A:1.6};
-const fester = (x, y, z) => { if (y < 0) return true; const m = zelle(x, y, z); return !!m && m.userData.t !== 7 && !(m.userData.obj && gDef(m.userData.t).frei); };
+const fester = (x, y, z) => { if (y < 0) return true; const m = zelle(x, y, z); if (!m || m.userData.t === 7) return false; if (!m.userData.obj) return true; const g = gDef(m.userData.t); if (g.frei) return false; if (g.tuer){ if (m.userData.offen) return false; if (g.falltuer) return y === m.userData.y; } return true; };
 function leiterBei(px, py, pz, b, hh){ for (let x = Math.floor(px - b); x <= Math.floor(px + b - 1e-6); x++) for (let z = Math.floor(pz - b); z <= Math.floor(pz + b - 1e-6); z++) for (let y = Math.floor(py); y <= Math.floor(py + hh - 1e-6); y++){ const m = zelle(x, y, z); if (m && m.userData.obj && gDef(m.userData.t).leiter) return true; } return false; }
 function imSpieler(x, y, z){ return x + 1 > SP.x - SP.B && x < SP.x + SP.B && z + 1 > SP.z - SP.B && z < SP.z + SP.B && y + 1 > SP.y && y < SP.y + SP.H; }
 function kollidiertK(px, py, pz, b, hh){ for (let x = Math.floor(px - b); x <= Math.floor(px + b - 1e-6); x++) for (let z = Math.floor(pz - b); z <= Math.floor(pz + b - 1e-6); z++) for (let y = Math.floor(py); y <= Math.floor(py + hh - 1e-6); y++) if (fester(x, y, z)) return true;
@@ -388,15 +399,36 @@ const typName = t => istTier(t) ? TIERE[t - TI].n : istKr(t) ? (kDesigns[t - KR]
 function setModus(m){ modus = m; document.querySelectorAll("[data-modus]").forEach(b => { const on = b.dataset.modus === m; b.classList.toggle("an", on); b.classList.toggle("alt", !on); }); vorschau.visible = false; waffeZeigen();
   say(m === "bauen" ? "🧱 Bauen: Tippe auf den Boden oder an einen Baustein – " + typName(typ) + " wird " + (istKr(typ) || istTier(typ) ? "aufgestellt." : "angesetzt.") : m === "abbauen" ? "⛏️ Abbauen: Tippe auf einen Baustein, Gegenstand oder Krieger, um ihn wegzunehmen." : m === "pipette" ? "🎯 Tippe auf einen Baustein oder Gegenstand, um ihn zu übernehmen." : m === "waffe" ? "⚔️ Waffe: Beim 🚶 Laufen klicken/tippen = " + (waffe === "flinte" ? "Schrotflinte abfeuern" : "mit der Schaufel zuschlagen") + ". Taste G wechselt die Waffe." : "✋ Verschieben: Ziehen bewegt die Ansicht."); }
 let kat = "Steine";
-function waehle(t){ typ = t; const k = istTier(t) ? "Tiere" : istKr(t) ? "Krieger" : istObj(t) ? gDef(t).k : "Steine"; if (k !== kat){ kat = k; paletteZeigen(); }
+function waehle(t){ typ = t; if (itemInfo(t)) zuletztMerken(t); const warSuche = !!suche.value; suche.value = ""; const k = istTier(t) ? "Tiere" : istKr(t) ? "Krieger" : istObj(t) ? gDef(t).k : "Steine"; if (k !== kat || warSuche){ kat = k; paletteZeigen(); }
   document.querySelectorAll(".bk-stein").forEach(b => b.classList.toggle("an", +b.dataset.t === t));
   if (modus !== "bauen") setModus("bauen"); else say((istTier(t) ? "🐾 Aussetzen: " : istKr(t) ? "⚔️ Aufstellen: " : "🧱 Bauen mit: ") + typName(t) + (istObj(t) ? " (" + masse(gDef(t), rot).join("×") + " Felder" + (gDef(t).wand ? ", richtet sich zur Wand aus" : " – 🔄 Drehen mit Taste T") + ")" : "")); }
 function knopf(icon, name, t, titel){ const k = document.createElement("button"); k.type = "button"; k.className = "bk-stein" + (t === typ ? " an" : ""); k.dataset.t = t; k.title = titel || name; k.innerHTML = "<span>" + icon + "</span><small>" + name + "</small>"; k.onclick = () => waehle(t); return k; }
-const pal = $("#palette"), katLeiste = document.createElement("div"); katLeiste.className = "bk-kats"; pal.before(katLeiste);
-KATS.concat([["Tiere","🐄"],["Krieger","⚔️"],["Waffen","🔫"]]).forEach(([n, ic]) => { const b = document.createElement("button"); b.type = "button"; b.className = "bk-kat"; b.dataset.kat = n; b.textContent = ic + " " + n; b.onclick = () => { kat = n; paletteZeigen(); const erstes = pal.querySelector(".bk-stein"); if (erstes && erstes.dataset.t) waehle(+erstes.dataset.t); }; katLeiste.append(b); });
-function paletteZeigen(){ pal.innerHTML = ""; katLeiste.querySelectorAll(".bk-kat").forEach(b => b.classList.toggle("an", b.dataset.kat === kat));
+const pal = $("#palette"), katLeiste = document.createElement("div"), subLeiste = document.createElement("div"), suche = document.createElement("input"), zuletztEl = document.createElement("div");
+katLeiste.className = "bk-kats"; subLeiste.className = "bk-kats bk-sub"; zuletztEl.className = "bk-zuletzt"; suche.type = "search"; suche.className = "bk-suche"; suche.placeholder = "🔍 Suchen – z. B. Sofa, Leiter, Kuh, Minigun"; suche.autocomplete = "off"; suche.setAttribute("aria-label", "Gegenstand suchen");
+const sucheZeile = document.createElement("div"); sucheZeile.className = "bk-suchzeile"; sucheZeile.append(suche, zuletztEl); pal.before(katLeiste, subLeiste, sucheZeile);
+const GRUPPEN = [["Steine","🧱",["Steine"]],["Einrichtung","🛋️",["Küche","Wohnen","Schlafen","Bad","Deko"]],["Natur","🌳",["Pflanzen","Garten","Tiere"]],["Bauteile","🪜",["Bauteile","Verteidigung"]],["Krieger","⚔️",["Krieger"]],["Waffen","🔫",["Waffen"]]];
+const KICON = Object.fromEntries(KATS.concat([["Tiere","🐄"],["Krieger","⚔️"],["Waffen","🔫"]])), gruppeVon = k => GRUPPEN.find(g => g[2].includes(k)) || GRUPPEN[0];
+const erstesWaehlen = () => { if (kat === "Waffen") return; const e = pal.querySelector(".bk-stein[data-t]"); if (e) waehle(+e.dataset.t); };
+GRUPPEN.forEach(([n, ic, subs]) => { const b = document.createElement("button"); b.type = "button"; b.className = "bk-kat"; b.dataset.gr = n; b.textContent = ic + " " + n; b.onclick = () => { kat = subs[0]; suche.value = ""; paletteZeigen(); erstesWaehlen(); }; katLeiste.append(b); });
+function katZeigen(){ const gr = gruppeVon(kat), such = !!suche.value.trim(); katLeiste.querySelectorAll(".bk-kat").forEach(b => b.classList.toggle("an", !such && b.dataset.gr === gr[0])); subLeiste.innerHTML = ""; subLeiste.hidden = gr[2].length < 2 || such;
+  gr[2].forEach(k => { const b = document.createElement("button"); b.type = "button"; b.className = "bk-kat" + (k === kat ? " an" : ""); b.textContent = KICON[k] + " " + k; b.onclick = () => { kat = k; paletteZeigen(); erstesWaehlen(); }; subLeiste.append(b); }); }
+const itemInfo = t => istTier(t) ? [TIERE[t - TI].i, TIERE[t - TI].n] : istKr(t) ? (kDesigns[t - KR] ? [(WAFFEN[kDesigns[t - KR].waffe] || WAFFEN.schwert).i, kDesigns[t - KR].n] : null) : istObj(t) ? (gDef(t) ? [gDef(t).i, gDef(t).n] : null) : B[t] ? [ICON[t], B[t].n] : null;
+let zuletzt = []; try { zuletzt = JSON.parse(localStorage.getItem("gh-baukasten-zuletzt") || "[]"); } catch(e){}
+function zuletztMerken(t){ zuletzt = [t].concat(zuletzt.filter(x => x !== t)).slice(0, 8); try { localStorage.setItem("gh-baukasten-zuletzt", JSON.stringify(zuletzt)); } catch(e){} zuletztZeigen(); }
+function zuletztZeigen(){ zuletztEl.innerHTML = ""; const l = zuletzt.filter(t => itemInfo(t)); if (!l.length) return; const s = document.createElement("small"); s.textContent = "Zuletzt:"; zuletztEl.append(s);
+  l.forEach(t => { const [ic, n] = itemInfo(t), b = document.createElement("button"); b.type = "button"; b.className = "bk-mini" + (t === typ && modus === "bauen" ? " an" : ""); b.title = n; b.textContent = ic; b.onclick = () => waehle(t); zuletztEl.append(b); }); }
+suche.addEventListener("input", () => paletteZeigen());
+function waffenKnopf(w, i){ const k = document.createElement("button"); k.type = "button"; k.className = "bk-stein" + (w.id === waffe && modus === "waffe" ? " an" : ""); k.title = w.n + (i < 10 ? " (Taste " + ((i + 1) % 10) + " im Waffen-Modus)" : ""); k.innerHTML = "<span>" + w.i + "</span><small>" + w.n + "</small>"; k.onclick = () => { waffeWaehlen(w.id); pal.querySelectorAll(".bk-stein").forEach(b => b.classList.remove("an")); k.classList.add("an"); }; return k; }
+function suchErgebnis(q){ q = q.toLowerCase(); const treff = (n, k) => n.toLowerCase().includes(q) || (k || "").toLowerCase().includes(q); let n = 0;
+  B.forEach((b, i) => { if (treff(b.n, "stein")) { pal.append(knopf(ICON[i], b.n, i, b.n)); n++; } });
+  G.forEach((g, i) => { if (treff(g.n, g.k)) { pal.append(knopf(g.i, g.n, OBJ + i, g.n + " – " + g.k)); n++; } });
+  TIERE.forEach((d, i) => { if (treff(d.n, "tier")) { pal.append(knopf(d.i, d.n, TI + i, d.n)); n++; } });
+  kDesigns.forEach((d, i) => { if (treff(d.n, "krieger")) { pal.append(knopf((WAFFEN[d.waffe] || WAFFEN.schwert).i, d.n, KR + i, d.n)); n++; } });
+  SPW.forEach((w, i) => { if (treff(w.n, "waffe")) { pal.append(waffenKnopf(w, i)); n++; } });
+  if (!n){ const p = document.createElement("p"); p.className = "bk-panel-tipp"; p.textContent = "Nichts gefunden für „" + q + "“."; pal.append(p); } }
+function paletteZeigen(){ pal.innerHTML = ""; katZeigen(); zuletztZeigen(); const q = suche.value.trim(); if (q) return suchErgebnis(q);
   if (kat === "Steine") B.forEach((b, i) => pal.append(knopf(ICON[i], b.n, i, b.n + (i < 9 ? " (Taste " + (i + 1) + ")" : ""))));
-  else if (kat === "Waffen") SPW.forEach((w, i) => { const k = document.createElement("button"); k.type = "button"; k.className = "bk-stein" + (w.id === waffe && modus === "waffe" ? " an" : ""); k.title = w.n + (i < 10 ? " (Taste " + ((i + 1) % 10) + " im Waffen-Modus)" : ""); k.innerHTML = "<span>" + w.i + "</span><small>" + w.n + "</small>"; k.onclick = () => { waffeWaehlen(w.id); pal.querySelectorAll(".bk-stein").forEach(b => b.classList.remove("an")); k.classList.add("an"); }; pal.append(k); });
+  else if (kat === "Waffen") SPW.forEach((w, i) => pal.append(waffenKnopf(w, i)));
   else if (kat === "Tiere") TIERE.forEach((d, i) => pal.append(knopf(d.i, d.n, TI + i, d.n)));
   else if (kat === "Krieger"){ kDesigns.forEach((d, i) => { const k = knopf(WAFFEN[d.waffe].i, d.n, KR + i, d.n + " – Team " + (TEAMNAME[d.team] || "Rot")); k.style.borderColor = TEAMFARBE[d.team] || "#EF9A9A"; const e = document.createElement("i"); e.className = "bk-edit"; e.textContent = "✏️"; e.title = "Bearbeiten"; e.onclick = ev => { ev.stopPropagation(); werkstatt(i); }; k.append(e); pal.append(k); });
     const neu = document.createElement("button"); neu.type = "button"; neu.className = "bk-stein bk-neu"; neu.innerHTML = "<span>＋</span><small>Neuer Krieger</small>"; neu.onclick = () => werkstatt(-1); pal.append(neu); }
@@ -404,7 +436,7 @@ function paletteZeigen(){ pal.innerHTML = ""; katLeiste.querySelectorAll(".bk-ka
 document.querySelectorAll("[data-modus]").forEach(b => b.onclick = () => setModus(b.dataset.modus));
 function drehen(){ rot = (rot + 1) % 4; say("🔄 Drehung " + rot * 90 + "°" + (istObj(typ) ? " – " + gDef(typ).n + " belegt jetzt " + masse(gDef(typ), rot).join("×") + " Felder." : " (gilt für Gegenstände und Krieger).")); if (!laufen) vorschau.visible = false; zeichne(); }
 $("#drehen").onclick = drehen;
-document.addEventListener("keydown", e => { if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; const k = e.key.toLowerCase(); if (k === "t") drehen(); else if (k === "g") waffeWechseln(1); else if (k === "v"){ setModus("waffe"); } });
+document.addEventListener("keydown", e => { if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; const k = e.key.toLowerCase(); if (k === "t") drehen(); else if (k === "e" && laufen){ const h = treffer(null); if (h && h.alt && h.alt.obj && gDef(h.alt.t).tuer) tuerUmschalten(h.alt); else say("🚪 Schau auf eine Tür und drück E, um sie zu öffnen oder zu schließen."); } else if (k === "g") waffeWechseln(1); else if (k === "v"){ setModus("waffe"); } });
 $("#undo").onclick = rueckgaengig;
 $("#projekt").onchange = () => { const i = +$("#projekt").value; if (laufen) laufenAn(false); speichern(); laden(i); kamera(); say("📁 " + meta.liste[i].name + " geöffnet (" + GROESSE + "×" + GROESSE + " Felder)."); };
 $("#pname").addEventListener("input", () => { meta.liste[projekt].name = $("#pname").value.trim().slice(0, 24) || "Projekt " + (projekt + 1); metaSpeichern(); projektListe(); });
@@ -694,7 +726,7 @@ function angriff(){ if (!laufen || spielerTot || waffeCd > 0 || modus !== "waffe
 function teamArtOptionen(){ const s = $("#teamArt"), alt = s.value; s.innerHTML = "<option value=\"-1\">🎲 gemischt</option>" + kDesigns.map((d, i) => "<option value=\"" + i + "\">" + (WAFFEN[d.waffe] || WAFFEN.schwert).i + " " + esc(d.n) + "</option>").join(""); s.value = alt && +alt < kDesigns.length ? alt : "-1"; }
 let teamCfg = {t:"", n:5, a:-1};
 function spielerFarbe(){ const c = spielerTeam ? TEAMFARBE[spielerTeam] : "#1E5BC6"; figur.children[0].material.color.set(c); zeichne(); }
-function begleiterRufen(stumm){ wesen.filter(w => w.begleiter).forEach(wesenWeg); aufraeumen(); spielerTeam = teamCfg.t; spielerFarbe();
+function begleiterRufen(stumm){ setTimeout(badges, 0); wesen.filter(w => w.begleiter).forEach(wesenWeg); aufraeumen(); spielerTeam = teamCfg.t; spielerFarbe();
   if (!spielerTeam){ hud(); if (!stumm) say("🛡️ Kein Team – du bist allein unterwegs."); return; }
   const n = Math.max(0, Math.min(30, teamCfg.n | 0));
   for (let i = 0; i < n; i++){ const d = Object.assign({}, kDesigns[teamCfg.a >= 0 ? teamCfg.a : i % kDesigns.length] || KV.ritter); d.team = spielerTeam; const a = i / Math.max(1, n) * PI * 2, r = 2 + (i % 3);
@@ -723,7 +755,7 @@ function simStart(){ if (simLaeuft || laufen || !simAktiv()) return; simLaeuft =
 function simLoop(t){ if (laufen || !simAktiv()){ simLaeuft = false; zeichne(); return; } const dt = Math.min(.05, (t - (tSim || t)) / 1000); tSim = t; splitterSchritt(dt); simSchritt(dt); renderer.render(scene, cam); requestAnimationFrame(simLoop); }
 
 /* Kampf der Krieger */
-function kampfKnopf(){ const b = $("#kampf"); b.textContent = kampfAn ? "⏹️ Kampf stoppen" : "⚔️ Kampf starten"; b.classList.toggle("an", kampfAn); b.classList.toggle("alt", !kampfAn); }
+function kampfKnopf(){ badges(); const b = $("#kampf"); b.textContent = kampfAn ? "⏹️ Kampf stoppen" : "⚔️ Kampf starten"; b.classList.toggle("an", kampfAn); b.classList.toggle("alt", !kampfAn); }
 function kampfUmschalten(){
   if (kampfAn){ kampfAn = false; aufstellungZeigen(); if (spielerTeam) begleiterRufen(true); kampfKnopf(); say("⏹️ Kampf gestoppt – alle Krieger stehen wieder auf ihrem Platz."); return; }
   const begl = wesen.some(w => w.begleiter && !w.tot);
@@ -738,11 +770,11 @@ function kampfPruefen(){ if (!kampfAn || kampfTeams.size < 2) return; const lebe
 /* Zombie-Modus an/aus */
 const himmelLicht = scene.children.find(o => o.isHemisphereLight);
 function zombieModus(st){ const war = zombieStufe; zombieStufe = st; $("#zombies").value = String(st); 
-  scene.background.set(st ? "#33415C" : "#8EC9F5"); scene.fog.color.set(st ? "#33415C" : "#8EC9F5"); himmelLicht.intensity = st ? .6 : .9; sonne.intensity = st ? .7 : 1.2;
+  himmelSetzen();
   if (!st){ zombiesWeg(); if (modus === "waffe") setModus("bauen"); leben = 10; spielerTot = false; kills = 0; welle = 1; say("🧟 Zombie-Modus aus – Ruhe auf der Wiese."); }
   else { if (!war){ kills = 0; welle = 1; leben = 10; schutz = 2; wellePause = 6; zuSpawnen = 0; } else wesen.filter(w => w.team === "Z").forEach(w => { const s2 = STUFEN[st]; w.tempo = s2.tempo; w.sch = s2.sch; });
     setModus("waffe"); say("🧟 Zombie-Modus „" + STUFEN[st].n + "“: " + (laufen ? "" : "Drück 🚶 Laufen – ") + "die Zombies kommen in Wellen und klettern auch über Mauern! 17 Waffen von Schaufel bis Minigun (Taste G, Mausrad oder Gruppe „🔫 Waffen“), Bauen mit B, zurück zur Waffe mit V. Unter „🏰 Verteidigung“ gibt es Armbrust-Türme, MG-Stände und Stacheldraht."); }
-  waffeZeigen(); hud(); zeichne(); }
+  waffeZeigen(); hud(); badges(); zeichne(); }
 $("#zombies").onchange = () => zombieModus(+$("#zombies").value);
 $("#kampf").onclick = kampfUmschalten;
 
@@ -752,6 +784,26 @@ $("#meinTeam").onchange = () => { teamCfg.t = $("#meinTeam").value; begleiterRuf
 $("#teamAnz").onchange = () => { teamCfg.n = Math.max(0, Math.min(30, +$("#teamAnz").value | 0)); $("#teamAnz").value = teamCfg.n; };
 $("#teamArt").onchange = () => { teamCfg.a = +$("#teamArt").value; };
 $("#teamRufen").onclick = () => { teamCfg.n = Math.max(0, Math.min(30, +$("#teamAnz").value | 0)); if (!teamCfg.t){ teamCfg.t = "B"; $("#meinTeam").value = "B"; } begleiterRufen(); };
+
+/* Menü-Reiter */
+function reiterOeffnen(r){ document.querySelectorAll("[data-reiter]").forEach(b => { const an = b.dataset.reiter === r; b.classList.toggle("an", an); b.setAttribute("aria-selected", an); }); document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== r); }
+document.querySelectorAll("[data-reiter]").forEach(b => b.onclick = () => reiterOeffnen(b.classList.contains("an") ? "" : b.dataset.reiter));
+function badges(){ $("#zombieBadge").textContent = zombieStufe ? STUFEN[zombieStufe].n : ""; $("#kampfBadge").textContent = kampfAn ? "läuft" : spielerTeam ? TEAMICON[spielerTeam] : ""; }
+const gruppeWaehlen = k => { kat = k; suche.value = ""; paletteZeigen(); erstesWaehlen(); pal.scrollIntoView({block:"nearest", behavior:"smooth"}); };
+$("#kriegerAuswahl").onclick = () => gruppeWaehlen("Krieger");
+$("#waffenAuswahl").onclick = () => { gruppeWaehlen("Waffen"); setModus("waffe"); };
+$("#abwehrAuswahl").onclick = () => gruppeWaehlen("Verteidigung");
+$("#hilfeKnopf").onclick = () => { const h = $("#hilfe"); h.open = true; h.scrollIntoView({behavior:"smooth", block:"start"}); };
+let nacht = false;
+function himmelSetzen(){ const n = nacht || zombieStufe > 0, c = zombieStufe ? "#33415C" : nacht ? "#1B2A4A" : "#8EC9F5"; scene.background.set(c); scene.fog.color.set(c); himmelLicht.intensity = n ? (zombieStufe ? .6 : .45) : .9; sonne.intensity = n ? (zombieStufe ? .7 : .35) : 1.2; $("#tagnacht").textContent = n ? "☀️ Tag" : "🌙 Nacht"; zeichne(); }
+$("#tagnacht").onclick = () => { if (zombieStufe) return say("🧟 Im Zombie-Modus ist es immer Nacht."); nacht = !nacht; himmelSetzen(); say(nacht ? "🌙 Nacht – Laternen, Lampen und Kamine leuchten." : "☀️ Tag."); };
+$("#export").onclick = () => { speichern(); let d = null; try { d = JSON.parse(localStorage.getItem(PDATEN(projekt)) || "null"); } catch(e){}
+  if (!d) return say("Das Projekt ist noch leer."); const name = meta.liste[projekt].name || "Welt", blob = new Blob([JSON.stringify({format:"geldhirn-baukasten", version:1, name, daten:d})], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "baukasten-" + name.replace(/[^\wäöüÄÖÜß-]+/g, "-") + ".json"; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); say("💾 „" + name + "“ als Datei gesichert – zum Wiederherstellen „📂 Datei öffnen“."); };
+$("#import").onclick = () => $("#importDatei").click();
+$("#importDatei").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const j = JSON.parse(await f.text()); if (j.format !== "geldhirn-baukasten" || !j.daten || !Array.isArray(j.daten.steine)) throw 0;
+    if (laufen) laufenAn(false); if (kampfAn){ kampfAn = false; kampfKnopf(); } localStorage.setItem(PDATEN(projekt), JSON.stringify(j.daten)); meta.liste[projekt].name = String(j.name || "Welt").slice(0, 24); metaSpeichern(); laden(projekt); speichern(); kamera(); say("📂 „" + meta.liste[projekt].name + "“ geladen (" + welt.size + " Steine)."); }
+  catch(err){ say("Diese Datei ist keine Baukasten-Welt."); } };
 
 /* Krieger-Werkstatt */
 const wsEl = document.createElement("div"); wsEl.className = "bk-werkstatt"; wsEl.hidden = true; $("#bk-leiste").append(wsEl);
@@ -787,6 +839,10 @@ function werkstatt(i){
   + ".bk-hud{position:absolute;top:44px;left:8px;right:60px;display:flex;flex-wrap:wrap;gap:6px;z-index:3;pointer-events:none}.bk-hud>span{background:rgba(11,31,69,.78);color:#fff;border-radius:999px;padding:4px 10px;font-size:.9rem;font-weight:600}.bk-hud small{opacity:.75;font-weight:400}.bk-hud .bk-w{pointer-events:auto;display:flex;gap:4px;padding:3px 5px}.bk-hud .bk-w button{border:0;border-radius:999px;padding:2px 9px;background:rgba(255,255,255,.15);color:#fff;font-size:.9rem;cursor:pointer}.bk-hud .bk-w button.an{background:#F5B301;color:#0B1F45}"
   + ".bk-rotblitz{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 40%,rgba(200,0,0,.9));opacity:0;pointer-events:none;z-index:2}.bk-feuer{position:absolute;right:16px;bottom:96px;width:66px;height:66px;border-radius:50%;border:3px solid #fff;background:rgba(211,47,47,.85);font-size:1.7rem;z-index:3;touch-action:none}"
   + ".bk-werkstatt{border:2px solid #0A4DB0;border-radius:14px;padding:12px 14px;margin:8px 0;background:#F8FAFF}.bk-werkstatt h3{margin:0 0 8px;font-size:1.05rem}.bk-ws-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.bk-ws-grid label{display:flex;flex-direction:column;font-size:.82rem;gap:3px}.bk-ws-grid input,.bk-ws-grid select{font-size:.95rem;padding:5px;border:1px solid #CBD5E1;border-radius:8px}.bk-ws-grid input[type=color]{height:36px;padding:2px}.bk-ws-grid .bk-ws-cb{flex-direction:row;align-items:center;gap:6px}"
+  + ".bk-werkzeug{flex-wrap:wrap}.bk-reiter{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}.bk-reiter button{border:2px solid #CBD5E1;background:#fff;border-radius:12px;padding:7px 12px;font-size:.9rem;font-weight:600;cursor:pointer;color:#0B1F45}.bk-reiter button.an{border-color:#0A4DB0;background:#EAF2FF}.bk-badge{font-size:.72rem;background:#F5B301;color:#0B1F45;border-radius:999px;padding:1px 7px;margin-left:3px}.bk-badge:empty{display:none}"
+  + ".bk-panel{border:2px solid #DCE6F5;border-radius:14px;padding:10px 12px;margin:4px 0 8px;background:#F8FAFF}.bk-panel .sp-bar{margin:4px 0}.bk-panel-tipp{font-size:.82rem;color:#475569;margin:6px 2px 0}.bk-karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}.bk-karte{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid #CBD5E1;background:#fff;border-radius:12px;padding:8px 6px;cursor:pointer}.bk-karte span{font-size:1.6rem}.bk-karte b{font-size:.9rem}.bk-karte small{color:#64748B;font-size:.75rem}.bk-karte.warn{border-color:#F5B301;background:#FFF7E6}"
+  + ".bk-sub{padding-top:0}.bk-sub .bk-kat{font-size:.8rem;padding:4px 10px;background:#fff}.bk-sub .bk-kat.an{background:#0A4DB0;color:#fff;border-color:#0A4DB0}.bk-suchzeile{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 6px}.bk-suche{flex:1 1 220px;min-width:180px;padding:7px 10px;border:2px solid #CBD5E1;border-radius:10px;font-size:.92rem}.bk-zuletzt{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.bk-zuletzt small{color:#64748B;margin-right:2px}.bk-mini{width:34px;height:34px;border:2px solid #CBD5E1;background:#fff;border-radius:9px;font-size:1.05rem;cursor:pointer;padding:0}.bk-mini.an{border-color:#F5B301}"
+  + ".bk-hilfe{margin-top:12px;border:2px solid #DCE6F5;border-radius:14px;padding:8px 14px;background:#fff}.bk-hilfe summary{cursor:pointer;font-weight:700;padding:4px 0}.bk-hilfe .sp-hint{margin:8px 0}"
   + ".bk-ws-punkte{margin:10px 0 4px;font-size:.9rem}.bk-ws-wert{display:grid;grid-template-columns:90px 1fr 26px;align-items:center;gap:8px;font-size:.9rem}.bk-ws-info{font-size:.85rem;color:#334155;margin:6px 0}";
   document.head.append(st); })();
 
@@ -952,10 +1008,10 @@ function karteLaden(i){ const K = KARTEN[i], k = karteBauen(i);
   SP.x = k.sp[0] + .5; SP.z = k.sp[2] + .5; SP.y = obenFrei(SP.x, SP.z); SP.vy = 0; SP.gesetzt = true; verlauf = []; begleiterRufen(true);
   meta.liste[projekt].name = K.n; $("#pname").value = K.n; speichern(); $("#anzahl").textContent = welt.size; ziel.set(0, 2, 0); abst = Math.min(Math.max(34, K.g * .55), 140); $("#feldgroesse").value = String(K.g); figurZeigen(); kamera(); simStart();
   say(K.i + " Karte „" + K.n + "“ geladen (" + K.g + "×" + K.g + "): " + K.txt + (K.tipp ? " " + K.tipp : "")); ton("sieg"); }
-(() => { const sel = $("#karte"); KARTEN.forEach((K, i) => { const o = document.createElement("option"); o.value = i; o.textContent = K.i + " " + K.n + " (" + K.g + "×" + K.g + ")"; sel.append(o); });
-  const b = $("#karteLaden"); b.onclick = () => { if (sel.value === "") return say("🗺️ Wähle zuerst eine Karte aus der Liste."); const K = KARTEN[+sel.value];
-    if (welt.size && b.dataset.sicher !== "1"){ b.dataset.sicher = "1"; b.textContent = "Überschreiben?"; say("⚠️ „" + K.n + "“ ersetzt alles in Projekt „" + meta.liste[projekt].name + "“. Nochmal tippen zum Laden – oder vorher oben ein leeres Projekt wählen."); clearTimeout(b._t); b._t = setTimeout(() => { b.dataset.sicher = ""; b.textContent = "Laden"; }, 4000); return; }
-    clearTimeout(b._t); b.dataset.sicher = ""; b.textContent = "Laden"; karteLaden(+sel.value); }; })();
+(() => { const grid = $("#kartenGrid"); let wartet = -1, tm = 0;
+  KARTEN.forEach((K, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "bk-karte"; b.innerHTML = "<span>" + K.i + "</span><b>" + K.n + "</b><small>" + K.g + "×" + K.g + "</small>"; b.title = K.txt;
+    b.onclick = () => { if (welt.size && wartet !== i){ grid.querySelectorAll(".bk-karte").forEach(x => x.classList.remove("warn")); wartet = i; b.classList.add("warn"); say("⚠️ „" + K.n + "“ ersetzt alles in Projekt „" + meta.liste[projekt].name + "“. Nochmal tippen zum Laden – oder vorher unter 📁 Projekt ein leeres wählen."); clearTimeout(tm); tm = setTimeout(() => { wartet = -1; b.classList.remove("warn"); }, 4000); return; }
+      clearTimeout(tm); wartet = -1; b.classList.remove("warn"); karteLaden(i); }; grid.append(b); }); })();
 
 /* ---------- Größe & Zeichnen ---------- */
 let zgeplant = false; function zeichne(){ if (zgeplant || anim || laufen || simLaeuft) return; zgeplant = true; requestAnimationFrame(() => { zgeplant = false; renderer.render(scene, cam); }); }
@@ -980,7 +1036,7 @@ setInterval(() => { if (!NZ()) return; const p = [+SP.x.toFixed(2), +SP.y.toFixe
 window.GHNetzSpiel = {art:"welt", max:8,
   verbinden(n){
     if (!netzInit){ netzInit = true;
-      n.nachricht("b", d => { if (d[0] === "+") setze(d[1], d[2], d[3], d[4], false, d[5]); else weg(d[1], d[2], d[3], false, !!d[4]); if (!netzGast) speichernBald(); else $("#anzahl").textContent = welt.size; zeichne(); });
+      n.nachricht("b", d => { if (d[0] === "t"){ const m = zelle(d[1], d[2], d[3]); if (m && m.userData.obj && gDef(m.userData.t).tuer){ tuerStellen(m, !!d[4]); zeichne(); } return; } if (d[0] === "+") setze(d[1], d[2], d[3], d[4], false, d[5]); else weg(d[1], d[2], d[3], false, !!d[4]); if (!netzGast) speichernBald(); else $("#anzahl").textContent = welt.size; zeichne(); });
       n.nachricht("welt", d => { if (n.host) return; leeren(); feldSetzen(d.g); allesSetzen(d.steine); if (kollidiert(SP.x, SP.y, SP.z)) SP.y = obenFrei(SP.x, SP.z); $("#anzahl").textContent = welt.size; kamera(); say("🧱 Du baust jetzt in der Welt von " + ((GHNetz.spieler.find(s => s.host) || {}).name || "deinem Freund") + " mit."); });
       n.nachricht("p", (d, v) => { const a = bauer(v); if (!a.z) a.g.position.set(d[0], d[1], d[2]); a.z = d; if (andere.size === 1 && !a.lauf){ a.lauf = true; requestAnimationFrame(netzBild); } zeichne(); });
       n.an("beitritt", s => { posAlt = ""; if (n.host) n.senden("welt", {g:GROESSE, steine:steineListe()}, {an:s.id}); });
@@ -990,5 +1046,5 @@ window.GHNetzSpiel = {art:"welt", max:8,
     say(n.host ? "🌐 Deine Welt ist offen (Code " + n.code + ") – alle im Raum bauen jetzt mit." : "🌐 Verbunden – die Welt wird geladen …");
   },
   trennen(){ andere.forEach(a => scene.remove(a.g)); andere.clear(); if (netzGast){ netzGast = false; laden(projekt); say("Zurück in deinem eigenen Projekt."); } zeichne(); } };
-metaLaden(); paletteZeigen(); laden(projekt); groesse(); kamera(); setModus("bauen"); figurZeigen(); hud();
+metaLaden(); paletteZeigen(); laden(projekt); groesse(); kamera(); setModus("bauen"); figurZeigen(); hud(); badges();
 })();
