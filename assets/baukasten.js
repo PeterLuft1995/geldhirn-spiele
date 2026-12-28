@@ -147,6 +147,8 @@ const G = [
  {n:"Portal 8", i:"🌀", k:"Portale", w:1, h:3, d:1, frei:true, portal:8, schild:"Portal 8", f:b => { for (const x of [-.42,.42]) b.box(.16,2.7,.3,"#5E5A66",x,0,0); b.box(1,.22,.32,"#4A4652",0,2.7,0); b.box(.68,2.62,.06,"#9BD13A",0,.04,0,{em:true, op:.55}); b.box(.5,2.3,.07,"#FFFFFF",0,.2,0,{op:.25}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#9BD13A",-.42,y,0,{em:true}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#9BD13A",.42,y,0,{em:true}); }},
  {n:"Portal 9", i:"🌀", k:"Portale", w:1, h:3, d:1, frei:true, portal:9, schild:"Portal 9", f:b => { for (const x of [-.42,.42]) b.box(.16,2.7,.3,"#5E5A66",x,0,0); b.box(1,.22,.32,"#4A4652",0,2.7,0); b.box(.68,2.62,.06,"#FF8A3D",0,.04,0,{em:true, op:.55}); b.box(.5,2.3,.07,"#FFFFFF",0,.2,0,{op:.25}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#FF8A3D",-.42,y,0,{em:true}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#FF8A3D",.42,y,0,{em:true}); }},
  {n:"Portal 10", i:"🌀", k:"Portale", w:1, h:3, d:1, frei:true, portal:10, schild:"Portal 10", f:b => { for (const x of [-.42,.42]) b.box(.16,2.7,.3,"#5E5A66",x,0,0); b.box(1,.22,.32,"#4A4652",0,2.7,0); b.box(.68,2.62,.06,"#E8E8F0",0,.04,0,{em:true, op:.55}); b.box(.5,2.3,.07,"#FFFFFF",0,.2,0,{op:.25}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#E8E8F0",-.42,y,0,{em:true}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#E8E8F0",.42,y,0,{em:true}); }},
+ {n:"Zombie-Startpunkt", i:"🧟", k:"Verteidigung", w:3, h:1, d:3, flach:true, frei:true, spawn:true, schild:"Zombie-Start", f:b => { b.box(2.9,.02,2.9,"#2E2A36",0,0,0); b.box(2.3,.03,2.3,"#4B2A5E",0,0,0,{em:true, op:.85}); b.box(1.3,.035,1.3,"#7CFF6B",0,0,0,{em:true, op:.6}); b.box(.6,.04,.6,"#1B1622",0,0,0);
+   for (let k = 0; k < 8; k++){ const a = k * Math.PI / 4; b.box(.34,.12,.34,"#7CFF6B",Math.sin(a) * 1.22,0,Math.cos(a) * 1.22,{em:true}); } }},
 ];
 const KATS = [["Steine","🧱"],["Küche","🍳"],["Wohnen","🛋️"],["Schlafen","🛏️"],["Bad","🛁"],["Pflanzen","🪴"],["Deko","🎄"],["Garten","🌳"],["Bauteile","🪜"],["Verteidigung","🏰"],["Portale","🌀"]];
 const OBJ = 100, KR = 1000, TI = 2000, istObj = t => t >= OBJ && t < KR, istKr = t => t >= KR && t < TI, istTier = t => t >= TI, gDef = t => G[t - OBJ];
@@ -213,7 +215,8 @@ function weg(x, y, z, merken, flach){
   if (u.obj && !u.flach){ const [W, H, D] = masse(gDef(u.t), u.r); for (let dx = 0; dx < W; dx++) for (let dz = 0; dz < D; dz++) for (let dy = 0; dy < H; dy++) belegt.delete(key(u.x + dx, u.y + dy, u.z + dz)); }
   if (merken) { verlauf.push(["-", u.x, u.y, u.z, u.t, u.r | 0]); speichernBald(); netzB(["-", u.x, u.y, u.z, u.flach ? 1 : 0]); } return true;
 }
-function rueckgaengig(){ const v = verlauf.pop(); if (!v) return say("Nichts mehr rückgängig zu machen."); if (v[0] === "+"){ const f = flachT(v[4]); weg(v[1], v[2], v[3], false, f); netzB(["-", v[1], v[2], v[3], f ? 1 : 0]); } else { setze(v[1], v[2], v[3], v[4], false, v[5]); netzB(["+", v[1], v[2], v[3], v[4], v[5] | 0]); } speichernBald(); zeichne(); }
+function rueckgaengig(){ const v = verlauf.pop(); if (!v) return say("Nichts mehr rückgängig zu machen."); if (v[0] === "G"){ let n = v[1]; while (n-- > 0 && verlauf.length && verlauf[verlauf.length - 1][0] !== "G") rueckEinzel(verlauf.pop()); speichernBald(); zeichne(); return; } rueckEinzel(v); speichernBald(); zeichne(); }
+function rueckEinzel(v){ if (v[0] === "+"){ const f = flachT(v[4]); weg(v[1], v[2], v[3], false, f); netzB(["-", v[1], v[2], v[3], f ? 1 : 0]); } else { setze(v[1], v[2], v[3], v[4], false, v[5]); netzB(["+", v[1], v[2], v[3], v[4], v[5] | 0]); } }
 const steinDaten = m => { const u = m.userData; return u.obj ? (u.offen ? [u.x, u.y, u.z, u.t, u.r, 1] : [u.x, u.y, u.z, u.t, u.r]) : [u.x, u.y, u.z, u.t]; };
 function tuerStellen(m, offen){ const g = gDef(m.userData.t); m.userData.offen = !!offen; const f = m.getObjectByName("fluegel"), f2 = m.getObjectByName("fluegel2"); if (g.falltuer){ if (f) f.rotation.x = offen ? -1.45 : 0; } else { if (f) f.rotation.y = offen ? -1.5 : 0; if (f2) f2.rotation.y = offen ? 1.5 : 0; } }
 function tuerUmschalten(u){ const m = welt.get(u.k); if (!m) return false; const g = gDef(u.t), auf = !m.userData.offen;
@@ -300,16 +303,36 @@ function treffer(cx, cy){
 }
 // Wand-Gegenstände (Leiter, Bild, Tür …) drehen sich mit dem Rücken zur angeklickten Wand; auf einer Leiter übernimmt die nächste deren Richtung
 function wandDrehung(h){ const n = h.n; if (n[1] === 1 && h.alt && h.alt.obj && gDef(h.alt.t).wand) return h.alt.r | 0; if (n[0] === 0 && n[2] === 1) return 0; if (n[0] === 1) return 1; if (n[2] === -1) return 2; if (n[0] === -1) return 3; return rot; }
+/* ---------- Viele Steine auf einmal (Breite × Höhe × Tiefe) ---------- */
+let bauMass = {b:1, h:1, t:1}; try { const m = JSON.parse(localStorage.getItem("bk-mass") || "null"); if (m && m.b) bauMass = {b:m.b, h:m.h, t:m.t}; } catch(e){}
+const MASS_MAX = 16, MASS_GESAMT = 1024;
+const mehrfach = () => bauMass.b * bauMass.h * bauMass.t > 1;
+function massAchsen(){ const f = new T.Vector3(); cam.getWorldDirection(f); const vor = Math.abs(f.x) > Math.abs(f.z) ? [Math.sign(f.x) || 1, 0] : [0, Math.sign(f.z) || 1]; return {vor, rechts:[-vor[1], vor[0]]}; }
+function massZellen(start, runter){ const {vor, rechts} = massAchsen(), z = [];
+  for (let k = 0; k < bauMass.h; k++) for (let j = 0; j < bauMass.t; j++) for (let i = 0; i < bauMass.b; i++){ if (z.length >= MASS_GESAMT) return z;
+    z.push([start[0] + rechts[0] * i + vor[0] * j, start[1] + (runter ? -k : k), start[2] + rechts[1] * i + vor[1] * j]); }
+  return z; }
+function massBox(zellen){ let a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; zellen.forEach(c => { for (let i = 0; i < 3; i++){ a[i] = Math.min(a[i], c[i]); b[i] = Math.max(b[i], c[i]); } }); return {p:a, W:b[0] - a[0] + 1, H:b[1] - a[1] + 1, D:b[2] - a[2] + 1}; }
+function massSetzen(start){ let n = 0, ich = false; for (const c of massZellen(start, false)){ if (laufen && imSpieler(...c)){ ich = true; continue; } if (setze(...c, typ, true, 0)) n++; }
+  if (n > 1) verlauf.push(["G", n]); if (n) ton("setzen"); say(n ? "🧱 " + n + " Steine gesetzt (" + bauMass.b + " breit × " + bauMass.h + " hoch × " + bauMass.t + " tief)." + (ich ? " Wo du selbst stehst, bleibt frei." : "") + (n > 1 ? " ↶ Zurück nimmt alle auf einmal weg." : "") : ich ? "Da stehst du gerade selbst." : "Da ist schon alles voll – oder hier ist der Rand der Welt."); }
+function massAbbauen(a){ let n = 0; for (const c of massZellen([a.x, a.y, a.z], true)){ const m = zelle(...c); if (!m || m.userData.obj) continue; if (weg(...c, true, false)) n++; }
+  if (n > 1) verlauf.push(["G", n]); if (n){ hau([a.x, a.y, a.z]); ton("hauen"); } say(n ? "⛏️ " + n + " Steine abgebaut." + (n > 1 ? " ↶ Zurück holt alle wieder." : "") : "Hier gab es nichts abzubauen."); }
+function massText(){ return bauMass.b + "×" + bauMass.h + "×" + bauMass.t; }
+function massZeigen(){ const k = document.getElementById("massKnopf"); if (k){ k.textContent = "📐 " + (mehrfach() ? massText() : "1 Stein"); k.classList.toggle("an", mehrfach()); k.classList.toggle("alt", !mehrfach()); }
+  ["b", "h", "t"].forEach(a => { const e = document.getElementById("mass-" + a); if (e) e.textContent = bauMass[a]; });
+  const s = document.getElementById("massSumme"); if (s) s.textContent = Math.min(MASS_GESAMT, bauMass.b * bauMass.h * bauMass.t) + " Steine pro Klick"; }
+function massStellen(m){ bauMass = {b:Math.max(1, Math.min(MASS_MAX, m.b)), h:Math.max(1, Math.min(MASS_MAX, m.h)), t:Math.max(1, Math.min(MASS_MAX, m.t))}; try { localStorage.setItem("bk-mass", JSON.stringify(bauMass)); } catch(e){} massZeigen(); vorschau.visible = false; zeichne(); }
 function aktion(cx, cy, abbauen){
   const h = treffer(cx, cy); if (!h) return;
   if (modus === "waffe" && !abbauen){ if (laufen) angriff(); else say("⚔️ Die Waffe benutzt du beim 🚶 Laufen."); return; }
   if (h.wesen && (abbauen || modus === "abbauen")){ kriegerEntfernen(h.wesen); return; }
   if (!abbauen && modus !== "abbauen" && modus !== "pipette" && h.alt && h.alt.obj && gDef(h.alt.t).tuer){ tuerUmschalten(h.alt); zeigeVorschau(cx, cy); return; }
   if (laufen && h.alt === null && modus !== "bauen") return;
-  if (abbauen || modus === "abbauen"){ if (h.alt){ const a = h.alt; weg(a.x, a.y, a.z, true, !!a.flach); hau([a.x, a.y, a.z]); ton("hauen"); } }
+  if (abbauen || modus === "abbauen"){ if (h.alt){ const a = h.alt; if (mehrfach() && !a.obj) massAbbauen(a); else { weg(a.x, a.y, a.z, true, !!a.flach); hau([a.x, a.y, a.z]); ton("hauen"); } } }
   else if (modus === "pipette"){ if (h.alt){ if (h.alt.obj){ rot = h.alt.r | 0; } waehle(h.alt.t); setModus("bauen"); } else if (h.wesen && h.wesen.kNr !== undefined) waehle(KR + h.wesen.kNr); }
   else if (istKr(typ)){ kriegerSetzen(h.neu, typ - KR); }
   else if (istTier(typ)){ tierSetzen(h.neu, typ - TI); }
+  else if (mehrfach() && !istObj(typ)){ massSetzen(h.neu); }
   else { let r = rot; if (istObj(typ) && gDef(typ).wand) r = wandDrehung(h);
     if (setze(...h.neu, typ, true, r)) ton("setzen"); else if (laufen && imSpieler(...h.neu)) say("Da stehst du gerade selbst."); else say(!inWelt(...h.neu) ? "Hier ist der Rand der Welt (" + GROESSE + "×" + GROESSE + ", " + HOEHE + " hoch)." : istObj(typ) ? "Dafür ist hier kein Platz – " + gDef(typ).n + " braucht " + masse(gDef(typ), r).join("×") + " Felder. Mit 🔄 Drehen (Taste T) passt es vielleicht." : "Da ist schon ein Baustein."); }
   zeigeVorschau(cx, cy); zeichne();
@@ -328,7 +351,9 @@ function schritt(t){ const dt = Math.min(.05, (t - tAlt) / 1000); tAlt = t; if (
 function vorschauSetzen(h){
   if (!h || modus === "waffe" || modus === "schieben"){ vorschau.visible = false; return; }
   let p, W = 1, H = 1, D = 1;
-  if (modus === "bauen"){ p = h.neu; if (istKr(typ) || istTier(typ)){ W = .8; H = 1.9; D = .8; p = [p[0] + .1, p[1], p[2] + .1]; } else if (istObj(typ)){ const g = gDef(typ); [W, H, D] = masse(g, g.wand ? wandDrehung(h) : rot); if (g.flach) H = .05; } }
+  if (modus === "bauen" && mehrfach() && !istObj(typ) && !istKr(typ) && !istTier(typ)){ const bx = massBox(massZellen(h.neu, false)); p = bx.p; W = bx.W; H = bx.H; D = bx.D; }
+  else if (modus === "abbauen" && mehrfach() && h.alt && !h.alt.obj){ const a = h.alt, bx = massBox(massZellen([a.x, a.y, a.z], true)); p = bx.p; W = bx.W; H = bx.H; D = bx.D; vorschau.scale.set(W, H, D); vorschau.position.set(p[0] + W / 2, p[1] + H / 2, p[2] + D / 2); vorschau.material.color.set("#ff4d4d"); vorschau.visible = true; return; }
+  else if (modus === "bauen"){ p = h.neu; if (istKr(typ) || istTier(typ)){ W = .8; H = 1.9; D = .8; p = [p[0] + .1, p[1], p[2] + .1]; } else if (istObj(typ)){ const g = gDef(typ); [W, H, D] = masse(g, g.wand ? wandDrehung(h) : rot); if (g.flach) H = .05; } }
   else { if (h.wesen){ const w = h.wesen; W = .8; H = 1.9; D = .8; p = [w.x - .4, w.y, w.z - .4]; } else { const a = h.alt; if (!a){ vorschau.visible = false; return; } p = [a.x, a.y, a.z]; if (a.obj){ [W, H, D] = masse(gDef(a.t), a.r | 0); if (a.flach) H = .05; } } }
   vorschau.scale.set(W, H, D); vorschau.position.set(p[0] + W / 2, p[1] + H / 2, p[2] + D / 2); vorschau.material.color.set(modus === "abbauen" ? "#ff4d4d" : "#ffffff"); vorschau.visible = true; }
 function zeigeVorschau(cx, cy){ vorschauSetzen(treffer(cx, cy)); zeichne(); }
@@ -631,7 +656,10 @@ function animieren(w, geht, dt){ if (w.mon) return monAnim(w, geht, dt); const K
   w.blitz = Math.max(0, w.blitz - dt); K.rumpf.material.emissive.set(w.blitz > 0 ? "#FF2020" : "#000000"); K.rumpf.material.emissiveIntensity = w.blitz > 0 ? .8 : 0;
   K.g.position.set(w.x, w.y, w.z); K.g.rotation.y = w.gier; }
 function balkenAusrichten(){ for (const w of wesen){ if (w.tot) continue; w.bar.rotation.y = Math.atan2(cam.position.x - w.x, cam.position.z - w.z) - w.gier; const f = Math.max(0, w.hp / w.hpMax); w.fg.scale.x = Math.max(.01, f); w.fg.position.x = -.39 * (1 - f); } }
-function zombieSpawnen(){ for (let v = 0; v < 15; v++){ const a = Math.random() * PI * 2, r = 12 + Math.random() * 12, h = GROESSE / 2 - 1;
+function zombieSpawnen(){ const punkte = []; for (const m of welt.values()){ const u = m.userData; if (u.obj && (gDef(u.t) || {}).spawn) punkte.push(u); }
+  if (punkte.length){ for (let v = 0; v < 15; v++){ const u = punkte[Math.floor(Math.random() * punkte.length)], [W, , D] = masse(gDef(u.t), u.r | 0), x = u.x + .4 + Math.random() * (W - .8), z = u.z + .4 + Math.random() * (D - .8);
+      if (laufen && Math.hypot(x - SP.x, z - SP.z) < 1.5) continue; const y = obenFrei(x, z); if (y >= HOEHE - 2) continue; wesenNeu("zombie", x, y, z); funke(new T.Vector3(x, y + .3, z), "#7CFF6B", 6, {kraft:3, em:true}); return; } }
+  for (let v = 0; v < 15; v++){ const a = Math.random() * PI * 2, r = 12 + Math.random() * 12, h = GROESSE / 2 - 1;
   const x = Math.max(-h, Math.min(h, SP.x + Math.sin(a) * r)), z = Math.max(-h, Math.min(h, SP.z + Math.cos(a) * r)); if (Math.hypot(x - SP.x, z - SP.z) < 7) continue;
   const y = obenFrei(x, z); if (y >= HOEHE - 2) continue; wesenNeu("zombie", x, y, z); return; } }
 const simAktiv = () => (laufen && FANG.an) || fangWuerfe.length > 0 || kampfAn || (laufen && (zombieStufe > 0 || wesen.some(w => w.begleiter && !w.tot))) || wesen.some(w => w.team === "T" && !w.tot);
@@ -1257,5 +1285,14 @@ document.addEventListener("keydown", e => { if (!laufen || !FANG.an || /INPUT|SE
   document.head.append(st); })();
 fangPanel();
 
+(() => { const k = document.getElementById("massKnopf"), box = document.getElementById("massBox"); if (!k || !box) return;
+  k.onclick = () => { box.hidden = !box.hidden; };
+  box.querySelectorAll("[data-mass]").forEach(b => b.onclick = () => { const [bb, hh, tt] = b.dataset.mass.split(",").map(Number); massStellen({b:bb, h:hh, t:tt}); if (modus !== "bauen" && modus !== "abbauen") setModus("bauen");
+    say(bb * hh * tt > 1 ? "📐 " + b.textContent.trim() + ": jeder Klick setzt bzw. baut " + Math.min(MASS_GESAMT, bb * hh * tt) + " Steine. Breite geht nach rechts, Tiefe von dir weg, Höhe nach oben (beim Abbauen nach unten). Der Rahmen zeigt vorher, was passiert." : "📐 Wieder einzeln: ein Stein pro Klick."); });
+  box.querySelectorAll("[data-massplus]").forEach(b => b.onclick = () => { const [a, d] = b.dataset.massplus.split(","); massStellen(Object.assign({}, bauMass, {[a]:bauMass[a] + +d})); });
+  massZeigen(); })();
+(() => { const st = document.createElement("style"); st.textContent = ".bk-massbox{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin:6px 0}.bk-massvor{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.bk-massvor .gbtn{padding:6px 10px;font-size:.88rem}"
+  + ".bk-massstell{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:.92rem}.bk-massstell span{display:inline-flex;align-items:center;gap:6px}.bk-massstell button{width:34px;height:34px;border-radius:50%;border:1px solid #cbd5e1;background:#f8fafc;font:inherit;font-size:1.1rem;cursor:pointer}.bk-massstell b{min-width:22px;text-align:center}.bk-massstell small{color:#64748b}";
+  document.head.append(st); })();
 metaLaden(); paletteZeigen(); laden(projekt); groesse(); kamera(); setModus("bauen"); figurZeigen(); hud(); badges();
 })();
