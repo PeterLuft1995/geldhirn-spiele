@@ -554,10 +554,11 @@ function kriegerModell(d){ const team = TEAMFARBE[d.team] || "#D32F2F";
   if (d.schild){ quader(.42, .52, .05, team, 0, -.38, .16, K.al); quader(.12, .12, .06, "#C9A64A", 0, -.38, .19, K.al); }
   return K; }
 function wesenNeu(art, x, y, z, d){
-  const K = art === "zombie" ? zombieModell() : art === "tier" ? tierModell(d) : kriegerModell(d);
-  const w = {art, K, d, team:art === "zombie" ? "Z" : art === "tier" ? "T" : d.team, x, y, z, vy:0, kx:0, kz:0, boden:false, phase:Math.random() * 6, cd:0, tot:false, gier:0, getroffen:0, schlag:0, blitz:0};
+  const K = art === "zombie" ? zombieModell() : art === "tier" ? tierModell(d) : art === "monster" ? monsterModell(d) : kriegerModell(d);
+  const w = {art, K, d, team:art === "zombie" ? "Z" : art === "tier" ? "T" : art === "monster" ? (d.wild ? "W" : "V") : d.team, x, y, z, vy:0, kx:0, kz:0, boden:false, phase:Math.random() * 6, cd:0, tot:false, gier:0, getroffen:0, schlag:0, blitz:0};
   if (art === "tier"){ const td = TIERE[d]; w.hp = w.hpMax = td.hp; w.tempo = td.tempo; w.b = td.b; w.h = td.h; w.farbe = td.farbe; w.name = td.n; w.tArt = d; w.sch = 0; w.rw = 0; w.cdMax = 9; w.warten = Math.random() * 3; }
   else if (art === "zombie"){ const st = STUFEN[zombieStufe] || STUFEN[1]; w.hp = w.hpMax = st.hp * (1 + (welle - 1) * .12); w.tempo = st.tempo * Math.min(1.5, 1 + (welle - 1) * .05); w.klettern = st.klettern; w.sch = st.sch; w.rw = 1.25; w.cdMax = 1; }
+  else if (art === "monster"){ w.hp = w.hpMax = 10; w.sch = 1; w.tempo = 2; w.rw = 1.3; w.cdMax = 1.1; }
   else { const wf = WAFFEN[d.waffe] || WAFFEN.schwert; w.hp = w.hpMax = 4 + d.L * 2.4; w.sch = wf.sch * (.6 + d.S * .2); w.tempo = 1.8 + d.T * .45; w.rw = wf.rw; w.cdMax = wf.cd; w.fern = !!wf.fern; w.schild = !!d.schild; }
   const bar = new T.Group(); bar.position.y = 2.12; quader(.8, .08, .01, "#222222", 0, 0, 0, bar); w.fg = quader(.78, .06, .012, "#4CAF50", 0, 0, .006, bar, {em:true}); w.bar = bar; bar.visible = false; bar.position.y = art === "tier" ? TIERE[d].h + .35 : 2.12; K.g.add(bar);
   if (art === "krieger"){ const s = schild(d.n); s.position.y = 2.45; s.scale.set(1.7, .42, 1); K.g.add(s); }
@@ -595,20 +596,22 @@ function wesenBewegenK(w, mx, mz, dt){ w.blockiert = false; const WB = w.b || .3
   if (!kollidiertK(w.x, ny, w.z, WB, WH)){ w.y = ny; w.boden = false; }
   else { if (w.vy < 0){ let yy = Math.floor(ny) + 1; while (kollidiertK(w.x, yy, w.z, WB, WH) && yy < HOEHE) yy++; w.y = yy; w.boden = true; } w.vy = 0; }
   if (w.y < -5){ w.y = obenFrei(w.x, w.z); w.vy = 0; } }
-function feind(w, o){ if (o === w || o.tot) return false; if (w.team === "V") return o.team === "Z"; if (w.team === "S") return zielbar(o); if (w.team === "Z") return o.team !== "Z" && o.team !== "T"; if (o.team === "Z") return true; if (o.team === "T") return false; return kampfAn && o.team !== w.team; }
+function feind(w, o){ if (o === w || o.tot || o.imBall) return false; if (w.team === "W") return o.team === "Z" || (!!w.kampf && !!o.mon && o.team === "V"); if (w.team === "V") return o.team === "Z" || (!!w.mon && o.team === "W" && !!o.kampf); if (w.team === "S") return zielbar(o); if (w.team === "Z") return o.team !== "Z" && o.team !== "T"; if (o.team === "Z") return true; if (o.team === "T") return false; return kampfAn && o.team !== w.team; }
 function zielSuchen(w){ let best = null, bd = 1e9;
   for (const o of wesen){ if (!feind(w, o)) continue; const d = Math.hypot(o.x - w.x, o.z - w.z) + Math.abs(o.y - w.y) * .5; if (d < bd){ bd = d; best = o; } }
   if (w.team !== "Z" && kampfAn && spielerTeam && w.team !== spielerTeam && laufen && !spielerTot){ const d = Math.hypot(SP.x - w.x, SP.z - w.z) + Math.abs(SP.y - w.y) * .5; if (d < bd){ best = "spieler"; bd = d; } }
   if (w.team === "Z" && laufen && !spielerTot){ const d = Math.hypot(SP.x - w.x, SP.z - w.z) + Math.abs(SP.y - w.y) * .5; if (d < bd){ best = "spieler"; bd = d; } }
   if (best && best !== "spieler" && w.team !== "Z" && best.team === "Z" && !kampfAn && bd > 12) return [null, bd];
+  if (best && best !== "spieler" && w.mon && bd > 22) return [null, bd];
   return [best, bd]; }
 function schaden(z, s, von){
   if (z === "spieler") return spielerTreffer(s);
-  if (z.tot) return; if (z.schild) s *= .7; z.hp -= s; z.getroffen = .25; z.blitz = .2; z.bar.visible = true;
+  if (z.tot || z.imBall) return; if (z.schild) s *= .7; if (z.team === "W" && (von === "spieler" || (von && von.team === "V"))) z.kampf = true;
+  if (von && von.mon && z.mon){ const f = typFaktor(von, z); s *= f; if (f !== 1 && !fangSayT && laufen){ fangSayT = 4; say(f > 1 ? "💥 " + von.name + " ist sehr wirksam gegen " + z.name + "!" : "🛡️ " + von.name + " richtet gegen " + z.name + " nur wenig aus."); } } z.hp -= s; z.getroffen = .25; z.blitz = .2; z.bar.visible = true;
   const hatPos = von && von !== "spieler" && Number.isFinite(von.x), vx = von === "spieler" ? z.x - SP.x : hatPos ? z.x - von.x : 0, vz = von === "spieler" ? z.z - SP.z : hatPos ? z.z - von.z : 0, l = Math.hypot(vx, vz) || 1; z.kx += vx / l * 5; z.kz += vz / l * 5;
   if (z.team === "T"){ z.flucht = 3; z.fx = von === "spieler" ? SP.x : hatPos ? von.x : z.x - 1; z.fz = von === "spieler" ? SP.z : hatPos ? von.z : z.z; }
   if (z.hp <= 0) sterben(z, von); }
-function sterben(z, von){ if (z.team === "T"){ wesenWeg(z); hau([z.x - .5, z.y, z.z - .5], z.farbe); hau([z.x - .5, z.y + .3, z.z - .5], z.farbe); ton("hauen"); say(z.name + " hat sich in Klötzchen aufgelöst."); speichernBald(); return; } wesenWeg(z); hau([z.x - .5, z.y + .2, z.z - .5], z.team === "Z" ? "#7FB069" : z.d.farbe); hau([z.x - .5, z.y + 1.1, z.z - .5], z.team === "Z" ? "#3F7F6E" : TEAMFARBE[z.team] || "#D32F2F");
+function sterben(z, von){ if (z.mon) return monsterAus(z, von); if (z.team === "Z" && von && von.mon && von.eintrag) xpGeben(von.eintrag, 5); if (z.team === "T"){ wesenWeg(z); hau([z.x - .5, z.y, z.z - .5], z.farbe); hau([z.x - .5, z.y + .3, z.z - .5], z.farbe); ton("hauen"); say(z.name + " hat sich in Klötzchen aufgelöst."); speichernBald(); return; } wesenWeg(z); hau([z.x - .5, z.y + .2, z.z - .5], z.team === "Z" ? "#7FB069" : z.d.farbe); hau([z.x - .5, z.y + 1.1, z.z - .5], z.team === "Z" ? "#3F7F6E" : TEAMFARBE[z.team] || "#D32F2F");
   if (z.team === "Z" && (von === "spieler" || von === null || (von && von.team === "V"))){ kills++; ton("punkt"); }
   else if (z.team !== "Z" && von && von !== "spieler") say("⚔️ " + z.d.n + " (Team " + TEAMNAME[z.team] + (z.team === spielerTeam ? ", dein Team" : "") + ") ist gefallen.");
   hud(); }
@@ -621,7 +624,7 @@ function pfeileSchritt(dt){ for (let i = pfeile.length - 1; i >= 0; i--){ const 
     if (!weg_) for (const o of wesen){ if (!feind(p.von, o)) continue; if (Math.abs(o.x - P.x) < (o.b || .3) + .14 && Math.abs(o.z - P.z) < (o.b || .3) + .14 && P.y > o.y && P.y < o.y + (o.h || 1.9)){ if (!p.boom) schaden(o, p.sch, p.von.team === "S" ? "spieler" : p.von); weg_ = true; break; } }
     if (!weg_ && kampfAn && laufen && !spielerTot && TEAMFARBE[p.von.team] && p.von.team !== spielerTeam && spielerTeam && Math.abs(SP.x - P.x) < .45 && Math.abs(SP.z - P.z) < .45 && P.y > SP.y && P.y < SP.y + 1.8){ spielerTreffer(p.sch); weg_ = true; }
     if (weg_){ if (p.boom) explosion(P.clone(), p.boom, p.sch, p.von); scene.remove(p.m); pfeile.splice(i, 1); } } }
-function animieren(w, geht, dt){ const K = w.K; w.phase += dt * w.tempo * 3 * geht; const sw = Math.sin(w.phase) * .6 * geht;
+function animieren(w, geht, dt){ if (w.mon) return monAnim(w, geht, dt); const K = w.K; w.phase += dt * w.tempo * 3 * geht; const sw = Math.sin(w.phase) * .6 * geht;
   K.bl.rotation.x = sw; K.br.rotation.x = -sw; w.schlag = Math.max(0, w.schlag - dt);
   if (w.team === "Z"){ K.al.rotation.x = -1.4 + Math.sin(w.phase * .7) * .12; K.ar.rotation.x = -1.4 - Math.sin(w.phase * .7) * .12 - (w.schlag > 0 ? .5 : 0); }
   else { K.al.rotation.x = w.fern ? -1.45 : -sw * .6; K.ar.rotation.x = w.schlag > 0 ? -2 * (w.schlag / .25) : (w.fern ? -1.45 : sw * .6); }
@@ -631,13 +634,14 @@ function balkenAusrichten(){ for (const w of wesen){ if (w.tot) continue; w.bar.
 function zombieSpawnen(){ for (let v = 0; v < 15; v++){ const a = Math.random() * PI * 2, r = 12 + Math.random() * 12, h = GROESSE / 2 - 1;
   const x = Math.max(-h, Math.min(h, SP.x + Math.sin(a) * r)), z = Math.max(-h, Math.min(h, SP.z + Math.cos(a) * r)); if (Math.hypot(x - SP.x, z - SP.z) < 7) continue;
   const y = obenFrei(x, z); if (y >= HOEHE - 2) continue; wesenNeu("zombie", x, y, z); return; } }
-const simAktiv = () => kampfAn || (laufen && (zombieStufe > 0 || wesen.some(w => w.begleiter && !w.tot))) || wesen.some(w => w.team === "T" && !w.tot);
+const simAktiv = () => (laufen && FANG.an) || fangWuerfe.length > 0 || kampfAn || (laufen && (zombieStufe > 0 || wesen.some(w => w.begleiter && !w.tot))) || wesen.some(w => w.team === "T" && !w.tot);
 function simSchritt(dt){
   if (!simAktiv()){ if (wesen.length) balkenAusrichten(); return; }
   schutz = Math.max(0, schutz - dt);
   if (zombieStufe && laufen && !spielerTot) wellenSchritt(dt);
   for (const w of wesen){ if (w.tot) continue; w.cd = Math.max(0, w.cd - dt); w.getroffen = Math.max(0, w.getroffen - dt);
-    if (w.team === "T"){ tierSchritt(w, dt); continue; }
+    if (w.team === "T"){ tierSchritt(w, dt); continue; } if (w.imBall) continue;
+    if (w.team === "W" && !zielSuchen(w)[0]){ tierSchritt(w, dt); if (w.flieg) w.K.g.position.y += .35; continue; }
     const [z, d] = zielSuchen(w); let mx = 0, mz = 0;
     if (z){ const zx = z === "spieler" ? SP.x : z.x, zy = z === "spieler" ? SP.y : z.y, zz = z === "spieler" ? SP.z : z.z, dx = zx - w.x, dz = zz - w.z, l = Math.hypot(dx, dz) || 1;
       w.gier = Math.atan2(dx, dz); if (l > w.rw * .85){ mx = dx / l; mz = dz / l; }
@@ -652,7 +656,7 @@ function simSchritt(dt){
     animieren(w, mx || mz ? 1 : 0, dt); }
   for (let i = 0; i < wesen.length; i++) for (let j = i + 1; j < wesen.length; j++){ const a = wesen[i], b = wesen[j]; if (a.tot || b.tot) continue; const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz);
     if (d < .6 && d > 1e-4 && Math.abs(a.y - b.y) < 1.5){ const p = (.6 - d) / 2, ux = dx / d * p, uz = dz / d * p; if (!kollidiertK(a.x - ux, a.y, a.z - uz, WB, WH)){ a.x -= ux; a.z -= uz; } if (!kollidiertK(b.x + ux, b.y, b.z + uz, WB, WH)){ b.x += ux; b.z += uz; } } }
-  tuermeSchritt(dt); pfeileSchritt(dt); aufraeumen(); kampfPruefen(); balkenAusrichten(); }
+  tuermeSchritt(dt); pfeileSchritt(dt); fangSchritt(dt); aufraeumen(); kampfPruefen(); balkenAusrichten(); }
 
 /* Wellen: Pause → Welle mit fester Anzahl → alle besiegt → nächste Welle */
 function wellenSchritt(dt){ const st = STUFEN[zombieStufe];
@@ -749,7 +753,7 @@ function knall(p, r){ const k = new T.Mesh(geom("k1", () => new T.SphereGeometry
 function effekteSchritt(dt){ for (let i = effekte.length - 1; i >= 0; i--){ const e = effekte[i]; e.t += dt; if (e.r){ e.m.scale.setScalar(.3 + e.r * e.t / e.max); e.m.material.opacity = .85 * (1 - e.t / e.max); } if (e.t > e.max){ scene.remove(e.m); e.weg(); effekte.splice(i, 1); } } }
 function explosion(p, r, s, von){ knall(p, r); for (const o of wesen){ if (!feind(von, o)) continue; const d = Math.hypot(o.x - p.x, o.y + .9 - p.y, o.z - p.z); if (d < r) schaden(o, s * (1 - d / r * .5), von.team === "S" ? "spieler" : von); } }
 const spielerWesen = {team:"S", get x(){ return SP.x; }, get z(){ return SP.z; }, get y(){ return SP.y; }, sch:0};
-const zielbar = o => !o.tot && (o.team === "Z" || o.team === "T" || (o.team !== spielerTeam && !o.begleiter));
+const zielbar = o => !o.tot && !o.imBall && !o.eintrag && (o.team === "Z" || o.team === "T" || (o.team !== spielerTeam && !o.begleiter));
 function angriff(){ if (!laufen || spielerTot || waffeCd > 0 || modus !== "waffe") return; const w = waffeDef(), blick = new T.Vector3(); cam.getWorldDirection(blick); const auge = cam.position.clone();
   const ziele = wesen.filter(zielbar);
   if (w.art === "nah"){ waffeCd = w.cd; schwung = .3; let traf = false;
@@ -772,7 +776,7 @@ function angriff(){ if (!laufen || spielerTot || waffeCd > 0 || modus !== "waffe
 function teamArtOptionen(){ const s = $("#teamArt"), alt = s.value; s.innerHTML = "<option value=\"-1\">🎲 gemischt</option>" + kDesigns.map((d, i) => "<option value=\"" + i + "\">" + (WAFFEN[d.waffe] || WAFFEN.schwert).i + " " + esc(d.n) + "</option>").join(""); s.value = alt && +alt < kDesigns.length ? alt : "-1"; }
 let teamCfg = {t:"", n:5, a:-1};
 function spielerFarbe(){ const c = spielerTeam ? TEAMFARBE[spielerTeam] : "#1E5BC6"; figur.children[0].material.color.set(c); zeichne(); }
-function begleiterRufen(stumm){ setTimeout(badges, 0); wesen.filter(w => w.begleiter).forEach(wesenWeg); aufraeumen(); spielerTeam = teamCfg.t; spielerFarbe();
+function begleiterRufen(stumm){ setTimeout(badges, 0); wesen.filter(w => w.begleiter && !w.mon).forEach(wesenWeg); aufraeumen(); spielerTeam = teamCfg.t; spielerFarbe();
   if (!spielerTeam){ hud(); if (!stumm) say("🛡️ Kein Team – du bist allein unterwegs."); return; }
   const n = Math.max(0, Math.min(30, teamCfg.n | 0));
   for (let i = 0; i < n; i++){ const d = Object.assign({}, kDesigns[teamCfg.a >= 0 ? teamCfg.a : i % kDesigns.length] || KV.ritter); d.team = spielerTeam; const a = i / Math.max(1, n) * PI * 2, r = 2 + (i % 3);
@@ -782,13 +786,13 @@ function begleiterRufen(stumm){ setTimeout(badges, 0); wesen.filter(w => w.begle
   if (!stumm) say("🛡️ Team " + TEAMNAME[spielerTeam] + " " + TEAMICON[spielerTeam] + ": " + n + " Begleiter folgen dir beim 🚶 Laufen und kämpfen gegen Zombies und – bei „⚔️ Kampf starten“ – gegen die anderen Teams. Du selbst trägst jetzt die Teamfarbe."); }
 
 let hudAlt = "";
-function hud(){ const z = zombieStufe > 0, teams = {}; wesen.forEach(w => { if (!w.tot && TEAMFARBE[w.team]) teams[w.team] = (teams[w.team] || 0) + 1; }); const wd = waffeDef(), mitWaffe = laufen && modus === "waffe"; let h = "";
+function hud(){ const z = zombieStufe > 0, teams = {}; wesen.forEach(w => { if (!w.tot && TEAMFARBE[w.team]) teams[w.team] = (teams[w.team] || 0) + 1; }); const wd = waffeDef(), mitWaffe = laufen && modus === "waffe"; let h = ""; if (typeof FANG !== "undefined" && FANG && FANG.an) h += "<span>🟢 " + FANG.kugeln + " <small>Fangkugeln</small> · 📖 " + FANG.gefangen.length + "/" + MONSTER.length + "</span>";
   if (z || spielerTeam || mitWaffe) h += "<span>" + (spielerTot ? "💀" : "❤️") + " " + Math.ceil(leben) + "/10</span>";
   if (z) h += "<span>🧟 " + kills + "</span><span>🌊 Welle " + welle + " " + (wellePause > 0 ? "<small>startet in " + Math.ceil(wellePause) + " s</small>" : "<small>noch " + (zuSpawnen + wesen.filter(w => !w.tot && w.team === "Z").length) + "</small>") + " <small>· Rekord " + rekord() + "</small></span>";
   if (mitWaffe) h += "<span class=\"bk-w\"><button type=\"button\" data-wn=\"-1\">◂</button><button type=\"button\" class=\"an\" data-wn=\"1\">" + wd.i + " " + wd.n + (wd.mag ? " " + (nachladen > 0 ? "lädt …" : muni[wd.id] + "/" + wd.mag) : "") + "</button><button type=\"button\" data-wn=\"1\">▸</button></span>";
   const tk = Object.keys(teams); if (tk.length) h += "<span>" + tk.map(t => TEAMICON[t] + " " + teams[t] + (t === spielerTeam ? " <small>+ du</small>" : "")).join(" · ") + "</span>";
   hudEl.style.display = h ? "" : "none"; if (h !== hudAlt){ hudAlt = h; hudEl.innerHTML = h; hudEl.querySelectorAll("[data-wn]").forEach(b => b.onclick = e => { e.stopPropagation(); waffeWechseln(+b.dataset.wn); }); }
-  feuerEl.style.display = touch && mitWaffe && !spielerTot ? "" : "none"; }
+  feuerEl.style.display = touch && mitWaffe && !spielerTot ? "" : "none"; if (typeof FANG !== "undefined") fangKnoepfe(); }
 function spielerTreffer(s){ if (spielerTot || schutz > 0) return; leben -= s; seitTreffer = 0; ton("fehler"); rotEl.style.transition = "none"; rotEl.style.opacity = ".55"; requestAnimationFrame(() => { rotEl.style.transition = "opacity .5s"; rotEl.style.opacity = "0"; });
   if (leben <= 0){ leben = 0; spielerTot = true; feuerHalten = false; ton("verloren"); waffeZeigen(); if (document.pointerLockElement) document.exitPointerLock();
     say(zombieStufe ? "💀 Die Zombies haben dich in Welle " + welle + " erwischt! " + kills + " besiegt (Rekord: Welle " + rekord() + " geschafft). Gleich geht’s weiter …" : "💀 Du bist gefallen! In 3 Sekunden bist du wieder dabei.");
@@ -1104,5 +1108,154 @@ window.GHNetzSpiel = {art:"welt", max:8,
     say(n.host ? "🌐 Deine Welt ist offen (Code " + n.code + ") – alle im Raum bauen jetzt mit." : "🌐 Verbunden – die Welt wird geladen …");
   },
   trennen(){ andere.forEach(a => scene.remove(a.g)); andere.clear(); if (netzGast){ netzGast = false; laden(projekt); say("Zurück in deinem eigenen Projekt."); } zeichne(); } };
+
+/* ---------- Fang-Modus: eigene Fantasie-Wesen fangen, trainieren, gegen Zombies kämpfen ---------- */
+const TYPEN = {feuer:{n:"Feuer", i:"🔥"}, wasser:{n:"Wasser", i:"💧"}, blatt:{n:"Blatt", i:"🍃"}, stein:{n:"Stein", i:"🪨"}, wind:{n:"Wind", i:"🌪️"}, frost:{n:"Frost", i:"❄️"}};
+const VORTEIL = {feuer:["blatt","frost"], wasser:["feuer","stein"], blatt:["wasser","stein"], stein:["wind","feuer"], wind:["blatt"], frost:["wind","blatt"]};
+const MONSTER = [
+  {n:"Glutluchs", typ:"feuer", s:1, hp:20, sch:2.2, tempo:2.6, b:.24, h:.95, farbe:"#E8692C", m:{len:.8, br:.4, ho:.4, bein:.34, fell:"#E8692C", bf:"#B8481A", kopf:.34}, info:"Flink und mutig – sein Schweif glüht wie Kohle.",
+    extra:K => { quader(.12, .12, .3, "#FFD166", 0, .7, -.5, K.g, {em:true}); quader(.1, .1, .14, "#FF8A3D", 0, .8, -.68, K.g, {em:true}); for (const x of [-.11,.11]) quader(.07, .14, .05, "#3A2A20", x, .24, .1, K.kopf); quader(.24, .14, .06, "#FFE7C2", 0, -.08, .37, K.kopf); }},
+  {n:"Bachbiber", typ:"wasser", s:1, hp:24, sch:1.9, tempo:2.0, b:.26, h:.8, farbe:"#3A86C8", m:{len:.75, br:.5, ho:.42, bein:.2, fell:"#3A86C8", bf:"#1E4E79", kopf:.36}, info:"Gemütlich, aber zäh – baut Dämme aus Licht-Wasser.",
+    extra:K => { const s = quader(.34, .05, .36, "#1E4E79", 0, .32, -.52, K.g); s.rotation.x = .3; quader(.3, .2, .02, "#BFE3FF", 0, .4, .38, K.g); quader(.1, .08, .03, "#FFFFFF", 0, -.12, .41, K.kopf); for (const x of [-.13,.13]) quader(.08, .08, .05, "#1E4E79", x, .2, .05, K.kopf); }},
+  {n:"Moosbock", typ:"blatt", s:1, hp:22, sch:2.0, tempo:2.2, b:.25, h:1, farbe:"#6FAF4A", m:{len:.78, br:.42, ho:.42, bein:.38, fell:"#6FAF4A", bf:"#4E3A2A", kopf:.32}, info:"Trägt eine Moosmähne und kleine Wurzelhörner.",
+    extra:K => { quader(.3, .12, .6, "#3E7A2E", 0, .86, -.02, K.g); for (const x of [-.09,.09]){ const h = quader(.05, .16, .05, "#7A5A3A", x, .24, 0, K.kopf); h.rotation.x = -.6; } quader(.12, .02, .1, "#9BD13A", 0, .2, .12, K.kopf); }},
+  {n:"Kieselkäfer", typ:"stein", s:1, hp:26, sch:1.6, tempo:1.4, b:.28, h:.6, farbe:"#8D8D8D", m:{len:.7, br:.56, ho:.26, bein:.16, fell:"#8D8D8D", bf:"#4A4A4A", kopf:.24}, info:"Rollt sich bei Gefahr zu einem harten Kiesel zusammen.",
+    extra:K => { quader(.5, .14, .54, "#B0ABA4", 0, .46, -.04, K.g); quader(.3, .08, .3, "#C9C4BC", 0, .56, -.04, K.g); for (const x of [-.06,.06]){ const f = quader(.03, .16, .03, "#4A4A4A", x, .14, .08, K.kopf); f.rotation.x = .5; } }},
+  {n:"Nebelkauz", typ:"wind", s:2, hp:18, sch:2.3, tempo:2.4, b:.22, h:.9, farbe:"#C9D2E3", flieg:true, m:{len:.4, br:.42, ho:.5, bein:.14, fell:"#C9D2E3", bf:"#E0B040", kopf:.38, kopfY:.05, zwei:true}, info:"Gleitet lautlos durch den Morgennebel.",
+    extra:K => { for (const s of [-1,1]){ const f = gelenk(K.g, s * .22, .55, 0); quader(.36, .06, .32, "#9EAAC2", s * .18, 0, 0, f); (K.fluegel = K.fluegel || []).push(f); } for (const x of [-.09,.09]) quader(.11, .11, .02, "#F5C518", x, .05, .2, K.kopf, {em:true}); quader(.06, .06, .06, "#E0B040", 0, -.05, .21, K.kopf); }},
+  {n:"Frostwiesel", typ:"frost", s:2, hp:17, sch:2.4, tempo:3.0, b:.2, h:.6, farbe:"#E8F4FF", m:{len:.9, br:.26, ho:.24, bein:.18, fell:"#E8F4FF", bf:"#B8D8F0", kopf:.24}, info:"Superschnell – hinterlässt Reifspuren.",
+    extra:K => { quader(.1, .1, .4, "#9AD8F0", 0, .38, -.6, K.g, {em:true}); for (const x of [-.07,.07]) quader(.05, .07, .04, "#B8D8F0", x, .15, .04, K.kopf); }},
+  {n:"Aschekröte", typ:"feuer", s:1, hp:23, sch:1.8, tempo:1.5, b:.3, h:.6, farbe:"#5A3B32", m:{len:.6, br:.6, ho:.34, bein:.12, fell:"#5A3B32", bf:"#3E2620", kopf:.36, kopfY:-.05}, info:"Wärmt sich gern an Lagerfeuern auf.",
+    extra:K => { for (const [x, z] of [[-.18,.1],[.2,-.12],[0,-.2],[.15,.15]]) quader(.08, .03, .08, "#FF8A3D", x, .47, z, K.g, {em:true}); for (const x of [-.12,.12]) quader(.1, .1, .1, "#3E2620", x, .2, .1, K.kopf); }},
+  {n:"Schilfreiher", typ:"wasser", s:2, hp:19, sch:2.3, tempo:2.2, b:.2, h:1.5, farbe:"#9FB7C9", m:{len:.5, br:.3, ho:.36, bein:.7, fell:"#9FB7C9", bf:"#E0A030", kopf:.2, kopfY:.42, zwei:true}, info:"Steht stundenlang still am Ufer.",
+    extra:K => { quader(.1, .5, .1, "#9FB7C9", 0, 1.15, .2, K.g); quader(.05, .05, .3, "#E0A030", 0, -.02, .32, K.kopf); quader(.24, .06, .3, "#7F97A9", 0, .96, -.3, K.g); }},
+  {n:"Pilzschnecke", typ:"blatt", s:1, hp:21, sch:1.6, tempo:1.1, b:.26, h:.8, farbe:"#D9C7A7", m:{len:.7, br:.3, ho:.2, bein:.04, fell:"#D9C7A7", bf:"#D9C7A7", kopf:.22}, info:"Langsam, aber ihr Hut ist erstaunlich stabil.",
+    extra:K => { quader(.5, .18, .5, "#8A5A3A", 0, .5, -.08, K.g); quader(.36, .14, .36, "#A06A44", 0, .64, -.08, K.g); for (const [x, z] of [[-.14,.02],[.12,-.18],[.05,.1]]) quader(.07, .03, .07, "#F4E6C8", x, .73, z - .08, K.g); for (const x of [-.06,.06]) quader(.03, .16, .03, "#D9C7A7", x, .18, .05, K.kopf); }},
+  {n:"Granitbär", typ:"stein", s:3, hp:34, sch:2.8, tempo:1.6, b:.4, h:1.4, farbe:"#6E6A64", m:{len:1.1, br:.7, ho:.62, bein:.4, fell:"#6E6A64", bf:"#4F4B46", kopf:.44}, info:"Selten. Auf seinem Rücken wachsen Kristalle.",
+    extra:K => { for (const [x, z, h] of [[-.15,.1,.3],[.1,-.1,.4],[0,-.35,.26],[.18,.25,.22]]) quader(.12, h, .12, "#9AD8F0", x, 1.02 + h / 2, z, K.g, {em:true}); for (const x of [-.16,.16]) quader(.1, .1, .06, "#4F4B46", x, .26, 0, K.kopf); quader(.18, .12, .06, "#4F4B46", 0, -.08, .48, K.kopf); }},
+  {n:"Sturmfalke", typ:"wind", s:2, hp:18, sch:2.6, tempo:3.0, b:.22, h:.9, farbe:"#7A6A5A", flieg:true, m:{len:.5, br:.34, ho:.4, bein:.16, fell:"#7A6A5A", bf:"#E0A030", kopf:.28, zwei:true}, info:"Stößt pfeilschnell aus den Wolken herab.",
+    extra:K => { for (const s of [-1,1]){ const f = gelenk(K.g, s * .17, .6, 0); quader(.5, .05, .28, "#5A4A3A", s * .25, 0, -.04, f); (K.fluegel = K.fluegel || []).push(f); } quader(.26, .26, .04, "#F4F1EA", 0, .55, .26, K.g); quader(.06, .06, .1, "#E0A030", 0, -.04, .3, K.kopf); }},
+  {n:"Eiszapfling", typ:"frost", s:2, hp:22, sch:2.1, tempo:1.6, b:.24, h:1, farbe:"#9AD8F0", m:{len:.4, br:.42, ho:.5, bein:.22, fell:"#9AD8F0", bf:"#6FB8D8", kopf:.34, kopfY:.06, zwei:true}, info:"Ein lebendiger Eiszapfen mit warmem Herz.",
+    extra:K => { quader(.12, .3, .12, "#E8F4FF", 0, .32, 0, K.kopf, {em:true}); quader(.14, .14, .03, "#E8F4FF", 0, .48, .22, K.g, {em:true}); }},
+  {n:"Glimmwurm", typ:"feuer", s:2, hp:18, sch:2.4, tempo:1.8, b:.18, h:.5, farbe:"#C85A2C", m:{len:1.1, br:.24, ho:.22, bein:.04, fell:"#C85A2C", bf:"#C85A2C", kopf:.26, kopfY:-.04}, info:"Leuchtet nachts wie eine Laterne.",
+    extra:K => { for (const z of [-.15,-.4]) quader(.26, .04, .06, "#8A3A1A", 0, .2, z, K.g); quader(.14, .14, .14, "#FFD166", 0, .14, -.6, K.g, {em:true}); }},
+  {n:"Seerosenfrosch", typ:"blatt", s:1, hp:20, sch:1.9, tempo:2.0, b:.24, h:.7, farbe:"#4FA35A", m:{len:.5, br:.46, ho:.3, bein:.12, fell:"#4FA35A", bf:"#3A7A44", kopf:.32, kopfY:-.02}, info:"Trägt ein Seerosenblatt als Sonnenhut.",
+    extra:K => { quader(.46, .03, .46, "#2E9E44", 0, .2, .12, K.kopf); quader(.1, .06, .1, "#F7C8E0", 0, .24, .12, K.kopf); for (const x of [-.1,.1]) quader(.09, .09, .09, "#3A7A44", x, .16, .14, K.kopf); }},
+  {n:"Wolkenlamm", typ:"wind", s:3, hp:28, sch:2.0, tempo:2.0, b:.3, h:1, farbe:"#F4F6FA", flieg:true, m:{len:.7, br:.6, ho:.5, bein:.18, fell:"#F4F6FA", bf:"#B8C2D6", kopf:.28, kf:"#B8C2D6"}, info:"Selten. Schwebt wie eine kleine Wolke über dem Boden.",
+    extra:K => { for (const [x, y, z] of [[-.25,.7,.1],[.25,.68,-.15],[0,.78,-.25],[.1,.72,.25]]) quader(.28, .22, .28, "#FFFFFF", x, y, z, K.g); }},
+  {n:"Kristallhirsch", typ:"frost", s:3, hp:32, sch:2.9, tempo:2.6, b:.32, h:1.7, farbe:"#B8D8F0", m:{len:1.1, br:.45, ho:.55, bein:.7, fell:"#B8D8F0", bf:"#8AB0D0", kopf:.3, kopfY:.3}, info:"Sehr selten. Sein Geweih funkelt wie Raureif.",
+    extra:K => { for (const s of [-1,1]){ const a = quader(.05, .4, .05, "#E8F4FF", s * .1, .36, 0, K.kopf, {em:true}); a.rotation.z = -s * .4; quader(.04, .18, .04, "#E8F4FF", s * .2, .48, .04, K.kopf, {em:true}).rotation.z = -s * 1.1; } quader(.26, .5, .3, "#B8D8F0", 0, 1.25, .45, K.g).rotation.x = .35; }}
+];
+const STARTER = [0, 1, 2], FANG_MAX_DABEI = 6, FANG_KEY = "bk-fang-v1";
+var FANG = {an:false, starter:null, kugeln:150, team:[], gesehen:[], gefangen:[]};
+try { const d = JSON.parse(localStorage.getItem(FANG_KEY) || "null"); if (d && Array.isArray(d.team)) FANG = Object.assign(FANG, d, {an:false}); } catch(e){}
+function fangSpeichern(){ try { localStorage.setItem(FANG_KEY, JSON.stringify({starter:FANG.starter, kugeln:FANG.kugeln, team:FANG.team.map(e => ({a:e.a, lvl:e.lvl, xp:e.xp, id:e.id, dabei:e.dabei})), gesehen:FANG.gesehen, gefangen:FANG.gefangen})); } catch(e){} }
+const fangWuerfe = []; let fangSpawnT = 3, fangSayT = 0;
+function typFaktor(a, b){ if ((VORTEIL[a.typ] || []).includes(b.typ)) return 1.5; if ((VORTEIL[b.typ] || []).includes(a.typ)) return .7; return 1; }
+function monsterModell(d){ const md = MONSTER[d.a], o = md.m, g = new T.Group(), K = {g, beine:[]};
+  K.rumpf = quader(o.br, o.ho, o.len, o.fell, 0, o.bein + o.ho / 2, 0, g); K.rumpf.material = K.rumpf.material.clone();
+  const pos = o.zwei ? [[-.09, 0], [.09, 0]] : [[-o.br * .32, o.len * .34], [o.br * .32, o.len * .34], [-o.br * .32, -o.len * .34], [o.br * .32, -o.len * .34]], bd = o.zwei ? .06 : Math.min(.18, o.br * .3);
+  if (o.bein > .05) pos.forEach(([x, z]) => { const l = gelenk(g, x, o.bein, z); quader(bd, o.bein, bd, o.bf, 0, -o.bein / 2, 0, l); K.beine.push(l); });
+  const k = o.kopf; K.kopf = gelenk(g, 0, o.bein + o.ho * .75 + (o.kopfY || 0), o.len / 2);
+  quader(k, k, k * 1.05, o.kf || o.fell, 0, 0, k * .4, K.kopf); for (const x of [-k * .27, k * .27]){ quader(.07, .08, .02, "#FFFFFF", x, k * .14, k * .93, K.kopf); quader(.04, .05, .02, "#111111", x, k * .14, k * .95, K.kopf); }
+  if (md.extra) md.extra(K); return K; }
+function monAnim(w, geht, dt){ const K = w.K; w.phase += dt * w.tempo * 4 * geht; const sw = Math.sin(w.phase) * .55 * geht, n = K.beine.length;
+  K.beine.forEach((b, i) => b.rotation.x = (n === 2 ? (i ? -1 : 1) : (i === 0 || i === 3 ? 1 : -1)) * sw);
+  w.schlag = Math.max(0, w.schlag - dt); K.kopf.rotation.x = w.schlag > 0 ? -.5 * (w.schlag / .25) : 0;
+  if (K.fluegel) K.fluegel.forEach((f, i) => f.rotation.z = (i ? -1 : 1) * Math.sin(performance.now() / (geht ? 90 : 220)) * .5);
+  w.blitz = Math.max(0, w.blitz - dt); const m = K.rumpf.material; m.emissive.set(w.blitz > 0 ? "#FF2020" : "#000000"); m.emissiveIntensity = w.blitz > 0 ? .7 : 0;
+  K.g.position.set(w.x, w.y + (w.flieg ? .35 + Math.sin(performance.now() / 400 + w.phase) * .08 : 0), w.z); K.g.rotation.y = w.gier; }
+function monWerte(w){ const md = MONSTER[w.mArt], l = w.lvl; w.hpMax = Math.round(md.hp * (1 + (l - 1) * .12)); w.sch = md.sch * (1 + (l - 1) * .08); }
+function monSchild(w){ if (w.schildM){ w.K.g.remove(w.schildM); w.schildM.material.map.dispose(); w.schildM.material.dispose(); }
+  const c = document.createElement("canvas"); c.width = 384; c.height = 64; const x = c.getContext("2d"), text = TYPEN[w.typ].i + " " + w.name + " · Lv " + w.lvl; let f = 30; do { x.font = "bold " + f + "px system-ui"; f -= 2; } while (x.measureText(text).width > 350 && f > 14);
+  const bw = Math.min(380, x.measureText(text).width + 26); x.fillStyle = w.team === "W" ? "rgba(11,31,69,.78)" : "rgba(27,122,72,.88)"; x.beginPath(); x.roundRect((384 - bw) / 2, 10, bw, 44, 22); x.fill(); x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, 192, 33);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({map:t, depthTest:false, transparent:true})); s.renderOrder = 5; s.position.y = w.h + .7; s.scale.set(2.1, .35, 1); w.K.g.add(s); w.schildM = s; }
+function monsterNeu(a, lvl, x, z, wild, eintrag){ const md = MONSTER[a], y = obenFrei(x, z); const w = wesenNeu("monster", x, y, z, {a, wild, farbe:md.farbe}); w.mon = true; w.mArt = a; w.lvl = lvl; w.typ = md.typ; w.name = md.n; w.flieg = !!md.flieg;
+  w.tempo = md.tempo; w.b = md.b; w.h = md.h; w.farbe = md.farbe; w.rw = 1.1 + md.b; w.cdMax = 1.1; w.warten = Math.random() * 2; monWerte(w); w.hp = eintrag && eintrag.hp ? Math.min(eintrag.hp, w.hpMax) : w.hpMax;
+  w.bar.position.y = md.h + .35; monSchild(w); if (eintrag){ w.eintrag = eintrag; w.begleiter = true; } w.gier = Math.random() * 6.28; return w; }
+function xpGeben(e, n){ if (!e || e.lvl >= 50) return; e.xp = (e.xp || 0) + n; let auf = false; while (e.lvl < 50 && e.xp >= e.lvl * 20){ e.xp -= e.lvl * 20; e.lvl++; auf = true; }
+  if (auf){ const w = wesen.find(o => !o.tot && o.eintrag === e); if (w){ const f = w.hp / w.hpMax; w.lvl = e.lvl; monWerte(w); w.hp = Math.max(1, w.hpMax * f); monSchild(w); funke(new T.Vector3(w.x, w.y + w.h, w.z), "#F5C518", 10, {kraft:4, em:true}); }
+    ton("sieg"); say("⭐ " + MONSTER[e.a].n + " ist jetzt Level " + e.lvl + "!"); }
+  fangSpeichern(); fangPanel(); }
+function monsterAus(z, von){ wesenWeg(z); hau([z.x - .5, z.y + .2, z.z - .5], z.farbe); funke(new T.Vector3(z.x, z.y + .5, z.z), "#FFFFFF", 6, {kraft:3, em:true});
+  if (z.team === "W"){ const xp = 8 + z.lvl * 3; if (von && von.mon && von.eintrag) xpGeben(von.eintrag, xp); else wesen.filter(o => !o.tot && o.eintrag).forEach(o => xpGeben(o.eintrag, Math.ceil(xp / 2)));
+    FANG.kugeln++; fangSpeichern(); ton("punkt"); say("💫 Das wilde " + z.name + " (Lv " + z.lvl + ") ist erschöpft davongelaufen. +" + xp + " Erfahrung, +1 Fangkugel."); }
+  else if (z.eintrag){ z.eintrag.weg = Date.now() + 15000; z.eintrag.hp = 0; ton("fehler"); say("😵 " + z.name + " ist erschöpft und ruht sich 15 Sekunden in seiner Fangkugel aus."); }
+  hud(); }
+function fangKugelModell(){ const g = new T.Group(); const k = new T.Mesh(geom("fk", () => new T.SphereGeometry(.17, 14, 10)), mat("#2BB673", {})); g.add(k);
+  const r = new T.Mesh(geom("fr", () => new T.TorusGeometry(.18, .03, 6, 18)), mat("#E8C547", {em:true})); r.rotation.x = PI / 2; g.add(r);
+  quader(.07, .07, .07, "#FFFFFF", 0, .19, 0, g, {em:true}); return g; }
+function fangZiel(maxD){ const blick = new T.Vector3(); cam.getWorldDirection(blick); const auge = cam.position; let best = null, bw = .9;
+  for (const o of wesen){ if (o.tot || o.team !== "W" || o.imBall) continue; const to = new T.Vector3(o.x - auge.x, o.y + o.h * .5 - auge.y, o.z - auge.z), d = to.length(); if (d > maxD) continue; const dot = to.normalize().dot(blick) + (d < 4 ? .05 : 0); if (dot > bw){ bw = dot; best = o; } }
+  return best; }
+function fangWerfen(){ if (!FANG.an) return say("🐾 Starte zuerst den Fang-Modus (Reiter „🐾 Fang-Modus“)."); if (!laufen) return say("🐾 Fangkugeln wirfst du beim 🚶 Laufen.");
+  if (spielerTot) return; if (FANG.kugeln <= 0) return say("Keine Fangkugeln mehr – besiege wilde Wesen, dann bekommst du neue.");
+  if (fangWuerfe.length) return; const z = fangZiel(16); if (!z) return say("🎯 Ziel mit dem Fadenkreuz auf ein wildes Wesen (höchstens 16 Felder weit) und wirf dann.");
+  FANG.kugeln--; fangSpeichern(); const m = fangKugelModell(), blick = new T.Vector3(); cam.getWorldDirection(blick); const a = cam.position.clone().addScaledVector(blick, .6); a.y -= .25; m.position.copy(a); scene.add(m);
+  const d = Math.hypot(z.x - a.x, z.z - a.z); fangWuerfe.push({m, a, z, t:0, dauer:.45 + d * .03, hoch:.8 + d * .08, phase:"flug"}); ton("sprung"); hud(); }
+function fangWurfSchritt(dt){ for (let i = fangWuerfe.length - 1; i >= 0; i--){ const f = fangWuerfe[i], z = f.z; f.t += dt;
+  if (f.phase === "flug"){ if (z.tot){ scene.remove(f.m); fangWuerfe.splice(i, 1); say("Die Fangkugel ist ins Leere geflogen."); continue; }
+    const p = Math.min(1, f.t / f.dauer), ziel = new T.Vector3(z.x, z.y + z.h * .5, z.z); f.m.position.lerpVectors(f.a, ziel, p); f.m.position.y += Math.sin(p * PI) * f.hoch; f.m.rotation.x += dt * 12;
+    if (p >= 1){ f.phase = "wackeln"; f.t = 0; z.imBall = true; z.kampf = false; wesenGruppe.remove(z.K.g); f.m.position.set(z.x, z.y + .18, z.z); f.m.rotation.set(0, 0, 0); funke(f.m.position.clone(), "#E8C547", 8, {kraft:3, em:true}); ton("setzen");
+      const selten = MONSTER[z.mArt].s; f.chance = Math.max(.08, Math.min(.95, .3 + .65 * (1 - z.hp / z.hpMax) - (selten - 1) * .12 - Math.max(0, z.lvl - 10) * .006)); f.ok = Math.random() < f.chance; } continue; }
+  if (f.phase === "wackeln"){ f.m.rotation.z = Math.sin(f.t * 10) * .45 * (f.t < 1.9 ? 1 : 0);
+    if (f.t > (f.ok ? 2.1 : 1.3)){ scene.remove(f.m); fangWuerfe.splice(i, 1);
+      if (f.ok){ wesenWeg(z); aufraeumen(); const neu = !FANG.gefangen.includes(z.mArt); if (neu) FANG.gefangen.push(z.mArt); const dabei = FANG.team.filter(e => e.dabei).length < FANG_MAX_DABEI;
+        FANG.team.push({a:z.mArt, lvl:z.lvl, xp:0, id:Date.now() + "" + Math.floor(Math.random() * 1e4), dabei}); fangSpeichern(); funke(new T.Vector3(z.x, z.y + .4, z.z), "#F5C518", 14, {kraft:5, em:true}); ton("sieg");
+        say("🎉 Gefangen! " + z.name + " (Lv " + z.lvl + ", " + TYPEN[z.typ].i + " " + TYPEN[z.typ].n + ")" + (neu ? " – neu im 📖 Fangbuch!" : "") + (dabei ? " Es läuft jetzt in deinem Team mit." : " Dein Team ist voll (6) – es wartet in der Box.")); }
+      else { z.imBall = false; z.kampf = true; wesenGruppe.add(z.K.g); funke(new T.Vector3(z.x, z.y + .4, z.z), "#FFFFFF", 6, {kraft:4}); ton("fehler"); say("💨 " + z.name + " hat sich befreit! Schwäche es erst im Kampf, dann klappt das Fangen leichter."); }
+      fangPanel(); hud(); } } } }
+function fangKampf(){ if (!FANG.an || !laufen) return say("⚔️ Kämpfe startest du beim 🚶 Laufen im Fang-Modus."); const z = fangZiel(25);
+  if (!z) return say("🎯 Ziel mit dem Fadenkreuz auf ein wildes Wesen, dann „⚔️ Kämpfen“ (Taste K)."); if (!wesen.some(o => !o.tot && o.eintrag)) return say("Dein Team ruht sich gerade aus – warte kurz oder drück „💚 Team heilen“.");
+  z.kampf = true; ton("zug"); say("⚔️ Kampf gegen das wilde " + z.name + " (Lv " + z.lvl + ", " + TYPEN[z.typ].i + " " + TYPEN[z.typ].n + ")! Ist es schwach, wirf eine Fangkugel (F)."); }
+function fangHeilen(){ if (wesen.some(o => !o.tot && o.team === "W" && o.kampf)) return say("💚 Mitten im Kampf geht das nicht – erst den Kampf beenden.");
+  FANG.team.forEach(e => { e.hp = 0; e.weg = 0; }); wesen.filter(o => !o.tot && o.eintrag).forEach(o => { o.hp = o.hpMax; funke(new T.Vector3(o.x, o.y + .8, o.z), "#4CAF50", 6, {kraft:2, em:true}); }); ton("punkt"); say("💚 Dein ganzes Team ist wieder fit."); }
+function fangSchritt(dt){ fangSayT = Math.max(0, fangSayT - dt);
+  if (fangWuerfe.length) fangWurfSchritt(dt);
+  if (!FANG.an || !laufen || spielerTot) return; const jetzt = Date.now(), h = GROESSE / 2 - 1;
+  const dabei = FANG.team.filter(e => e.dabei).slice(0, FANG_MAX_DABEI);
+  wesen.forEach(o => { if (!o.tot && o.eintrag){ if (!dabei.includes(o.eintrag)) wesenWeg(o); else o.eintrag.hp = o.hp; } });
+  dabei.forEach((e, i) => { if (e.weg && e.weg > jetzt) return; if (e.weg){ e.weg = 0; e.hp = 0; } if (wesen.some(o => !o.tot && o.eintrag === e)) return;
+    const a = i / dabei.length * PI * 2, x = Math.max(-h, Math.min(h, SP.x + Math.sin(a) * 2)), z = Math.max(-h, Math.min(h, SP.z + Math.cos(a) * 2)); const w = monsterNeu(e.a, e.lvl, x, z, false, e); w.formation = a; w.formR = 1.8 + (i % 2) * .7; });
+  wesen.forEach(o => { if (!o.tot && o.team === "W" && !o.kampf && !o.imBall && Math.hypot(o.x - SP.x, o.z - SP.z) > 42) wesenWeg(o); }); aufraeumen();
+  fangSpawnT -= dt; const wilde = wesen.filter(o => !o.tot && o.team === "W").length;
+  if (fangSpawnT <= 0){ fangSpawnT = 4 + Math.random() * 5; if (wilde < (GROESSE >= 128 ? 6 : 4)){ for (let v = 0; v < 12; v++){ const a = Math.random() * PI * 2, r = 9 + Math.random() * 10, x = Math.max(-h, Math.min(h, SP.x + Math.sin(a) * r)), z = Math.max(-h, Math.min(h, SP.z + Math.cos(a) * r));
+    if (Math.hypot(x - SP.x, z - SP.z) < 6) continue; const y = obenFrei(x, z); if (y >= HOEHE - 2) continue;
+    const pool = []; MONSTER.forEach((m, i) => { for (let k = 0; k < 4 - m.s; k++) pool.push(i); }); const art = pool[Math.floor(Math.random() * pool.length)];
+    const basis = Math.max(1, ...FANG.team.map(e => e.lvl)), lvl = Math.max(1, Math.min(50, basis - 3 + Math.floor(Math.random() * 5)));
+    monsterNeu(art, lvl, x, z, true); if (!FANG.gesehen.includes(art)){ FANG.gesehen.push(art); fangSpeichern(); fangPanel(); } break; } } } }
+function fangPanel(){ const el = document.getElementById("fangInfo"); if (!el) return; const btn = document.getElementById("fangAn"); if (btn) btn.textContent = FANG.an ? "⏹️ Fang-Modus beenden" : "🐾 Fang-Modus starten";
+  if (!FANG.starter && FANG.starter !== 0){ el.innerHTML = "<p class=\"bk-panel-tipp\">Noch kein Partner – beim Start suchst du dir eins von drei Start-Wesen aus und bekommst 150 Fangkugeln.</p>"; return; }
+  const zeile = e => { const md = MONSTER[e.a]; return "<button type=\"button\" class=\"bk-fang-chip" + (e.dabei ? " an" : "") + "\" data-fid=\"" + e.id + "\" title=\"" + esc(md.info) + "\">" + TYPEN[md.typ].i + " " + esc(md.n) + " <small>Lv " + e.lvl + (e.weg && e.weg > Date.now() ? " · ruht" : "") + "</small></button>"; };
+  el.innerHTML = "<p class=\"bk-fang-zahlen\">🟢 <b>" + FANG.kugeln + "</b> Fangkugeln · 📖 Fangbuch <b>" + FANG.gefangen.length + "/" + MONSTER.length + "</b> gefangen, " + FANG.gesehen.length + " gesehen</p>"
+    + "<p class=\"bk-fang-zahlen\">Im Team (tippen = in die Box / ins Team, höchstens 6):</p><div class=\"bk-fang-liste\">" + FANG.team.map(zeile).join("") + "</div>"
+    + "<details class=\"bk-fang-buch\"><summary>📖 Fangbuch ansehen</summary><div class=\"bk-fang-liste\">" + MONSTER.map((m, i) => "<span class=\"bk-fang-eintrag" + (FANG.gefangen.includes(i) ? " ja" : "") + "\">" + (FANG.gesehen.includes(i) || FANG.gefangen.includes(i) ? TYPEN[m.typ].i + " " + esc(m.n) + (FANG.gefangen.includes(i) ? " ✔" : "") : "❔ ???") + "</span>").join("") + "</div><p class=\"bk-panel-tipp\">Typen: 🔥 schlägt 🍃 ❄️ · 💧 schlägt 🔥 🪨 · 🍃 schlägt 💧 🪨 · 🪨 schlägt 🌪️ 🔥 · 🌪️ schlägt 🍃 · ❄️ schlägt 🌪️ 🍃</p></details>";
+  el.querySelectorAll("[data-fid]").forEach(b => b.onclick = () => { const e = FANG.team.find(x => x.id === b.dataset.fid); if (!e) return; if (e.dabei){ if (FANG.team.filter(x => x.dabei).length <= 1) return say("Mindestens ein Wesen muss im Team bleiben."); e.dabei = false; }
+    else { if (FANG.team.filter(x => x.dabei).length >= FANG_MAX_DABEI) return say("Dein Team ist voll (6). Schick erst eins in die Box."); e.dabei = true; } fangSpeichern(); fangPanel(); }); }
+function fangKnoepfe(){ const an = FANG.an && laufen && !spielerTot; document.querySelectorAll(".bk-fangknopf").forEach(b => b.style.display = an ? "" : "none"); }
+function starterWahl(){ const o = document.createElement("div"); o.className = "bk-fang-wahl";
+  o.innerHTML = "<div class=\"bk-fang-box\"><h3>Wähle deinen Partner</h3><p>Es begleitet dich, kämpft gegen wilde Wesen und Zombies und wird mit jedem Kampf stärker. Dazu bekommst du 150 Fangkugeln.</p><div class=\"bk-fang-karten\">"
+    + STARTER.map(i => { const m = MONSTER[i]; return "<button type=\"button\" data-st=\"" + i + "\"><span class=\"bk-fang-gross\">" + TYPEN[m.typ].i + "</span><b>" + esc(m.n) + "</b><small>" + TYPEN[m.typ].n + "</small><small>" + esc(m.info) + "</small></button>"; }).join("")
+    + "</div><button type=\"button\" class=\"gbtn alt\" data-st=\"x\">Abbrechen</button></div>";
+  document.body.append(o); o.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { o.remove(); if (b.dataset.st === "x") return; const i = +b.dataset.st;
+    FANG.starter = i; FANG.kugeln = 150; FANG.team = [{a:i, lvl:5, xp:0, id:"s" + Date.now(), dabei:true}]; if (!FANG.gefangen.includes(i)) FANG.gefangen.push(i); if (!FANG.gesehen.includes(i)) FANG.gesehen.push(i); fangSpeichern(); ton("sieg"); fangStarten(); }); }
+function fangStarten(){ if (!FANG.starter && FANG.starter !== 0) return starterWahl(); FANG.an = true; fangSpawnT = 2; fangPanel(); hud();
+  say("🐾 Fang-Modus an! Beim 🚶 Laufen tauchen wilde Wesen auf. Fadenkreuz drauf: K = kämpfen lassen, F = Fangkugel werfen. Je schwächer das Wesen, desto leichter fängst du es."); if (!laufen) laufenAn(true); else simStart(); }
+function fangStoppen(){ FANG.an = false; wesen.filter(o => o.mon).forEach(wesenWeg); aufraeumen(); fangWuerfe.forEach(f => scene.remove(f.m)); fangWuerfe.length = 0; fangSpeichern(); fangPanel(); hud(); zeichne(); say("🐾 Fang-Modus beendet. Dein Team und deine Fangkugeln bleiben gespeichert."); }
+$("#fangAn").onclick = () => FANG.an ? fangStoppen() : fangStarten();
+$("#fangWurf").onclick = () => fangWerfen(); $("#fangKampf").onclick = () => fangKampf(); $("#fangHeilen").onclick = () => fangHeilen();
+document.querySelectorAll(".bk-fangknopf").forEach(b => b.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); if (b.dataset.fk === "wurf") fangWerfen(); else fangKampf(); }));
+document.addEventListener("keydown", e => { if (!laufen || !FANG.an || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; const k = e.key.toLowerCase(); if (k === "f") fangWerfen(); else if (k === "k") fangKampf(); });
+(() => { const st = document.createElement("style"); st.textContent = ".bk-fang-zahlen{margin:6px 0;font-size:.92rem}.bk-fang-liste{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}"
+  + ".bk-fang-chip{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:5px 10px;font:inherit;font-size:.88rem;cursor:pointer;opacity:.6}.bk-fang-chip.an{opacity:1;border-color:#2BB673;background:#ecfdf3}"
+  + ".bk-fang-eintrag{border:1px dashed #cbd5e1;border-radius:8px;padding:4px 8px;font-size:.85rem;color:#64748b}.bk-fang-eintrag.ja{border-style:solid;border-color:#2BB673;color:#0f172a}.bk-fang-buch{margin:6px 0}"
+  + ".bk-fang-wahl{position:fixed;inset:0;background:rgba(11,31,69,.6);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}.bk-fang-box{background:#fff;border-radius:16px;padding:18px;max-width:640px;width:100%;text-align:center}"
+  + ".bk-fang-box h3{margin:0 0 6px}.bk-fang-box p{margin:0 0 12px;color:#334155}.bk-fang-karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}"
+  + ".bk-fang-karten button{display:flex;flex-direction:column;gap:4px;align-items:center;border:2px solid #e2e8f0;border-radius:14px;background:#f8fafc;padding:12px;font:inherit;cursor:pointer}.bk-fang-karten button:hover{border-color:#2BB673}.bk-fang-gross{font-size:2.2rem}"
+  + ".bk-fangknopf{display:none;position:absolute;right:18px;width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(11,31,69,.45);color:#fff;font-size:1.6rem;touch-action:none;z-index:3}"
+  + ".bk-fangknopf[data-fk=wurf]{bottom:110px}.bk-fangknopf[data-fk=kampf]{bottom:184px}@media (pointer:fine){.bk-fangknopf{right:14px;width:52px;height:52px;font-size:1.3rem}.bk-fangknopf[data-fk=wurf]{bottom:14px}.bk-fangknopf[data-fk=kampf]{bottom:74px}}";
+  document.head.append(st); })();
+fangPanel();
+
 metaLaden(); paletteZeigen(); laden(projekt); groesse(); kamera(); setModus("bauen"); figurZeigen(); hud(); badges();
 })();
