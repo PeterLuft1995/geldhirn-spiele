@@ -137,8 +137,18 @@ const G = [
  {n:"Fenster", i:"🪟", k:"Bauteile", w:1, h:1, d:1, wand:true, f:b => { b.box(1,1,.1,"#F4F4F4",0,0,-.45); b.box(.84,.84,.02,"#BFE6F5",0,.08,-.44,{op:.4}); b.box(.05,.84,.04,"#F4F4F4",0,.08,-.44); b.box(.84,.05,.04,"#F4F4F4",0,.48,-.44); }},
  {n:"Treppe", i:"📶", k:"Bauteile", w:1, h:1, d:1, f:b => { b.box(1,.5,1,"#B0A089",0,0,0); b.box(1,.5,.5,"#B0A089",0,.5,-.25); b.box(1,.02,.5,"#9A8B74",0,.5,.25); }},
  {n:"Säule", i:"🏛️", k:"Bauteile", w:1, h:2, d:1, f:b => { b.box(.8,.15,.8,"#E8E2D6",0,0,0); b.cyl(.28,.3,1.7,"#F2EEE6",0,.15,0,{seg:12}); b.box(.8,.15,.8,"#E8E2D6",0,1.85,0); }},
+ {n:"Portal 1", i:"🌀", k:"Portale", w:1, h:3, d:1, frei:true, portal:1, schild:"Portal 1", f:b => { for (const x of [-.42,.42]) b.box(.16,2.7,.3,"#5E5A66",x,0,0); b.box(1,.22,.32,"#4A4652",0,2.7,0); b.box(.68,2.62,.06,"#3D8BFF",0,.04,0,{em:true, op:.55}); b.box(.5,2.3,.07,"#FFFFFF",0,.2,0,{op:.25}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#3D8BFF",-.42,y,0,{em:true}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#3D8BFF",.42,y,0,{em:true}); }},
+ {n:"Portal 2", i:"🌀", k:"Portale", w:1, h:3, d:1, frei:true, portal:2, schild:"Portal 2", f:b => { for (const x of [-.42,.42]) b.box(.16,2.7,.3,"#5E5A66",x,0,0); b.box(1,.22,.32,"#4A4652",0,2.7,0); b.box(.68,2.62,.06,"#FF5A5A",0,.04,0,{em:true, op:.55}); b.box(.5,2.3,.07,"#FFFFFF",0,.2,0,{op:.25}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#FF5A5A",-.42,y,0,{em:true}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#FF5A5A",.42,y,0,{em:true}); }},
+ {n:"Portal 3", i:"🌀", k:"Portale", w:1, h:3, d:1, frei:true, portal:3, schild:"Portal 3", f:b => { for (const x of [-.42,.42]) b.box(.16,2.7,.3,"#5E5A66",x,0,0); b.box(1,.22,.32,"#4A4652",0,2.7,0); b.box(.68,2.62,.06,"#3CCB6B",0,.04,0,{em:true, op:.55}); b.box(.5,2.3,.07,"#FFFFFF",0,.2,0,{op:.25}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#3CCB6B",-.42,y,0,{em:true}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#3CCB6B",.42,y,0,{em:true}); }},
+ {n:"Portal 4", i:"🌀", k:"Portale", w:1, h:3, d:1, frei:true, portal:4, schild:"Portal 4", f:b => { for (const x of [-.42,.42]) b.box(.16,2.7,.3,"#5E5A66",x,0,0); b.box(1,.22,.32,"#4A4652",0,2.7,0); b.box(.68,2.62,.06,"#FFB020",0,.04,0,{em:true, op:.55}); b.box(.5,2.3,.07,"#FFFFFF",0,.2,0,{op:.25}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#FFB020",-.42,y,0,{em:true}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#FFB020",.42,y,0,{em:true}); }},
+ {n:"Portal 5", i:"🌀", k:"Portale", w:1, h:3, d:1, frei:true, portal:5, schild:"Portal 5", f:b => { for (const x of [-.42,.42]) b.box(.16,2.7,.3,"#5E5A66",x,0,0); b.box(1,.22,.32,"#4A4652",0,2.7,0); b.box(.68,2.62,.06,"#B05CFF",0,.04,0,{em:true, op:.55}); b.box(.5,2.3,.07,"#FFFFFF",0,.2,0,{op:.25}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#B05CFF",-.42,y,0,{em:true}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#B05CFF",.42,y,0,{em:true}); }},
+ {n:"Portal 6", i:"🌀", k:"Portale", w:1, h:3, d:1, frei:true, portal:6, schild:"Portal 6", f:b => { for (const x of [-.42,.42]) b.box(.16,2.7,.3,"#5E5A66",x,0,0); b.box(1,.22,.32,"#4A4652",0,2.7,0); b.box(.68,2.62,.06,"#18C7C7",0,.04,0,{em:true, op:.55}); b.box(.5,2.3,.07,"#FFFFFF",0,.2,0,{op:.25}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#18C7C7",-.42,y,0,{em:true}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#18C7C7",.42,y,0,{em:true}); }},
+ {n:"Portal 7", i:"🌀", k:"Portale", w:1, h:3, d:1, frei:true, portal:7, schild:"Portal 7", f:b => { for (const x of [-.42,.42]) b.box(.16,2.7,.3,"#5E5A66",x,0,0); b.box(1,.22,.32,"#4A4652",0,2.7,0); b.box(.68,2.62,.06,"#FF6FB5",0,.04,0,{em:true, op:.55}); b.box(.5,2.3,.07,"#FFFFFF",0,.2,0,{op:.25}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#FF6FB5",-.42,y,0,{em:true}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#FF6FB5",.42,y,0,{em:true}); }},
+ {n:"Portal 8", i:"🌀", k:"Portale", w:1, h:3, d:1, frei:true, portal:8, schild:"Portal 8", f:b => { for (const x of [-.42,.42]) b.box(.16,2.7,.3,"#5E5A66",x,0,0); b.box(1,.22,.32,"#4A4652",0,2.7,0); b.box(.68,2.62,.06,"#9BD13A",0,.04,0,{em:true, op:.55}); b.box(.5,2.3,.07,"#FFFFFF",0,.2,0,{op:.25}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#9BD13A",-.42,y,0,{em:true}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#9BD13A",.42,y,0,{em:true}); }},
+ {n:"Portal 9", i:"🌀", k:"Portale", w:1, h:3, d:1, frei:true, portal:9, schild:"Portal 9", f:b => { for (const x of [-.42,.42]) b.box(.16,2.7,.3,"#5E5A66",x,0,0); b.box(1,.22,.32,"#4A4652",0,2.7,0); b.box(.68,2.62,.06,"#FF8A3D",0,.04,0,{em:true, op:.55}); b.box(.5,2.3,.07,"#FFFFFF",0,.2,0,{op:.25}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#FF8A3D",-.42,y,0,{em:true}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#FF8A3D",.42,y,0,{em:true}); }},
+ {n:"Portal 10", i:"🌀", k:"Portale", w:1, h:3, d:1, frei:true, portal:10, schild:"Portal 10", f:b => { for (const x of [-.42,.42]) b.box(.16,2.7,.3,"#5E5A66",x,0,0); b.box(1,.22,.32,"#4A4652",0,2.7,0); b.box(.68,2.62,.06,"#E8E8F0",0,.04,0,{em:true, op:.55}); b.box(.5,2.3,.07,"#FFFFFF",0,.2,0,{op:.25}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#E8E8F0",-.42,y,0,{em:true}); for (const y of [.5,1.3,2.1]) b.box(.2,.08,.34,"#E8E8F0",.42,y,0,{em:true}); }},
 ];
-const KATS = [["Steine","🧱"],["Küche","🍳"],["Wohnen","🛋️"],["Schlafen","🛏️"],["Bad","🛁"],["Pflanzen","🪴"],["Deko","🎄"],["Garten","🌳"],["Bauteile","🪜"],["Verteidigung","🏰"]];
+const KATS = [["Steine","🧱"],["Küche","🍳"],["Wohnen","🛋️"],["Schlafen","🛏️"],["Bad","🛁"],["Pflanzen","🪴"],["Deko","🎄"],["Garten","🌳"],["Bauteile","🪜"],["Verteidigung","🏰"],["Portale","🌀"]];
 const OBJ = 100, KR = 1000, TI = 2000, istObj = t => t >= OBJ && t < KR, istKr = t => t >= KR && t < TI, istTier = t => t >= TI, gDef = t => G[t - OBJ];
 const masse = (g, r) => r % 2 ? [g.d, g.h, g.w] : [g.w, g.h, g.d];
 const matCache = new Map(), geoCache = new Map(), vorlagen = new Map();
@@ -153,7 +163,7 @@ function modell(g){
       kugel:(r, c, x, y, z, o) => teil(geom("k" + r, () => new T.SphereGeometry(r, 14, 10)), c, x, y, z, o),
       kegel:(r, h, c, x, y, z, o) => teil(geom("g" + r + "," + h + "," + ((o || {}).seg || 16), () => new T.ConeGeometry(r, h, (o || {}).seg || 16)), c, x, y + h / 2, z, o),
       sub:(name, x, y, z) => { const sg = new T.Group(); sg.name = name; sg.position.set(x, y, z); par.add(sg); return bauer(sg); }}; };
-  g.f(bauer(grp)); return grp; }
+  g.f(bauer(grp)); if (g.schild){ const sp = schild(g.schild); sp.position.set(0, g.h + .35, 0); sp.scale.set(1.8, .45, 1); grp.add(sp); } return grp; }
 function vorlage(t){ let v = vorlagen.get(t); if (!v){ v = modell(gDef(t)); vorlagen.set(t, v); } return v.clone(true); }
 
 /* ---------- Szene ---------- */
@@ -327,8 +337,9 @@ function zeigeVorschau(cx, cy){ vorschauSetzen(treffer(cx, cy)); zeichne(); }
 /* ---------- Laufen (Ego-Ansicht) ---------- */
 const el = renderer.domElement;
 let laufen = false; const ton = n => { if (window.GHTon) GHTon(n); };
+let wesenPruef = false, portalSperre = null;
 const SP = {x:0, y:0, z:6, vx:0, vy:0, vz:0, gier:0, nick:-.15, boden:false, B:.3, H:1.75, A:1.6};
-const fester = (x, y, z) => { if (y < 0) return true; const m = zelle(x, y, z); if (!m || m.userData.t === 7) return false; if (!m.userData.obj) return true; const g = gDef(m.userData.t); if (g.frei) return false; if (g.tuer){ if (m.userData.offen) return false; if (g.falltuer) return y === m.userData.y; } return true; };
+const fester = (x, y, z) => { if (y < 0) return true; const m = zelle(x, y, z); if (!m || m.userData.t === 7) return false; if (!m.userData.obj) return true; const g = gDef(m.userData.t); if (g.portal) return wesenPruef; if (g.frei) return false; if (g.tuer){ if (m.userData.offen) return false; if (g.falltuer) return y === m.userData.y; } return true; };
 function leiterBei(px, py, pz, b, hh){ for (let x = Math.floor(px - b); x <= Math.floor(px + b - 1e-6); x++) for (let z = Math.floor(pz - b); z <= Math.floor(pz + b - 1e-6); z++) for (let y = Math.floor(py); y <= Math.floor(py + hh - 1e-6); y++){ const m = zelle(x, y, z); if (m && m.userData.obj && gDef(m.userData.t).leiter) return true; } return false; }
 function imSpieler(x, y, z){ return x + 1 > SP.x - SP.B && x < SP.x + SP.B && z + 1 > SP.z - SP.B && z < SP.z + SP.B && y + 1 > SP.y && y < SP.y + SP.H; }
 function kollidiertK(px, py, pz, b, hh){ for (let x = Math.floor(px - b); x <= Math.floor(px + b - 1e-6); x++) for (let z = Math.floor(pz - b); z <= Math.floor(pz + b - 1e-6); z++) for (let y = Math.floor(py); y <= Math.floor(py + hh - 1e-6); y++) if (fester(x, y, z)) return true;
@@ -346,6 +357,14 @@ document.addEventListener("keydown", e => { if (!laufen || /INPUT|SELECT|TEXTARE
 document.addEventListener("keyup", e => tasten.delete(e.key.toLowerCase()));
 window.addEventListener("blur", () => tasten.clear());
 let tLauf = 0, schrittTon = 0;
+
+/* Portale: gleiche Nummer = Verbindung; Zombies und Tiere kommen nicht durch */
+function portalPruefen(){ const m = zelle(Math.floor(SP.x), Math.floor(SP.y + .2), Math.floor(SP.z)), g = m && m.userData.obj && !m.userData.flach ? gDef(m.userData.t) : null;
+  if (!g || !g.portal){ portalSperre = null; return; } const k = m.userData.k; if (portalSperre === k) return; portalSperre = k;
+  const alle = [...welt.values()].filter(o => o.userData.obj && !o.userData.flach && (gDef(o.userData.t) || {}).portal === g.portal).sort((a, b) => a.userData.k < b.userData.k ? -1 : 1);
+  if (alle.length < 2){ say("🌀 " + g.n + " hat noch kein Gegenstück – bau irgendwo ein zweites „" + g.n + "“, dann bringt es dich dorthin."); return; }
+  const z = alle[(alle.indexOf(m) + 1) % alle.length].userData; SP.x = z.x + .5; SP.z = z.z + .5; SP.y = z.y; SP.vy = 0; portalSperre = z.k; ton("sprung");
+  say("🌀 " + g.n + " → " + g.n + (alle.length > 2 ? " (" + ((alle.indexOf(m) + 1) % alle.length + 1) + " von " + alle.length + ")" : "") + " – Zombies können dir nicht folgen!"); }
 function laufSchritt(t){
   if (!laufen) return; const dt = Math.min(.05, (t - (tLauf || t)) / 1000); tLauf = t;
   let f = (tasten.has("w") || tasten.has("arrowup") ? 1 : 0) - (tasten.has("s") || tasten.has("arrowdown") ? 1 : 0) - stick.y, q = (tasten.has("d") || tasten.has("arrowright") ? 1 : 0) - (tasten.has("a") || tasten.has("arrowleft") ? 1 : 0) + stick.x;
@@ -361,6 +380,7 @@ function laufSchritt(t){
   let nz = SP.z + vz * dt; if (!kollidiert(SP.x, SP.y, nz)) SP.z = nz; else if (SP.boden && !kollidiert(SP.x, SP.y + 1.01, nz) && !kollidiert(SP.x, SP.y + 1.01, SP.z)) { SP.z = nz; SP.y += 1.01; }
   const ny = SP.y + SP.vy * dt; if (!kollidiert(SP.x, ny, SP.z)){ SP.y = ny; SP.boden = false; } else { if (SP.vy < 0){ SP.boden = true; SP.y = Math.ceil(ny - 1e-6) > ny ? Math.floor(ny) + (kollidiert(SP.x, Math.floor(ny) + 1, SP.z) ? 1 : 1) : Math.round(ny); while (kollidiert(SP.x, SP.y, SP.z) && SP.y < HOEHE) SP.y = Math.floor(SP.y) + 1; } SP.vy = 0; }
   if (SP.y < -5){ SP.y = obenFrei(SP.x, SP.z); SP.vy = 0; }
+  portalPruefen();
   if (SP.boden && l > .1){ schrittTon += dt * tempo; if (schrittTon > 1.7){ schrittTon = 0; ton("schritt"); } }
   cam.position.set(SP.x, SP.y + SP.A, SP.z); cam.rotation.set(SP.nick, SP.gier, 0, "YXZ");
   if (!touch && document.pointerLockElement === el) vorschauSetzen(treffer(null)); else vorschau.visible = false;
@@ -431,7 +451,7 @@ function knopf(icon, name, t, titel){ const k = document.createElement("button")
 const pal = $("#palette"), katLeiste = document.createElement("div"), subLeiste = document.createElement("div"), suche = document.createElement("input"), zuletztEl = document.createElement("div");
 katLeiste.className = "bk-kats"; subLeiste.className = "bk-kats bk-sub"; zuletztEl.className = "bk-zuletzt"; suche.type = "search"; suche.className = "bk-suche"; suche.placeholder = "🔍 Suchen – z. B. Sofa, Leiter, Kuh, Minigun"; suche.autocomplete = "off"; suche.setAttribute("aria-label", "Gegenstand suchen");
 const sucheZeile = document.createElement("div"); sucheZeile.className = "bk-suchzeile"; sucheZeile.append(suche, zuletztEl); pal.before(katLeiste, subLeiste, sucheZeile);
-const GRUPPEN = [["Steine","🧱",["Steine"]],["Einrichtung","🛋️",["Küche","Wohnen","Schlafen","Bad","Deko"]],["Natur","🌳",["Pflanzen","Garten","Tiere"]],["Bauteile","🪜",["Bauteile","Verteidigung"]],["Krieger","⚔️",["Krieger"]],["Waffen","🔫",["Waffen"]]];
+const GRUPPEN = [["Steine","🧱",["Steine"]],["Einrichtung","🛋️",["Küche","Wohnen","Schlafen","Bad","Deko"]],["Natur","🌳",["Pflanzen","Garten","Tiere"]],["Bauteile","🪜",["Bauteile","Verteidigung","Portale"]],["Krieger","⚔️",["Krieger"]],["Waffen","🔫",["Waffen"]]];
 const KICON = Object.fromEntries(KATS.concat([["Tiere","🐄"],["Krieger","⚔️"],["Waffen","🔫"]])), gruppeVon = k => GRUPPEN.find(g => g[2].includes(k)) || GRUPPEN[0];
 const erstesWaehlen = () => { if (kat === "Waffen") return; const e = pal.querySelector(".bk-stein[data-t]"); if (e) waehle(+e.dataset.t); };
 GRUPPEN.forEach(([n, ic, subs]) => { const b = document.createElement("button"); b.type = "button"; b.className = "bk-kat"; b.dataset.gr = n; b.textContent = ic + " " + n; b.onclick = () => { kat = subs[0]; suche.value = ""; paletteZeigen(); erstesWaehlen(); }; katLeiste.append(b); });
@@ -566,7 +586,8 @@ function kriegerEntfernen(w){
 
 /* Bewegung & Kampf */
 const WB = .3, WH = 1.8;
-function wesenBewegen(w, mx, mz, dt){ w.blockiert = false; const WB = w.b || .3, WH = w.h || 1.8;
+function wesenBewegen(w, mx, mz, dt){ wesenPruef = true; try { wesenBewegenK(w, mx, mz, dt); } finally { wesenPruef = false; } }
+function wesenBewegenK(w, mx, mz, dt){ w.blockiert = false; const WB = w.b || .3, WH = w.h || 1.8;
   const tf = (w.tf || 1) * (w.getroffen > 0 ? .5 : 1), dx = (mx * w.tempo * tf + w.kx) * dt, dz = (mz * w.tempo * tf + w.kz) * dt; w.kx *= Math.max(0, 1 - 6 * dt); w.kz *= Math.max(0, 1 - 6 * dt);
   const nx = w.x + dx; if (!kollidiertK(nx, w.y, w.z, WB, WH)) w.x = nx; else if (w.boden && !kollidiertK(nx, w.y + 1.01, w.z, WB, WH) && !kollidiertK(w.x, w.y + 1.01, w.z, WB, WH)){ w.x = nx; w.y += 1.01; } else if (Math.abs(mx) > .2) w.blockiert = true;
   const nz = w.z + dz; if (!kollidiertK(w.x, w.y, nz, WB, WH)) w.z = nz; else if (w.boden && !kollidiertK(w.x, w.y + 1.01, nz, WB, WH) && !kollidiertK(w.x, w.y + 1.01, w.z, WB, WH)){ w.z = nz; w.y += 1.01; } else if (Math.abs(mz) > .2) w.blockiert = true;
