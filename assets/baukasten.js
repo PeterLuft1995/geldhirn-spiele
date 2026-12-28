@@ -1146,9 +1146,9 @@ const MONSTER = [
   {n:"Kristallhirsch", typ:"frost", s:3, hp:32, sch:2.9, tempo:2.6, b:.32, h:1.7, farbe:"#B8D8F0", m:{len:1.1, br:.45, ho:.55, bein:.7, fell:"#B8D8F0", bf:"#8AB0D0", kopf:.3, kopfY:.3}, info:"Sehr selten. Sein Geweih funkelt wie Raureif.",
     extra:K => { for (const s of [-1,1]){ const a = quader(.05, .4, .05, "#E8F4FF", s * .1, .36, 0, K.kopf, {em:true}); a.rotation.z = -s * .4; quader(.04, .18, .04, "#E8F4FF", s * .2, .48, .04, K.kopf, {em:true}).rotation.z = -s * 1.1; } quader(.26, .5, .3, "#B8D8F0", 0, 1.25, .45, K.g).rotation.x = .35; }}
 ];
-const STARTER = [0, 1, 2], FANG_MAX_DABEI = 6, FANG_KEY = "bk-fang-v1";
+const STARTER = [0, 1, 2], FANG_MAX_DABEI = 6, FANG_KEY = "gh-bk-fang", FANG_ALT = "bk-fang-v1"; // „gh-“ = wird mit dem Spielkonto abgeglichen
 var FANG = {an:false, starter:null, kugeln:150, team:[], gesehen:[], gefangen:[]};
-try { const d = JSON.parse(localStorage.getItem(FANG_KEY) || "null"); if (d && Array.isArray(d.team)) FANG = Object.assign(FANG, d, {an:false}); } catch(e){}
+try { const roh = localStorage.getItem(FANG_KEY), alt = !roh && localStorage.getItem(FANG_ALT), d = JSON.parse(roh || alt || "null"); if (d && Array.isArray(d.team)) FANG = Object.assign(FANG, d, {an:false}); if (alt){ localStorage.setItem(FANG_KEY, alt); localStorage.removeItem(FANG_ALT); } } catch(e){}
 function fangSpeichern(){ try { localStorage.setItem(FANG_KEY, JSON.stringify({starter:FANG.starter, kugeln:FANG.kugeln, team:FANG.team.map(e => ({a:e.a, lvl:e.lvl, xp:e.xp, id:e.id, dabei:e.dabei})), gesehen:FANG.gesehen, gefangen:FANG.gefangen})); } catch(e){} }
 const fangWuerfe = []; let fangSpawnT = 3, fangSayT = 0;
 function typFaktor(a, b){ if ((VORTEIL[a.typ] || []).includes(b.typ)) return 1.5; if ((VORTEIL[b.typ] || []).includes(a.typ)) return .7; return 1; }
