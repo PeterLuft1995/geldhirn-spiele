@@ -1413,7 +1413,15 @@ function feuerwerk(){ const cv = document.createElement("canvas"); cv.className 
     x2.globalAlpha = 1; if (zeit < 4.6) requestAnimationFrame(schritt); else cv.remove(); };
   requestAnimationFrame(schritt); }
 function jubeln(){ jubelTon(); feuerwerk(); }
-function leseZeigen(){ if (lesePause || LESE.punkte < LESE_ZIEL) return; lesePause = true; tasten.clear(); feuerHalten = false; if (document.pointerLockElement) document.exitPointerLock();
+// Zustand einfrieren: Spieler, Kamera und alle Eingaben bleiben exakt, wie sie waren
+let leseStand = null;
+function leseEingabenLeeren(){ tasten.clear(); feuerHalten = false; springen = false; stick.x = stick.y = 0; stickId = null; if (knauf) knauf.style.transform = ""; tz.clear(); zeiger.clear(); start = null; pinch = null; bewegt = false; }
+function leseEinfrieren(){ leseStand = { sp: {x:SP.x, y:SP.y, z:SP.z, vx:SP.vx, vy:SP.vy, vz:SP.vz, gier:SP.gier, nick:SP.nick, boden:SP.boden}, ziel: ziel.clone(), dreh, neig, abst, camP: cam.position.clone(), camQ: cam.quaternion.clone(), lock: !!document.pointerLockElement }; leseEingabenLeeren(); }
+function leseAuftauen(){ const st = leseStand; leseStand = null; leseEingabenLeeren(); if (!st) return; Object.assign(SP, st.sp); ziel.copy(st.ziel); dreh = st.dreh; neig = st.neig; abst = st.abst; cam.position.copy(st.camP); cam.quaternion.copy(st.camQ); tLauf = 0; tSim = 0;
+  if (st.lock && laufen && !touch){ try { const r = renderer.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch(e){} } }
+// Während der Lesepause erreichen Tasten, Maus und Touch das Spiel nicht
+["keydown","keyup","pointerdown","pointermove","pointerup","mousedown","mousemove","wheel","touchstart","touchmove","contextmenu"].forEach(ev => window.addEventListener(ev, e => { if (!lesePause) return; if (e.target && e.target.closest && e.target.closest(".bk-lese")) return; e.stopImmediatePropagation(); if (ev !== "keyup" && ev !== "pointerup" && e.cancelable && ev !== "pointermove" && ev !== "mousemove") e.preventDefault(); }, {capture:true, passive:false}));
+function leseZeigen(){ if (lesePause || LESE.punkte < LESE_ZIEL) return; leseEinfrieren(); lesePause = true; if (document.pointerLockElement) document.exitPointerLock();
   const a = LESETEXTE[LESE.naechster % LESETEXTE.length], o = document.createElement("div"); o.className = "bk-lese";
   o.innerHTML = "<div class=\"bk-lese-box\" role=\"dialog\" aria-modal=\"true\"><div class=\"bk-lese-kopf\">📖 Lesepause <small>Lies genau und schreib richtig – dann geht es weiter!</small></div><h3>" + esc(a.t) + "</h3><p class=\"bk-lese-text\">" + esc(a.x) + "</p>"
     + a.q.map((q, i) => "<label class=\"bk-lese-frage\"><span>" + (i + 1) + ". " + esc(q[0]) + "</span><input type=\"text\" autocomplete=\"off\" autocapitalize=\"off\" autocorrect=\"off\" spellcheck=\"false\" data-i=\"" + i + "\"><em class=\"bk-lese-hinweis\" data-h=\"" + i + "\"></em></label>").join("")
@@ -1432,7 +1440,7 @@ function leseZeigen(){ if (lesePause || LESE.punkte < LESE_ZIEL) return; lesePau
     if (alle){ LESE.geloest++; LESE.punkte = 0; LESE.naechster = (LESE.naechster + 1) % LESETEXTE.length; leseSpeichern(); jubeln();
       let bonus = ""; if (typeof FANG !== "undefined" && (FANG.starter || FANG.starter === 0)){ FANG.kugeln += 5; fangSpeichern(); fangPanel(); bonus = " +5 Fangkugeln als Belohnung!"; }
       o.querySelector(".bk-lese-fuss").innerHTML = "<span class=\"bk-lese-info gut\">🌟 Super gelesen! Gelöste Leseaufgaben: " + LESE.geloest + "." + bonus + "</span><button type=\"button\" class=\"gbtn\" data-weiter>Weiterspielen ▶</button>";
-      o.querySelector("[data-weiter]").onclick = () => { o.remove(); lesePause = false; hud(); if (laufen) say("📖 Weiter geht's! Die nächste Lesepause kommt nach vielen weiteren Steinen oder Schritten."); }; o.querySelector("[data-weiter]").focus(); }
+      o.querySelector("[data-weiter]").onclick = () => { o.remove(); leseAuftauen(); lesePause = false; hud(); if (laufen) say("📖 Weiter geht's! Die nächste Lesepause kommt nach vielen weiteren Steinen oder Schritten."); }; o.querySelector("[data-weiter]").focus(); }
     else { ton("fehler"); const f = o.querySelector("input:not(.ok)"); if (f) f.focus(); } }
   o.querySelector("[data-pruefen]").onclick = pruefen; }
 (() => { const st = document.createElement("style"); st.textContent = ".bk-lese{position:fixed;inset:0;background:rgba(11,31,69,.72);display:flex;align-items:center;justify-content:center;z-index:10000;padding:12px;overflow:auto}"
