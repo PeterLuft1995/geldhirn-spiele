@@ -195,7 +195,7 @@ function setze(x, y, z, t, merken, r){
   if (istObj(t)) return setzeObj(x, y, z, t, merken, (r | 0) % 4);
   const k = key(x, y, z); if (!B[t] || !istFrei(x, y, z) || !inWelt(x, y, z)) return false; if (merken && laufen && imSpieler(x, y, z)) return false;
   const m = new T.Mesh(geo, B[t].m); m.position.set(x + .5, y + .5, z + .5); m.userData = {x, y, z, t}; gruppe.add(m); welt.set(k, m);
-  if (merken) { verlauf.push(["+", x, y, z, t]); speichernBald(); netzB(["+", x, y, z, t]); } return true;
+  if (merken) { verlauf.push(["+", x, y, z, t]); speichernBald(); netzB(["+", x, y, z, t]); lesePunkte(1); } return true;
 }
 function setzeObj(x, y, z, t, merken, r){
   const g = gDef(t); if (!g) return false; const [W, H, D] = masse(g, r);
@@ -207,13 +207,13 @@ function setzeObj(x, y, z, t, merken, r){
   const m = vorlage(t); m.rotation.y = r * H2; m.position.set(x + W / 2, y + senk, z + D / 2);
   const k = g.flach ? KF(key(x, y, z)) : key(x, y, z); m.userData = {x, y, z, t, r, k, obj:true, flach:!!g.flach}; gruppe.add(m); welt.set(k, m); if (g.turm) tuerme.set(k, {cd:0});
   if (!g.flach) for (let dx = 0; dx < W; dx++) for (let dz = 0; dz < D; dz++) for (let dy = 0; dy < H; dy++) belegt.set(key(x + dx, y + dy, z + dz), k);
-  if (merken) { verlauf.push(["+", x, y, z, t, r]); speichernBald(); netzB(["+", x, y, z, t, r]); } return true;
+  if (merken) { verlauf.push(["+", x, y, z, t, r]); speichernBald(); netzB(["+", x, y, z, t, r]); lesePunkte(1); } return true;
 }
 function weg(x, y, z, merken, flach){
   const k0 = key(x, y, z), k = flach ? KF(k0) : k0; let m = welt.get(k); if (!m && !flach) m = welt.get(belegt.get(k)); if (!m) return false;
   const u = m.userData; gruppe.remove(m); welt.delete(u.k || key(u.x, u.y, u.z)); if (u.k) tuerme.delete(u.k);
   if (u.obj && !u.flach){ const [W, H, D] = masse(gDef(u.t), u.r); for (let dx = 0; dx < W; dx++) for (let dz = 0; dz < D; dz++) for (let dy = 0; dy < H; dy++) belegt.delete(key(u.x + dx, u.y + dy, u.z + dz)); }
-  if (merken) { verlauf.push(["-", u.x, u.y, u.z, u.t, u.r | 0]); speichernBald(); netzB(["-", u.x, u.y, u.z, u.flach ? 1 : 0]); } return true;
+  if (merken) { verlauf.push(["-", u.x, u.y, u.z, u.t, u.r | 0]); speichernBald(); netzB(["-", u.x, u.y, u.z, u.flach ? 1 : 0]); lesePunkte(1); } return true;
 }
 function rueckgaengig(){ const v = verlauf.pop(); if (!v) return say("Nichts mehr rückgängig zu machen."); if (v[0] === "G"){ let n = v[1]; while (n-- > 0 && verlauf.length && verlauf[verlauf.length - 1][0] !== "G") rueckEinzel(verlauf.pop()); speichernBald(); zeichne(); return; } rueckEinzel(v); speichernBald(); zeichne(); }
 function rueckEinzel(v){ if (v[0] === "+"){ const f = flachT(v[4]); weg(v[1], v[2], v[3], false, f); netzB(["-", v[1], v[2], v[3], f ? 1 : 0]); } else { setze(v[1], v[2], v[3], v[4], false, v[5]); netzB(["+", v[1], v[2], v[3], v[4], v[5] | 0]); } }
@@ -313,9 +313,9 @@ function massZellen(start, runter){ const {vor, rechts} = massAchsen(), z = [];
     z.push([start[0] + rechts[0] * i + vor[0] * j, start[1] + (runter ? -k : k), start[2] + rechts[1] * i + vor[1] * j]); }
   return z; }
 function massBox(zellen){ let a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; zellen.forEach(c => { for (let i = 0; i < 3; i++){ a[i] = Math.min(a[i], c[i]); b[i] = Math.max(b[i], c[i]); } }); return {p:a, W:b[0] - a[0] + 1, H:b[1] - a[1] + 1, D:b[2] - a[2] + 1}; }
-function massSetzen(start){ let n = 0, ich = false; for (const c of massZellen(start, false)){ if (laufen && imSpieler(...c)){ ich = true; continue; } if (setze(...c, typ, true, 0)) n++; }
+function massSetzen(start){ let n = 0, ich = false; leseDeckel = true; for (const c of massZellen(start, false)){ if (laufen && imSpieler(...c)){ ich = true; continue; } if (setze(...c, typ, true, 0)) n++; } leseDeckel = false; lesePunkte(Math.min(n, 10));
   if (n > 1) verlauf.push(["G", n]); if (n) ton("setzen"); say(n ? "🧱 " + n + " Steine gesetzt (" + bauMass.b + " breit × " + bauMass.h + " hoch × " + bauMass.t + " tief)." + (ich ? " Wo du selbst stehst, bleibt frei." : "") + (n > 1 ? " ↶ Zurück nimmt alle auf einmal weg." : "") : ich ? "Da stehst du gerade selbst." : "Da ist schon alles voll – oder hier ist der Rand der Welt."); }
-function massAbbauen(a){ let n = 0; for (const c of massZellen([a.x, a.y, a.z], true)){ const m = zelle(...c); if (!m || m.userData.obj) continue; if (weg(...c, true, false)) n++; }
+function massAbbauen(a){ let n = 0; leseDeckel = true; for (const c of massZellen([a.x, a.y, a.z], true)){ const m = zelle(...c); if (!m || m.userData.obj) continue; if (weg(...c, true, false)) n++; } leseDeckel = false; lesePunkte(Math.min(n, 10));
   if (n > 1) verlauf.push(["G", n]); if (n){ hau([a.x, a.y, a.z]); ton("hauen"); } say(n ? "⛏️ " + n + " Steine abgebaut." + (n > 1 ? " ↶ Zurück holt alle wieder." : "") : "Hier gab es nichts abzubauen."); }
 function massText(){ return bauMass.b + "×" + bauMass.h + "×" + bauMass.t; }
 function massZeigen(){ const k = document.getElementById("massKnopf"); if (k){ k.textContent = "📐 " + (mehrfach() ? massText() : "1 Stein"); k.classList.toggle("an", mehrfach()); k.classList.toggle("alt", !mehrfach()); }
@@ -392,6 +392,7 @@ function portalPruefen(){ const m = zelle(Math.floor(SP.x), Math.floor(SP.y + .2
   say("🌀 " + g.n + " → " + g.n + (alle.length > 2 ? " (" + ((alle.indexOf(m) + 1) % alle.length + 1) + " von " + alle.length + ")" : "") + " – Zombies können dir nicht folgen!"); }
 function laufSchritt(t){
   if (!laufen) return; const dt = Math.min(.05, (t - (tLauf || t)) / 1000); tLauf = t;
+  if (lesePause){ renderer.render(scene, cam); requestAnimationFrame(laufSchritt); return; } const leseX = SP.x, leseZ = SP.z;
   let f = (tasten.has("w") || tasten.has("arrowup") ? 1 : 0) - (tasten.has("s") || tasten.has("arrowdown") ? 1 : 0) - stick.y, q = (tasten.has("d") || tasten.has("arrowright") ? 1 : 0) - (tasten.has("a") || tasten.has("arrowleft") ? 1 : 0) + stick.x;
   const l = Math.hypot(f, q); if (l > 1){ f /= l; q /= l; }
   const tempo = tasten.has("shift") ? 7 : 4.3, nass = welt.has(key(Math.floor(SP.x), Math.floor(SP.y + .5), Math.floor(SP.z))) && welt.get(key(Math.floor(SP.x), Math.floor(SP.y + .5), Math.floor(SP.z))).userData.t === 7;
@@ -405,7 +406,7 @@ function laufSchritt(t){
   let nz = SP.z + vz * dt; if (!kollidiert(SP.x, SP.y, nz)) SP.z = nz; else if (SP.boden && !kollidiert(SP.x, SP.y + 1.01, nz) && !kollidiert(SP.x, SP.y + 1.01, SP.z)) { SP.z = nz; SP.y += 1.01; }
   const ny = SP.y + SP.vy * dt; if (!kollidiert(SP.x, ny, SP.z)){ SP.y = ny; SP.boden = false; } else { if (SP.vy < 0){ SP.boden = true; SP.y = Math.ceil(ny - 1e-6) > ny ? Math.floor(ny) + (kollidiert(SP.x, Math.floor(ny) + 1, SP.z) ? 1 : 1) : Math.round(ny); while (kollidiert(SP.x, SP.y, SP.z) && SP.y < HOEHE) SP.y = Math.floor(SP.y) + 1; } SP.vy = 0; }
   if (SP.y < -5){ SP.y = obenFrei(SP.x, SP.z); SP.vy = 0; }
-  portalPruefen();
+  portalPruefen(); { const d = Math.hypot(SP.x - leseX, SP.z - leseZ); if (d < 2){ leseLauf += d; if (leseLauf >= 4){ leseLauf -= 4; lesePunkte(1); } } }
   if (SP.boden && l > .1){ schrittTon += dt * tempo; if (schrittTon > 1.7){ schrittTon = 0; ton("schritt"); } }
   cam.position.set(SP.x, SP.y + SP.A, SP.z); cam.rotation.set(SP.nick, SP.gier, 0, "YXZ");
   if (!touch && document.pointerLockElement === el) vorschauSetzen(treffer(null)); else vorschau.visible = false;
@@ -851,7 +852,7 @@ function spielerTreffer(s){ if (spielerTot || schutz > 0) return; leben -= s; se
 /* Simulation in der Draufsicht (beim Laufen übernimmt laufSchritt) */
 let tSim = 0;
 function simStart(){ if (simLaeuft || laufen || !simAktiv()) return; simLaeuft = true; tSim = 0; requestAnimationFrame(simLoop); }
-function simLoop(t){ if (laufen || !simAktiv()){ simLaeuft = false; zeichne(); return; } const dt = Math.min(.05, (t - (tSim || t)) / 1000); tSim = t; splitterSchritt(dt); simSchritt(dt); renderer.render(scene, cam); requestAnimationFrame(simLoop); }
+function simLoop(t){ if (laufen || !simAktiv()){ simLaeuft = false; zeichne(); return; } const dt = Math.min(.05, (t - (tSim || t)) / 1000); tSim = t; if (!lesePause){ splitterSchritt(dt); simSchritt(dt); } renderer.render(scene, cam); requestAnimationFrame(simLoop); }
 
 /* Kampf der Krieger */
 function kampfKnopf(){ badges(); const b = $("#kampf"); b.textContent = kampfAn ? "⏹️ Kampf stoppen" : "⚔️ Kampf starten"; b.classList.toggle("an", kampfAn); b.classList.toggle("alt", !kampfAn); }
@@ -1315,5 +1316,135 @@ fangPanel();
 (() => { const st = document.createElement("style"); st.textContent = ".bk-massbox{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin:6px 0}.bk-massvor{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.bk-massvor .gbtn{padding:6px 10px;font-size:.88rem}"
   + ".bk-massstell{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:.92rem}.bk-massstell span{display:inline-flex;align-items:center;gap:6px}.bk-massstell button{width:34px;height:34px;border-radius:50%;border:1px solid #cbd5e1;background:#f8fafc;font:inherit;font-size:1.1rem;cursor:pointer}.bk-massstell b{min-width:22px;text-align:center}.bk-massstell small{color:#64748b}";
   document.head.append(st); })();
+
+/* ---------- Lesepause: nach vielen gesetzten Steinen oder langen Wegen kommt eine Lese- und Rechtschreibaufgabe ---------- */
+const LESE_ZIEL = 250, LESE_KEY = "gh-bk-lesen";
+const LESETEXTE = [
+  {t:"Die Welt aus Steinen", x:"Im Baukasten ist alles aus Steinen gebaut. Es gibt Steine aus Holz, aus Glas, aus Sand und aus roten Ziegeln. Jeder Stein ist ein kleiner Würfel. Man kann so viele Steine setzen, wie man möchte, denn sie gehen nie aus. Mit dem Knopf mit dem Lineal kann man sogar viele Steine auf einmal bauen, zum Beispiel eine ganze Mauer.",
+    q:[["Welche Form hat jeder Stein?", ["Würfel"]], ["Aus welchem Stoff ist ein durchsichtiger Stein?", ["Glas"]], ["Was kann man mit dem Lineal-Knopf auf einmal bauen? Schreibe das Wort aus dem Text.", ["Mauer", "Steine"]]]},
+  {t:"Mila und Jonas", x:"Mila ist neun Jahre alt und baut am liebsten Gärten mit Blumen. Ihr kleiner Bruder heißt Jonas. Er ist sieben Jahre alt. Jonas baut am liebsten hohe Türme. Damit er nach oben klettern kann, baut er immer eine Leiter dazu. Die beiden wohnen bei ihrer Oma Hilde in einem Haus aus roten Ziegeln.",
+    q:[["Wie heißt der Bruder von Mila?", ["Jonas"]], ["Was baut Jonas immer zu seinen Türmen dazu?", ["Leiter", "eine Leiter"]], ["Wie heißt die Oma der Kinder?", ["Hilde", "Oma Hilde"]]]},
+  {t:"Die zwei Bogen", x:"Im alten Turm lagen zwei Zauberbogen. Der Sonnenbogen ist golden und leuchtet warm. Seine Pfeile verwandeln Zombies wieder in Menschen. Der Schattenbogen ist lila und schwarz. Seine Pfeile verwandeln Tiere in Zombies. Darum hatte man beide Bogen hinter einer dicken Tür eingeschlossen.",
+    q:[["Welche Farbe hat der Sonnenbogen?", ["golden", "gold"]], ["Wie heißt der lila und schwarze Bogen?", ["Schattenbogen", "der Schattenbogen"]], ["Wo lagen die beiden Bogen?", ["Turm", "im Turm", "im alten Turm"]]]},
+  {t:"Der Nebelmeister", x:"Der Nebelmeister wohnt ganz allein im Nebelwald. Er trägt einen langen grauen Mantel und hat einen grauen Bart. Weil er so einsam war, nahm er den Schattenbogen aus dem Turm. Er dachte, mit Zombies wäre er nicht mehr allein. Doch Zombies können nicht lachen und nicht trösten.",
+    q:[["Wo wohnt der Nebelmeister?", ["Nebelwald", "im Nebelwald"]], ["Welche Farbe hat sein Mantel?", ["grau"]], ["Wie hat sich der Nebelmeister gefühlt? Schreibe das Wort aus dem Text.", ["einsam", "allein"]]]},
+  {t:"Der Zombie-Startpunkt", x:"Ein Zombie-Startpunkt ist ein großer Kreis auf dem Boden. In der Mitte ist er dunkel, und am Rand leuchten acht grüne Steine. Wenn man im Spiel einen Startpunkt baut, kommen die Zombies genau dort heraus. Man findet ihn bei den Bauteilen unter Verteidigung.",
+    q:[["Welche Form hat der Startpunkt?", ["Kreis", "ein Kreis"]], ["Wie viele Steine leuchten am Rand? Schreibe die Zahl als Wort.", ["acht"]], ["In welcher Farbe leuchten die Steine?", ["grün"]]]},
+  {t:"Die Portale", x:"Im Baukasten gibt es zehn Portale. Jedes Portal hat ein Schild mit einer Nummer von eins bis zehn. Wenn du durch ein Portal läufst, kommst du bei einem anderen Portal mit der gleichen Nummer wieder heraus. Zombies können nicht durch Portale gehen. Für sie ist ein Portal wie eine feste Wand.",
+    q:[["Wie viele Portale gibt es? Schreibe die Zahl als Wort.", ["zehn"]], ["Wer kann nicht durch ein Portal gehen?", ["Zombies", "die Zombies"]], ["Wie ist ein Portal für die Zombies? Wie eine feste ...", ["Wand"]]]},
+  {t:"Der Glutluchs", x:"Der Glutluchs ist ein Feuer-Wesen. Sein Fell ist orange, und sein Schweif glüht am Ende wie Kohle. Er ist flink und mutig. Gegen Blatt-Wesen ist er besonders stark, denn Feuer verbrennt Blätter. Gegen Wasser-Wesen ist er schwach, denn Wasser löscht Feuer.",
+    q:[["Welche Farbe hat das Fell des Glutluchses?", ["orange"]], ["Womit vergleicht man seinen glühenden Schweif?", ["Kohle", "mit Kohle"]], ["Was löscht Feuer?", ["Wasser"]]]},
+  {t:"Der Bachbiber", x:"Der Bachbiber ist ein Wasser-Wesen mit blauem Fell. Er hat einen flachen Schwanz, der aussieht wie ein Paddel. Vorne hat er zwei große weiße Zähne. Der Bachbiber ist gemütlich, aber sehr zäh. Gegen Stein-Wesen ist er stark, denn Wasser macht sogar Felsen mit der Zeit rund.",
+    q:[["Welche Farbe hat das Fell des Bachbibers?", ["blau"]], ["Wie sieht sein Schwanz aus? Wie ein ...", ["Paddel"]], ["Gegen welche Wesen ist er stark? Schreibe das Wort aus dem Text.", ["Stein-Wesen", "Steinwesen", "Stein"]]]},
+  {t:"Der Moosbock", x:"Der Moosbock ist ein Blatt-Wesen. Auf seinem Rücken wächst eine grüne Mähne aus weichem Moos. Auf dem Kopf trägt er zwei kleine Hörner, die wie Wurzeln aussehen. Der Moosbock ist ruhig und weise. Er spricht mit einer tiefen Stimme.",
+    q:[["Woraus ist die Mähne des Moosbocks?", ["Moos", "aus Moos"]], ["Wie sehen seine Hörner aus? Wie ...", ["Wurzeln"]], ["Wie ist seine Stimme?", ["tief"]]]},
+  {t:"Fangkugeln", x:"Fangkugeln sind grün und haben einen goldenen Ring in der Mitte. Zu Beginn bekommt man hundertfünfzig Stück. Bevor man ein wildes Wesen fängt, sollte man erst mit ihm kämpfen. Je müder das Wesen ist, desto leichter bleibt es in der Kugel. Die Kugel wackelt dreimal, dann ist das Wesen gefangen.",
+    q:[["Welche Farbe hat der Ring an der Fangkugel?", ["golden", "gold"]], ["Was soll man tun, bevor man ein Wesen fängt?", ["kämpfen"]], ["Wie oft wackelt die Kugel? Schreibe das Wort aus dem Text.", ["dreimal"]]]},
+  {t:"Das Fangbuch", x:"Im Fangbuch stehen alle Wesen, die es im Baukasten gibt. Es sind sechzehn verschiedene. Wenn man ein Wesen fängt, bekommt es im Fangbuch ein Häkchen. Wesen, die man noch nicht gesehen hat, zeigen nur ein Fragezeichen. Manche Wesen sind sehr selten, zum Beispiel der Kristallhirsch.",
+    q:[["Wie viele verschiedene Wesen gibt es? Schreibe die Zahl als Wort.", ["sechzehn"]], ["Was zeigt ein Wesen, das man noch nicht gesehen hat?", ["Fragezeichen", "ein Fragezeichen"]], ["Welches sehr seltene Wesen wird genannt?", ["Kristallhirsch", "der Kristallhirsch"]]]},
+  {t:"Der Kieselkäfer", x:"Der Kieselkäfer ist rund und grau. Sein Rücken ist mit glatten Steinen bedeckt wie ein Panzer. Wenn er Angst hat, rollt er sich zu einer harten Kugel zusammen. Feuer kann ihm kaum etwas anhaben. Aber mit Wasser kann man ihn gut besiegen.",
+    q:[["Welche Farbe hat der Kieselkäfer?", ["grau"]], ["Was macht er, wenn er Angst hat? Er rollt sich zu einer ...", ["Kugel"]], ["Womit kann man ihn gut besiegen?", ["Wasser", "mit Wasser"]]]},
+  {t:"Der Nebelkauz", x:"Der Nebelkauz ist eine Eule mit silbergrauen Federn und großen gelben Augen. Er ist ein Wind-Wesen. Er fliegt ganz lautlos durch den Nebel und verirrt sich nie. In der Geschichte zeigt er Mila und Jonas den Weg durch den dunklen Nebelwald.",
+    q:[["Welches Tier ist der Nebelkauz?", ["Eule", "eine Eule"]], ["Welche Farbe haben seine Augen?", ["gelb"]], ["Wie fliegt er durch den Nebel?", ["lautlos"]]]},
+  {t:"Der Sonnenbogen im Spiel", x:"Den Sonnenbogen findest du im Spiel in der Gruppe Waffen. Seine Pfeile glühen gelb und ziehen eine Spur aus Funken hinter sich her. Trifft ein Pfeil einen Zombie, funkelt es golden. Dann steht dort wieder ein Mensch. Bis zu acht Gerettete laufen mit dir mit und helfen dir.",
+    q:[["In welcher Gruppe findest du den Sonnenbogen?", ["Waffen"]], ["Was zieht der Pfeil hinter sich her? Eine Spur aus ...", ["Funken"]], ["Was wird aus dem Zombie?", ["Mensch", "ein Mensch"]]]},
+  {t:"Herr Krümel", x:"Herr Krümel ist der Bäcker im Dorf. Er trägt eine weiße Schürze und eine Bäckermütze. Eines Nachts wurde er in einen Zombie verwandelt. Mila hat ihn mit dem Sonnenbogen gerettet. Danach hat er einen großen Apfelkuchen mit Zimt gebacken.",
+    q:[["Welchen Beruf hat Herr Krümel?", ["Bäcker"]], ["Welche Farbe hat seine Schürze?", ["weiß"]], ["Welchen Kuchen hat er gebacken?", ["Apfelkuchen"]]]},
+  {t:"Die Mauer", x:"Zombies sind langsam, aber sie geben nie auf. Eine Mauer hält sie eine Weile auf. Doch Vorsicht: Zombies können klettern! Darum ist eine Mauer allein nicht genug. Eine feste Tür, Stacheldraht und Türme mit Armbrust helfen zusätzlich, das Dorf zu schützen.",
+    q:[["Was können Zombies, obwohl sie langsam sind?", ["klettern"]], ["Was hält die Zombies eine Weile auf?", ["Mauer", "eine Mauer"]], ["Welche Waffe steht auf den Türmen?", ["Armbrust"]]]},
+  {t:"Tag und Nacht", x:"Im Baukasten gibt es Tag und Nacht. Am Abend wird der Himmel erst orange, dann rosa und dann dunkelblau. In der Nacht leuchten nur die Sterne und die Fenster der Häuser. Am Morgen geht die Sonne wieder auf und macht alles hell.",
+    q:[["Welche Farbe hat der Himmel zuerst am Abend?", ["orange"]], ["Was leuchtet in der Nacht außer den Fenstern?", ["Sterne", "die Sterne"]], ["Was geht am Morgen auf?", ["Sonne", "die Sonne"]]]},
+  {t:"Der Granitbär", x:"Der Granitbär ist riesig und sehr selten. Sein Fell ist grau und hart wie Felsen. Auf seinem Rücken wachsen blaue Kristalle, die leuchten. Er sieht gefährlich aus, aber er beschützt nur seinen Wald. Wer freundlich zu ihm ist, darf weitergehen.",
+    q:[["Wie hart ist sein Fell? So hart wie ...", ["Felsen"]], ["Welche Farbe haben die Kristalle?", ["blau"]], ["Was beschützt der Granitbär?", ["Wald", "seinen Wald"]]]},
+  {t:"Das Rätsel der Steintafel", x:"Auf einer alten Steintafel stand ein Rätsel: Nimm die Zahl, die nach der Sechs kommt. Gleiche Zahlen bringen dich ans Ziel. Jonas zählte an seinen Fingern bis zur Sechs. Dann rief er laut: Sieben! Die Kinder liefen durch Portal sieben und standen sofort vor dem Turm.",
+    q:[["Auf was stand das Rätsel?", ["Steintafel", "auf einer Steintafel", "auf einer alten Steintafel"]], ["Womit zählte Jonas?", ["Finger", "Fingern", "mit seinen Fingern"]], ["Durch welches Portal liefen die Kinder? Schreibe die Zahl als Wort.", ["sieben"]]]},
+  {t:"Freunde", x:"Am Ende der Geschichte versteht Mila etwas Wichtiges. Wer einsam ist, braucht keinen Zauberbogen. Er braucht einen Freund. Darum lädt sie den Nebelmeister ins Dorf ein. Er heißt eigentlich Gustav und erzählt wunderbare Geschichten aus dem Nebelwald.",
+    q:[["Was braucht jemand, der einsam ist?", ["Freund", "einen Freund", "Freunde"]], ["Wie heißt der Nebelmeister eigentlich?", ["Gustav"]], ["Wohin lädt Mila ihn ein?", ["Dorf", "ins Dorf"]]]},
+  {t:"Das Wolkenlamm", x:"Das Wolkenlamm ist ein seltenes Wind-Wesen. Es ist weiß und flauschig wie eine Wolke. Es läuft nicht wie andere Tiere, sondern schwebt ein Stück über dem Boden. Man sieht es am besten in klaren Nächten, wenn es hoch am Himmel vorbeizieht.",
+    q:[["Wie fühlt sich das Wolkenlamm an? Schreibe das Wort aus dem Text.", ["flauschig"]], ["Was macht es statt zu laufen?", ["schweben", "schwebt", "es schwebt"]], ["Wann sieht man es am besten? In klaren ...", ["Nächten"]]]},
+  {t:"Der Schattenbogen im Spiel", x:"Den Schattenbogen findest du ebenfalls bei den Waffen. Er leuchtet violett. Seine Pfeile machen aus Tieren, wilden Wesen und Kriegern Zombies. Dein eigenes Team und deine Geretteten trifft er aber nie. Beide Bogen machen keinen Schaden, sie verwandeln nur.",
+    q:[["In welcher Farbe leuchtet der Schattenbogen?", ["violett", "lila"]], ["Was wird aus einem Tier, wenn der Pfeil trifft?", ["Zombie", "ein Zombie"]], ["Was machen die Bogen nur? Schreibe das Verb aus dem Text.", ["verwandeln"]]]}
+];
+var LESE = {punkte:0, geloest:0, naechster:0};
+try { const d = JSON.parse(localStorage.getItem(LESE_KEY) || "null"); if (d) LESE = Object.assign(LESE, d); } catch(e){}
+let lesePause = false, leseDeckel = false, leseLauf = 0, leseSpeichernT = 0;
+function leseSpeichern(){ try { localStorage.setItem(LESE_KEY, JSON.stringify(LESE)); } catch(e){} }
+function lesePunkte(n){ if (lesePause || leseDeckel) return; LESE.punkte += n; if (Date.now() - leseSpeichernT > 5000){ leseSpeichernT = Date.now(); leseSpeichern(); } if (LESE.punkte >= LESE_ZIEL) setTimeout(leseZeigen, 400); }
+function leseNorm(s){ return s.normalize("NFC").replace(/[„“"'.!?]/g, "").replace(/\s+/g, " ").trim(); }
+function leseAbstand(a, b){ const m = a.length, n = b.length, d = Array.from({length:m + 1}, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
+// ---- Jubel: Applaus, Fanfare und Feuerwerk nach gelöster Lesepause ----
+let jubelCtx = null;
+function jubelTon(){ let st = null; try { st = localStorage.getItem("gh-ton"); } catch(e){} if (st === "0") return;
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+  try { if (!jubelCtx) jubelCtx = new A(); const c = jubelCtx; if (c.state === "suspended") c.resume(); const t0 = c.currentTime + .03;
+    const m = c.createGain(); m.gain.value = .5; m.connect(c.destination);
+    // Fanfare: C – E – G – hohes C (Akkord)
+    [[523.25,0,.16],[659.25,.16,.16],[783.99,.32,.16],[1046.5,.5,.7],[783.99,.5,.7],[659.25,.5,.7]].forEach(([f, s, d]) => { ["triangle","square"].forEach((typ, k) => {
+      const o = c.createOscillator(), g = c.createGain(); o.type = typ; o.frequency.value = f * (k ? 1.002 : 1); const v = k ? .035 : .16;
+      g.gain.setValueAtTime(0, t0 + s); g.gain.linearRampToValueAtTime(v, t0 + s + .02); g.gain.setValueAtTime(v, t0 + s + d * .7); g.gain.exponentialRampToValueAtTime(.0005, t0 + s + d);
+      o.connect(g); g.connect(m); o.start(t0 + s); o.stop(t0 + s + d + .05); }); });
+    // Rauschpuffer für Klatschen und Knallen
+    const len = c.sampleRate * .25, buf = c.createBuffer(1, len, c.sampleRate), dt = buf.getChannelData(0); for (let i = 0; i < len; i++) dt[i] = Math.random() * 2 - 1;
+    const knall = (zeit, laut, frq, dauer) => { const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(); s.buffer = buf; bp.type = "bandpass"; bp.frequency.value = frq; bp.Q.value = .9;
+      g.gain.setValueAtTime(laut, zeit); g.gain.exponentialRampToValueAtTime(.0005, zeit + dauer); s.connect(bp); bp.connect(g); g.connect(m); s.start(zeit, Math.random() * .1); s.stop(zeit + dauer + .02); };
+    // Applaus: viele Hände, die durcheinander klatschen (an- und abschwellend)
+    for (let i = 0; i < 230; i++){ const x = Math.random(), z = t0 + .35 + x * 2.9, huelle = Math.sin(Math.min(1, x * 1.6) * Math.PI / 2) * (1 - Math.max(0, x - .6) / .4);
+      knall(z, (.12 + Math.random() * .18) * huelle, 1100 + Math.random() * 1600, .045 + Math.random() * .04); }
+    // Feuerwerk: Pfeifen + Knall + Knistern
+    [.9, 1.6, 2.3].forEach((s, k) => { const z = t0 + s; const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(700 + k * 120, z - .45); o.frequency.exponentialRampToValueAtTime(2200 + k * 200, z - .02);
+      g.gain.setValueAtTime(.0001, z - .45); g.gain.linearRampToValueAtTime(.05, z - .2); g.gain.linearRampToValueAtTime(.0001, z - .01); o.connect(g); g.connect(m); o.start(z - .45); o.stop(z);
+      knall(z, .55, 180, .35); knall(z, .3, 900, .2); for (let j = 0; j < 14; j++) knall(z + .08 + Math.random() * .6, .07 + Math.random() * .06, 3000 + Math.random() * 3000, .02); });
+  } catch(e){} }
+function feuerwerk(){ const cv = document.createElement("canvas"); cv.className = "bk-feuerwerk"; document.body.appendChild(cv);
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr, x2 = cv.getContext("2d");
+  const FARBEN = ["#FFD54A","#FF5DA2","#4ADEDE","#7CFF6B","#B388FF","#FF8A3D","#FFFFFF"], teile = [], raketen = [];
+  [[.2,.32,.15],[.8,.28,.85],[.5,.2,1.55],[.33,.4,2.15],[.68,.38,2.4]].forEach(([fx, fy, s]) => raketen.push({ x: fx * W, zy: fy * H, y: H, s, farbe: FARBEN[Math.floor(Math.random() * FARBEN.length)], weg: false }));
+  for (let i = 0; i < 90; i++) teile.push({ x: Math.random() * W, y: -Math.random() * H * .5, vx: (Math.random() - .5) * 60 * dpr, vy: (80 + Math.random() * 120) * dpr, f: FARBEN[i % FARBEN.length], konf: true, r: Math.random() * 6, w: (5 + Math.random() * 5) * dpr, leben: 4 });
+  let alt = performance.now(), zeit = 0;
+  const schritt = now => { const dt = Math.min(.05, (now - alt) / 1000); alt = now; zeit += dt;
+    x2.globalCompositeOperation = "source-over"; x2.clearRect(0, 0, W, H); x2.globalCompositeOperation = "lighter";
+    raketen.forEach(r => { if (r.weg || zeit < r.s - .45) return; if (zeit < r.s){ const p = 1 - (r.s - zeit) / .45; const y = H - (H - r.zy) * p; x2.fillStyle = "#FFE9A8"; x2.beginPath(); x2.arc(r.x, y, 3 * dpr, 0, 7); x2.fill(); return; }
+      r.weg = true; for (let i = 0; i < 70; i++){ const a = Math.random() * Math.PI * 2, v = (120 + Math.random() * 170) * dpr; teile.push({ x: r.x, y: r.zy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, f: Math.random() < .2 ? "#FFFFFF" : r.farbe, leben: 1.2 + Math.random() * .7, max: 1.9 }); } });
+    for (let i = teile.length - 1; i >= 0; i--){ const p = teile[i]; p.leben -= dt; if (p.leben <= 0 || p.y > H + 20){ teile.splice(i, 1); continue; }
+      if (p.konf){ p.x += p.vx * dt; p.y += p.vy * dt; p.r += dt * 6; x2.globalCompositeOperation = "source-over"; x2.save(); x2.translate(p.x, p.y); x2.rotate(p.r); x2.fillStyle = p.f; x2.globalAlpha = Math.min(1, p.leben); x2.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2); x2.restore(); x2.globalCompositeOperation = "lighter"; continue; }
+      p.vx *= Math.pow(.25, dt); p.vy = p.vy * Math.pow(.25, dt) + 90 * dpr * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      x2.globalAlpha = Math.max(0, Math.min(1, p.leben / 1.2)); x2.fillStyle = p.f; x2.beginPath(); x2.arc(p.x, p.y, 2.2 * dpr, 0, 7); x2.fill(); }
+    x2.globalAlpha = 1; if (zeit < 4.6) requestAnimationFrame(schritt); else cv.remove(); };
+  requestAnimationFrame(schritt); }
+function jubeln(){ jubelTon(); feuerwerk(); }
+function leseZeigen(){ if (lesePause || LESE.punkte < LESE_ZIEL) return; lesePause = true; tasten.clear(); feuerHalten = false; if (document.pointerLockElement) document.exitPointerLock();
+  const a = LESETEXTE[LESE.naechster % LESETEXTE.length], o = document.createElement("div"); o.className = "bk-lese";
+  o.innerHTML = "<div class=\"bk-lese-box\" role=\"dialog\" aria-modal=\"true\"><div class=\"bk-lese-kopf\">📖 Lesepause <small>Lies genau und schreib richtig – dann geht es weiter!</small></div><h3>" + esc(a.t) + "</h3><p class=\"bk-lese-text\">" + esc(a.x) + "</p>"
+    + a.q.map((q, i) => "<label class=\"bk-lese-frage\"><span>" + (i + 1) + ". " + esc(q[0]) + "</span><input type=\"text\" autocomplete=\"off\" autocapitalize=\"off\" autocorrect=\"off\" spellcheck=\"false\" data-i=\"" + i + "\"><em class=\"bk-lese-hinweis\" data-h=\"" + i + "\"></em></label>").join("")
+    + "<div class=\"bk-lese-fuss\"><span class=\"bk-lese-info\">Achte auf Groß- und Kleinschreibung.</span><button type=\"button\" class=\"gbtn\" data-pruefen>Prüfen ✔</button></div></div>";
+  document.body.append(o); const fehl = [0, 0, 0], ok = [false, false, false];
+  o.querySelectorAll("input").forEach(inp => inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") pruefen(); }));
+  const erstes = o.querySelector("input"); setTimeout(() => erstes && erstes.focus(), 50);
+  function pruefen(){ let alle = true;
+    a.q.forEach((q, i) => { if (ok[i]) return; const inp = o.querySelector("[data-i=\"" + i + "\"]"), h = o.querySelector("[data-h=\"" + i + "\"]"), v = leseNorm(inp.value), ziel = q[1].map(leseNorm);
+      if (ziel.includes(v)){ ok[i] = true; inp.classList.add("ok"); inp.classList.remove("falsch"); inp.readOnly = true; h.textContent = "✔ Richtig!"; h.className = "bk-lese-hinweis gut"; return; }
+      alle = false; if (!v){ h.textContent = "Bitte schreib eine Antwort."; h.className = "bk-lese-hinweis"; return; }
+      fehl[i]++; inp.classList.add("falsch"); h.className = "bk-lese-hinweis schlecht";
+      const klein = ziel.some(z => z.toLowerCase() === v.toLowerCase()), nah = ziel.some(z => leseAbstand(z.toLowerCase(), v.toLowerCase()) <= 2);
+      h.textContent = klein ? "Fast! Achte auf Groß- und Kleinschreibung." : nah ? "Fast richtig – prüfe die Rechtschreibung Buchstabe für Buchstabe." : "Lies den Text noch einmal genau.";
+      if (fehl[i] >= 3){ const w = q[1][0]; h.textContent += " Tipp: " + w.length + " Buchstaben, es beginnt mit „" + w[0] + "“."; } });
+    if (alle){ LESE.geloest++; LESE.punkte = 0; LESE.naechster = (LESE.naechster + 1) % LESETEXTE.length; leseSpeichern(); jubeln();
+      let bonus = ""; if (typeof FANG !== "undefined" && (FANG.starter || FANG.starter === 0)){ FANG.kugeln += 5; fangSpeichern(); fangPanel(); bonus = " +5 Fangkugeln als Belohnung!"; }
+      o.querySelector(".bk-lese-fuss").innerHTML = "<span class=\"bk-lese-info gut\">🌟 Super gelesen! Gelöste Leseaufgaben: " + LESE.geloest + "." + bonus + "</span><button type=\"button\" class=\"gbtn\" data-weiter>Weiterspielen ▶</button>";
+      o.querySelector("[data-weiter]").onclick = () => { o.remove(); lesePause = false; hud(); if (laufen) say("📖 Weiter geht's! Die nächste Lesepause kommt nach vielen weiteren Steinen oder Schritten."); }; o.querySelector("[data-weiter]").focus(); }
+    else { ton("fehler"); const f = o.querySelector("input:not(.ok)"); if (f) f.focus(); } }
+  o.querySelector("[data-pruefen]").onclick = pruefen; }
+(() => { const st = document.createElement("style"); st.textContent = ".bk-lese{position:fixed;inset:0;background:rgba(11,31,69,.72);display:flex;align-items:center;justify-content:center;z-index:10000;padding:12px;overflow:auto}"
+  + ".bk-lese-box{background:#FFFDF5;border-radius:18px;max-width:620px;width:100%;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.35);font-size:1.05rem;color:#1f2937;max-height:96vh;overflow:auto}"
+  + ".bk-lese-kopf{font-weight:800;color:#0B1F45;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}.bk-lese-kopf small{font-weight:500;color:#64748b;font-size:.85rem}"
+  + ".bk-lese-box h3{margin:10px 0 6px;font-size:1.25rem;color:#7a4b00}.bk-lese-text{line-height:1.75;font-size:1.12rem;background:#fff;border:1px solid #f1e3b5;border-radius:12px;padding:12px 14px;margin:0 0 12px}"
+  + ".bk-lese-frage{display:block;margin:10px 0}.bk-lese-frage span{display:block;font-weight:600;margin-bottom:4px}.bk-lese-frage input{width:100%;font:inherit;font-size:1.1rem;padding:9px 12px;border:2px solid #cbd5e1;border-radius:10px;box-sizing:border-box}"
+  + ".bk-lese-frage input.ok{border-color:#2BB673;background:#ecfdf3}.bk-lese-frage input.falsch{border-color:#e11d48;background:#fff1f2}.bk-lese-hinweis{display:block;font-style:normal;font-size:.9rem;margin-top:3px;color:#64748b}.bk-lese-hinweis.gut{color:#15803d}.bk-lese-hinweis.schlecht{color:#be123c}"
+  + ".bk-feuerwerk{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:10001}.bk-lese-info.gut{font-size:1.05rem}"
+  + ".bk-lese-fuss{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}.bk-lese-info{font-size:.9rem;color:#64748b}.bk-lese-info.gut{color:#15803d;font-weight:600}";
+  document.head.append(st); })();
+if (LESE.punkte >= LESE_ZIEL) setTimeout(leseZeigen, 1500);
+
 metaLaden(); paletteZeigen(); laden(projekt); groesse(); kamera(); setModus("bauen"); figurZeigen(); hud(); badges();
 })();
