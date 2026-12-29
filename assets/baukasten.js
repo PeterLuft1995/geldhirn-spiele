@@ -1318,7 +1318,7 @@ fangPanel();
   document.head.append(st); })();
 
 /* ---------- Lesepause: nach vielen gesetzten Steinen oder langen Wegen kommt eine Lese- und Rechtschreibaufgabe ---------- */
-const LESE_ZIEL = 250, LESE_KEY = "gh-bk-lesen";
+const LESE_ZIEL = 1000, LESE_KEY = "gh-bk-lesen";
 const LESETEXTE = [
   {t:"Die Welt aus Steinen", x:"Im Baukasten ist alles aus Steinen gebaut. Es gibt Steine aus Holz, aus Glas, aus Sand und aus roten Ziegeln. Jeder Stein ist ein kleiner Würfel. Man kann so viele Steine setzen, wie man möchte, denn sie gehen nie aus. Mit dem Knopf mit dem Lineal kann man sogar viele Steine auf einmal bauen, zum Beispiel eine ganze Mauer.",
     q:[["Welche Form hat jeder Stein?", ["Würfel"]], ["Aus welchem Stoff ist ein durchsichtiger Stein?", ["Glas"]], ["Was kann man mit dem Lineal-Knopf auf einmal bauen? Schreibe das Wort aus dem Text.", ["Mauer", "Steine"]]]},
