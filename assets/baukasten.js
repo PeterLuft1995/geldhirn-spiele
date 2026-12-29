@@ -1354,8 +1354,8 @@ fangPanel();
   + ".bk-massstell{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:.92rem}.bk-massstell span{display:inline-flex;align-items:center;gap:6px}.bk-massstell button{width:34px;height:34px;border-radius:50%;border:1px solid #cbd5e1;background:#f8fafc;font:inherit;font-size:1.1rem;cursor:pointer}.bk-massstell b{min-width:22px;text-align:center}.bk-massstell small{color:#64748b}";
   document.head.append(st); })();
 
-/* ---------- Lesepause: nach vielen gesetzten Steinen oder langen Wegen kommt eine Lese- und Rechtschreibaufgabe ---------- */
-const LESE_ZIEL = 1000, LESE_KEY = "gh-bk-lesen";
+/* ---------- Lesepause: alle 15 Minuten Spielzeit kommt eine Lese- und Rechtschreibaufgabe (2 Fragen) ---------- */
+const LESE_ZIEL = 900, LESE_KEY = "gh-bk-lesen"; // 900 Sekunden = alle 15 Minuten Spielzeit
 const LESETEXTE = [
   {t:"Die Welt aus Steinen", x:"Im Baukasten ist alles aus Steinen gebaut. Es gibt Steine aus Holz, aus Glas, aus Sand und aus roten Ziegeln. Jeder Stein ist ein kleiner Würfel. Man kann so viele Steine setzen, wie man möchte, denn sie gehen nie aus. Mit dem Knopf mit dem Lineal kann man sogar viele Steine auf einmal bauen, zum Beispiel eine ganze Mauer.",
     q:[["Welche Form hat jeder Stein?", ["Würfel"]], ["Aus welchem Stoff ist ein durchsichtiger Stein?", ["Glas"]], ["Was kann man mit dem Lineal-Knopf auf einmal bauen? Schreibe das Wort aus dem Text.", ["Mauer", "Steine"]]]},
@@ -1406,7 +1406,11 @@ var LESE = {punkte:0, geloest:0, naechster:0};
 try { const d = JSON.parse(localStorage.getItem(LESE_KEY) || "null"); if (d) LESE = Object.assign(LESE, d); } catch(e){}
 let lesePause = false, leseDeckel = false, leseLauf = 0, leseSpeichernT = 0;
 function leseSpeichern(){ try { localStorage.setItem(LESE_KEY, JSON.stringify(LESE)); } catch(e){} }
-function lesePunkte(n){ if (lesePause || leseDeckel) return; LESE.punkte += n; if (Date.now() - leseSpeichernT > 5000){ leseSpeichernT = Date.now(); leseSpeichern(); } if (LESE.punkte >= LESE_ZIEL) setTimeout(leseZeigen, 400); }
+function lesePunkte(n){} // früher: Punkte für Steine/Schritte – jetzt zählt nur noch die Spielzeit
+if (LESE.v !== 2){ LESE.v = 2; LESE.punkte = 0; leseSpeichern(); } // alte Stein-Punkte nicht als Sekunden werten
+// Zählt jede Sekunde, in der die Seite sichtbar ist und keine Lesepause läuft
+setInterval(() => { if (lesePause || document.visibilityState !== "visible") return; LESE.punkte++;
+  if (Date.now() - leseSpeichernT > 10000){ leseSpeichernT = Date.now(); leseSpeichern(); } if (LESE.punkte >= LESE_ZIEL) leseZeigen(); }, 1000);
 function leseNorm(s){ return s.normalize("NFC").replace(/[„“"'.!?]/g, "").replace(/\s+/g, " ").trim(); }
 function leseAbstand(a, b){ const m = a.length, n = b.length, d = Array.from({length:m + 1}, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j;
   for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
@@ -1459,7 +1463,7 @@ function leseAuftauen(){ const st = leseStand; leseStand = null; leseEingabenLee
 // Während der Lesepause erreichen Tasten, Maus und Touch das Spiel nicht
 ["keydown","keyup","pointerdown","pointermove","pointerup","mousedown","mousemove","wheel","touchstart","touchmove","contextmenu"].forEach(ev => window.addEventListener(ev, e => { if (!lesePause) return; if (e.target && e.target.closest && e.target.closest(".bk-lese")) return; e.stopImmediatePropagation(); if (ev !== "keyup" && ev !== "pointerup" && e.cancelable && ev !== "pointermove" && ev !== "mousemove") e.preventDefault(); }, {capture:true, passive:false}));
 function leseZeigen(){ if (lesePause || LESE.punkte < LESE_ZIEL) return; leseEinfrieren(); lesePause = true; if (document.pointerLockElement) document.exitPointerLock();
-  const a = LESETEXTE[LESE.naechster % LESETEXTE.length], o = document.createElement("div"); o.className = "bk-lese";
+  const a0 = LESETEXTE[LESE.naechster % LESETEXTE.length], a = {t:a0.t, x:a0.x, q:a0.q.slice(0, 2)}, o = document.createElement("div"); o.className = "bk-lese";
   o.innerHTML = "<div class=\"bk-lese-box\" role=\"dialog\" aria-modal=\"true\"><div class=\"bk-lese-kopf\">📖 Lesepause <small>Lies genau und schreib richtig – dann geht es weiter!</small></div><h3>" + esc(a.t) + "</h3><p class=\"bk-lese-text\">" + esc(a.x) + "</p>"
     + a.q.map((q, i) => "<label class=\"bk-lese-frage\"><span>" + (i + 1) + ". " + esc(q[0]) + "</span><input type=\"text\" autocomplete=\"off\" autocapitalize=\"off\" autocorrect=\"off\" spellcheck=\"false\" data-i=\"" + i + "\"><em class=\"bk-lese-hinweis\" data-h=\"" + i + "\"></em></label>").join("")
     + "<div class=\"bk-lese-fuss\"><span class=\"bk-lese-info\">Achte auf Groß- und Kleinschreibung.</span><button type=\"button\" class=\"gbtn\" data-pruefen>Prüfen ✔</button></div></div>";
@@ -1477,7 +1481,7 @@ function leseZeigen(){ if (lesePause || LESE.punkte < LESE_ZIEL) return; leseEin
     if (alle){ LESE.geloest++; LESE.punkte = 0; LESE.naechster = (LESE.naechster + 1) % LESETEXTE.length; leseSpeichern(); jubeln();
       let bonus = ""; if (typeof FANG !== "undefined" && (FANG.starter || FANG.starter === 0)){ FANG.kugeln += 5; fangSpeichern(); fangPanel(); bonus = " +5 Fangkugeln als Belohnung!"; }
       o.querySelector(".bk-lese-fuss").innerHTML = "<span class=\"bk-lese-info gut\">🌟 Super gelesen! Gelöste Leseaufgaben: " + LESE.geloest + "." + bonus + "</span><button type=\"button\" class=\"gbtn\" data-weiter>Weiterspielen ▶</button>";
-      o.querySelector("[data-weiter]").onclick = () => { o.remove(); leseAuftauen(); lesePause = false; hud(); if (laufen) say("📖 Weiter geht's! Die nächste Lesepause kommt nach vielen weiteren Steinen oder Schritten."); }; o.querySelector("[data-weiter]").focus(); }
+      o.querySelector("[data-weiter]").onclick = () => { o.remove(); leseAuftauen(); lesePause = false; hud(); if (laufen) say("📖 Weiter geht's! Die nächste Lesepause kommt in 15 Minuten."); }; o.querySelector("[data-weiter]").focus(); }
     else { ton("fehler"); const f = o.querySelector("input:not(.ok)"); if (f) f.focus(); } }
   o.querySelector("[data-pruefen]").onclick = pruefen; }
 (() => { const st = document.createElement("style"); st.textContent = ".bk-lese{position:fixed;inset:0;background:rgba(11,31,69,.72);display:flex;align-items:center;justify-content:center;z-index:10000;padding:12px;overflow:auto}"
