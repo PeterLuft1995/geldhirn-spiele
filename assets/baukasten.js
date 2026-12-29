@@ -638,15 +638,32 @@ function schaden(z, s, von){
   if (z.hp <= 0) sterben(z, von); }
 function sterben(z, von){ if (z.mon) return monsterAus(z, von); if (z.team === "Z" && von && von.mon && von.eintrag) xpGeben(von.eintrag, 5); if (z.team === "T"){ wesenWeg(z); hau([z.x - .5, z.y, z.z - .5], z.farbe); hau([z.x - .5, z.y + .3, z.z - .5], z.farbe); ton("hauen"); say(z.name + " hat sich in Klötzchen aufgelöst."); speichernBald(); return; } wesenWeg(z); hau([z.x - .5, z.y + .2, z.z - .5], z.team === "Z" ? "#7FB069" : z.d.farbe); hau([z.x - .5, z.y + 1.1, z.z - .5], z.team === "Z" ? "#3F7F6E" : TEAMFARBE[z.team] || "#D32F2F");
   if (z.team === "Z" && (von === "spieler" || von === null || (von && von.team === "V"))){ kills++; ton("punkt"); }
+  else if (z.gerettet) say("😢 Ein Geretteter wurde von den Zombies erwischt.");
   else if (z.team !== "Z" && von && von !== "spieler") say("⚔️ " + z.d.n + " (Team " + TEAMNAME[z.team] + (z.team === spielerTeam ? ", dein Team" : "") + ") ist gefallen.");
   hud(); }
+/* Sonnenbogen (Zombie → Mensch) und Schattenbogen (Tier/gutes Wesen → Zombie) */
+let gerettet = 0;
+const zauberZiel = (art, o) => !o.tot && !o.imBall && (art === "heil" ? o.team === "Z" : (o.team !== "Z" && zielbar(o)));
+const MENSCHFARBEN = ["#3F7FBF", "#C0504D", "#9BBB59", "#F79646", "#8064A2", "#4BACC6", "#E0A030"];
+function zauberTreffer(o, art){ const x = o.x, y = o.y, z = o.z, alt = o.name || (o.d && o.d.n) || "Wesen"; wesenWeg(o); aufraeumen();
+  if (art === "heil"){ gerettet++; const helfer = wesen.filter(w => w.gerettet && !w.tot).length;
+    const m = wesenNeu("krieger", x, y, z, {n:"Geretteter", team:"V", waffe:"schwert", helm:"ohne", schild:false, farbe:MENSCHFARBEN[gerettet % MENSCHFARBEN.length], L:3, S:3, T:3});
+    m.gerettet = true; if (helfer < 8){ m.begleiter = true; m.formation = Math.random() * PI * 2; m.formR = 2.2 + Math.random() * 1.5; }
+    funke(new T.Vector3(x, y + 1, z), "#FFD54A", 16, {kraft:5, em:true}); funke(new T.Vector3(x, y + 1.6, z), "#FFFFFF", 8, {kraft:3, em:true}); ton("sieg");
+    say("🌅 Der Zombie ist wieder ein Mensch! " + (helfer < 8 ? "Er hilft dir jetzt gegen die Zombies." : "Er bleibt hier stehen – du hast schon 8 Helfer.") + " Gerettet: " + gerettet + "."); }
+  else { wesenNeu("zombie", x, y, z); funke(new T.Vector3(x, y + 1, z), "#9B4DFF", 16, {kraft:5, em:true}); funke(new T.Vector3(x, y + .6, z), "#2A1040", 8, {kraft:3}); ton("fehler");
+    say("🌑 " + alt + " wurde vom Schattenbogen in einen Zombie verwandelt! Mit dem 🌅 Sonnenbogen machst du daraus wieder einen Menschen."); }
+  hud(); simStart(); }
 function angreifen(w, z, zx, zy, zz){ w.cd = w.cdMax; w.schlag = .25; if (w.fern) return pfeil(w, zx, zy + 1.2, zz); schaden(z, w.sch, w); if (w.team !== "Z" || z !== "spieler") ton("zug"); }
 function pfeil(w, tx, ty, tz, art){ art = art || {}; const lang = art.lang || .55, dick = art.dick || .04, m = new T.Mesh(geom("b" + dick + "," + dick + "," + lang, () => new T.BoxGeometry(dick, dick, lang)), mat(art.farbe || "#8B5E3C", {em:!!art.leucht}));
   const sx = art.von ? art.von[0] : w.x, sy = art.von ? art.von[1] : w.y + 1.35, sz = art.von ? art.von[2] : w.z; m.position.set(sx, sy, sz);
-  const v = new T.Vector3(tx - sx, ty - sy, tz - sz); const l = v.length() || 1; v.multiplyScalar((art.tempo || 18) / l); m.lookAt(sx + v.x, sy + v.y, sz + v.z); scene.add(m); pfeile.push({m, v, von:w, t:0, sch:art.sch || w.sch, quelle:art.quelle, schwer:art.schwer, boom:art.boom}); }
+  const v = new T.Vector3(tx - sx, ty - sy, tz - sz); const l = v.length() || 1; v.multiplyScalar((art.tempo || 18) / l); m.lookAt(sx + v.x, sy + v.y, sz + v.z); scene.add(m); pfeile.push({m, v, von:w, t:0, sch:art.sch || w.sch, quelle:art.quelle, schwer:art.schwer, boom:art.boom, zauber:art.zauber}); }
 function pfeileSchritt(dt){ for (let i = pfeile.length - 1; i >= 0; i--){ const p = pfeile[i]; p.t += dt; if (p.schwer){ p.v.y -= 12 * dt; } p.m.position.addScaledVector(p.v, dt); const P = p.m.position; if (p.schwer) p.m.lookAt(P.x + p.v.x, P.y + p.v.y, P.z + p.v.z); let weg_ = p.t > (p.schwer || p.boom ? 4 : 1.6) || P.y < 0 || fester(Math.floor(P.x), Math.floor(P.y), Math.floor(P.z));
     if (weg_ && p.quelle){ const c = [Math.floor(P.x), Math.floor(P.y), Math.floor(P.z)]; if (belegt.get(key(...c)) === p.quelle) weg_ = p.t > 1.6; }
-    if (!weg_) for (const o of wesen){ if (!feind(p.von, o)) continue; if (Math.abs(o.x - P.x) < (o.b || .3) + .14 && Math.abs(o.z - P.z) < (o.b || .3) + .14 && P.y > o.y && P.y < o.y + (o.h || 1.9)){ if (!p.boom) schaden(o, p.sch, p.von.team === "S" ? "spieler" : p.von); weg_ = true; break; } }
+    if (p.zauber && p.t > .05 && Math.random() < .5) funke(P.clone(), p.zauber === "heil" ? "#FFE27A" : "#B58CFF", 1, {kraft:.6, em:true});
+    if (p.zauber){ const schritte = Math.max(1, Math.ceil(p.v.length() * dt / .25)); suche: for (let k = 1; k <= schritte; k++){ const f = k / schritte, qx = P.x - p.v.x * dt * (1 - f), qy = P.y - p.v.y * dt * (1 - f), qz = P.z - p.v.z * dt * (1 - f);
+        for (const o of wesen){ if (!zauberZiel(p.zauber, o)) continue; if (Math.abs(o.x - qx) < (o.b || .3) + .2 && Math.abs(o.z - qz) < (o.b || .3) + .2 && qy > o.y - .1 && qy < o.y + (o.h || 1.9) + .1){ zauberTreffer(o, p.zauber); weg_ = true; break suche; } } } }
+    else if (!weg_) for (const o of wesen){ if (!feind(p.von, o)) continue; if (Math.abs(o.x - P.x) < (o.b || .3) + .14 && Math.abs(o.z - P.z) < (o.b || .3) + .14 && P.y > o.y && P.y < o.y + (o.h || 1.9)){ if (!p.boom) schaden(o, p.sch, p.von.team === "S" ? "spieler" : p.von); weg_ = true; break; } }
     if (!weg_ && kampfAn && laufen && !spielerTot && TEAMFARBE[p.von.team] && p.von.team !== spielerTeam && spielerTeam && Math.abs(SP.x - P.x) < .45 && Math.abs(SP.z - P.z) < .45 && P.y > SP.y && P.y < SP.y + 1.8){ spielerTreffer(p.sch); weg_ = true; }
     if (weg_){ if (p.boom) explosion(P.clone(), p.boom, p.sch, p.von); scene.remove(p.m); pfeile.splice(i, 1); } } }
 function animieren(w, geht, dt){ if (w.mon) return monAnim(w, geht, dt); const K = w.K; w.phase += dt * w.tempo * 3 * geht; const sw = Math.sin(w.phase) * .6 * geht;
@@ -662,7 +679,7 @@ function zombieSpawnen(){ const punkte = []; for (const m of welt.values()){ con
   for (let v = 0; v < 15; v++){ const a = Math.random() * PI * 2, r = 12 + Math.random() * 12, h = GROESSE / 2 - 1;
   const x = Math.max(-h, Math.min(h, SP.x + Math.sin(a) * r)), z = Math.max(-h, Math.min(h, SP.z + Math.cos(a) * r)); if (Math.hypot(x - SP.x, z - SP.z) < 7) continue;
   const y = obenFrei(x, z); if (y >= HOEHE - 2) continue; wesenNeu("zombie", x, y, z); return; } }
-const simAktiv = () => (laufen && FANG.an) || fangWuerfe.length > 0 || kampfAn || (laufen && (zombieStufe > 0 || wesen.some(w => w.begleiter && !w.tot))) || wesen.some(w => w.team === "T" && !w.tot);
+const simAktiv = () => (laufen && FANG.an) || (laufen && wesen.some(w => w.team === "Z" && !w.tot)) || fangWuerfe.length > 0 || kampfAn || (laufen && (zombieStufe > 0 || wesen.some(w => w.begleiter && !w.tot))) || wesen.some(w => w.team === "T" && !w.tot);
 function simSchritt(dt){
   if (!simAktiv()){ if (wesen.length) balkenAusrichten(); return; }
   schutz = Math.max(0, schutz - dt);
@@ -735,6 +752,8 @@ const SPW = [
   {id:"laser", n:"Laserkanone", i:"🟢", art:"schuss", auto:true, sch:.6, cd:.05, mag:60, lade:2, streu:0, durch:2, farbe:"#39FF14"},
   {id:"bogen", n:"Bogen", i:"🏹", art:"geschoss", sch:3, cd:.6, mag:1, lade:.55, tempo:32, farbe:"#8B5E3C", lang:.6},
   {id:"armbrust", n:"Armbrust", i:"🎯", art:"geschoss", sch:4.5, cd:.4, mag:1, lade:1.1, tempo:42, farbe:"#5A3A20", lang:.45, dick:.05},
+  {id:"sonnenbogen", n:"Sonnenbogen", i:"🌅", art:"geschoss", zauber:"heil", sch:0, cd:.7, mag:1, lade:.6, tempo:30, farbe:"#FFD54A", lang:.6, leucht:true},
+  {id:"schattenbogen", n:"Schattenbogen", i:"🌑", art:"geschoss", zauber:"schatten", sch:0, cd:.7, mag:1, lade:.6, tempo:30, farbe:"#9B4DFF", lang:.6, leucht:true},
   {id:"granate", n:"Granatwerfer", i:"💣", art:"geschoss", sch:6, cd:.7, mag:6, lade:2.5, tempo:20, schwer:true, boom:3.2, farbe:"#3B4A2A", lang:.14, dick:.14},
   {id:"rakete", n:"Raketenwerfer", i:"🚀", art:"geschoss", sch:9, cd:.5, mag:1, lade:2.2, tempo:30, boom:3.8, farbe:"#B0B7BE", lang:.5, dick:.1},
   {id:"flamme", n:"Flammenwerfer", i:"🔥", art:"flamme", auto:true, sch:.45, cd:.06, mag:100, lade:2.5, rw:6.5}
@@ -759,6 +778,8 @@ function handModell(id){ if (handModelle[id]) return handModelle[id]; const g = 
   else if (id === "sniper"){ quader(.07, .1, .7, "#2E3B2E", 0, 0, -.05, g); rohr(g, .022, .55, "#1F1F1F", 0, .02, -.4); rohr(g, .04, .3, "#111111", 0, .11, -.05); quader(.06, .16, .3, "#2E3B2E", 0, -.05, .4, g); mz = -.95; }
   else if (id === "laser"){ quader(.12, .14, .5, "#E8E8E8", 0, 0, -.05, g); rohr(g, .04, .3, "#39FF14", 0, 0, -.3, {em:true}); quader(.04, .14, .08, "#333333", 0, -.13, .05, g); quader(.13, .03, .3, "#39FF14", 0, .08, -.05, g, {em:true}); mz = -.62; }
   else if (id === "bogen"){ const b = new T.Group(); b.position.set(-.05, 0, -.3); g.add(b); quader(.03, .45, .03, "#8B5E3C", 0, .2, 0, b).rotation.x = .3; quader(.03, .45, .03, "#8B5E3C", 0, -.2, 0, b).rotation.x = -.3; quader(.01, .8, .01, "#EEEEEE", 0, 0, .1, b); quader(.02, .02, .5, "#C9A64A", 0, 0, -.05, g); mz = -.35; }
+  else if (id === "sonnenbogen" || id === "schattenbogen"){ const hell = id === "sonnenbogen", holz = hell ? "#E8B923" : "#3A1A55", seh = hell ? "#FFF6C2" : "#B58CFF", spitze = hell ? "#FFD54A" : "#9B4DFF", b = new T.Group(); b.position.set(-.05, 0, -.3); g.add(b);
+    quader(.035, .45, .035, holz, 0, .2, 0, b, {em:hell}).rotation.x = .3; quader(.035, .45, .035, holz, 0, -.2, 0, b, {em:hell}).rotation.x = -.3; quader(.012, .8, .012, seh, 0, 0, .1, b, {em:true}); quader(.06, .06, .06, spitze, 0, .44, -.07, b, {em:true}); quader(.06, .06, .06, spitze, 0, -.44, -.07, b, {em:true}); quader(.02, .02, .5, spitze, 0, 0, -.05, g, {em:true}); mz = -.35; }
   else if (id === "armbrust"){ quader(.08, .08, .55, "#6D4C33", 0, 0, -.1, g); quader(.6, .04, .05, "#4A3221", 0, .02, -.35, g); quader(.6, .01, .01, "#EEEEEE", 0, .03, -.25, g); quader(.03, .03, .35, "#5A3A20", 0, .06, -.25, g); mz = -.4; }
   else if (id === "granate"){ rohr(g, .07, .45, "#3B4A2A", 0, 0, 0); quader(.08, .16, .1, "#222222", 0, -.12, .05, g); quader(.1, .12, .25, "#3B4A2A", 0, -.04, .3, g); mz = -.45; }
   else if (id === "rakete"){ rohr(g, .07, .9, "#4A5A3A", 0, .03, .05); quader(.05, .16, .07, "#222222", 0, -.12, -.15, g); quader(.07, .08, .1, "#333333", 0, .12, -.3, g); mz = -.88; }
@@ -795,7 +816,7 @@ function angriff(){ if (!laufen || spielerTot || waffeCd > 0 || modus !== "waffe
       for (const h of treffer){ let o = h.object; while (o && !(o.userData && o.userData.wesen)) o = o.parent; if (!o || getroffen.has(o.userData.wesen)) continue; getroffen.add(o.userData.wesen); schaden(o.userData.wesen, w.sch, "spieler"); funke(h.point, o.userData.wesen.team === "Z" ? "#7FB069" : o.userData.wesen.farbe || "#BBBBBB", 3); ende = h.point; if (getroffen.size >= (w.durch || 1)) break; }
       if (!getroffen.size && hb) funke(hb.point, "#BBBBBB", 3); if (i < 2) spur(mund, ende, w.farbe); } }
   else if (w.art === "geschoss"){ ton(w.boom ? "sprung" : "zug"); const ziel = auge.clone().addScaledVector(blick, 40); if (w.schwer) ziel.y += 6;
-    pfeil(spielerWesen, ziel.x, ziel.y, ziel.z, {von:[mund.x, mund.y, mund.z], tempo:w.tempo, sch:w.sch, farbe:w.farbe, lang:w.lang, dick:w.dick, schwer:w.schwer, boom:w.boom}); }
+    pfeil(spielerWesen, ziel.x, ziel.y, ziel.z, {von:[mund.x, mund.y, mund.z], tempo:w.tempo, sch:w.sch, farbe:w.farbe, lang:w.lang, dick:w.dick, schwer:w.schwer, boom:w.boom, zauber:w.zauber, leucht:w.leucht}); }
   else if (w.art === "flamme"){ for (const o of ziele){ const to = new T.Vector3(o.x - auge.x, o.y + 1 - auge.y, o.z - auge.z), d = to.length(); if (d < w.rw && to.normalize().dot(blick) > .9){ schaden(o, w.sch, "spieler"); o.blitz = .1; } }
     const g = geom("flamme", () => new T.BoxGeometry(.18, .18, .18)); for (let i = 0; i < 3; i++){ const m = new T.Mesh(g, mat(i ? "#FF7A1A" : "#FFD54A", {em:true})); m.position.copy(mund); m.userData.v = blick.clone().multiplyScalar(9).add(new T.Vector3((Math.random() - .5) * 1.5, Math.random() * .8, (Math.random() - .5) * 1.5)); m.userData.t = .1 + Math.random() * .2; m.userData.leicht = true; scene.add(m); splitter.push(m); } }
   if (muni[w.id] <= 0) nachladen = w.lade; hud(); }
@@ -804,7 +825,7 @@ function angriff(){ if (!laufen || spielerTot || waffeCd > 0 || modus !== "waffe
 function teamArtOptionen(){ const s = $("#teamArt"), alt = s.value; s.innerHTML = "<option value=\"-1\">🎲 gemischt</option>" + kDesigns.map((d, i) => "<option value=\"" + i + "\">" + (WAFFEN[d.waffe] || WAFFEN.schwert).i + " " + esc(d.n) + "</option>").join(""); s.value = alt && +alt < kDesigns.length ? alt : "-1"; }
 let teamCfg = {t:"", n:5, a:-1};
 function spielerFarbe(){ const c = spielerTeam ? TEAMFARBE[spielerTeam] : "#1E5BC6"; figur.children[0].material.color.set(c); zeichne(); }
-function begleiterRufen(stumm){ setTimeout(badges, 0); wesen.filter(w => w.begleiter && !w.mon).forEach(wesenWeg); aufraeumen(); spielerTeam = teamCfg.t; spielerFarbe();
+function begleiterRufen(stumm){ setTimeout(badges, 0); wesen.filter(w => w.begleiter && !w.mon && !w.gerettet).forEach(wesenWeg); aufraeumen(); spielerTeam = teamCfg.t; spielerFarbe();
   if (!spielerTeam){ hud(); if (!stumm) say("🛡️ Kein Team – du bist allein unterwegs."); return; }
   const n = Math.max(0, Math.min(30, teamCfg.n | 0));
   for (let i = 0; i < n; i++){ const d = Object.assign({}, kDesigns[teamCfg.a >= 0 ? teamCfg.a : i % kDesigns.length] || KV.ritter); d.team = spielerTeam; const a = i / Math.max(1, n) * PI * 2, r = 2 + (i % 3);
