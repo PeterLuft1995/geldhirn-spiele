@@ -182,6 +182,41 @@ function feldSetzen(g){ GROESSE = g; if (typeof weltBald === "function") weltBal
   scene.fog.near = Math.max(70, g * .9); scene.fog.far = Math.max(150, g * 2.2); cam.far = Math.max(500, g * 3); cam.updateProjectionMatrix(); }
 feldSetzen(GROESSE);
 const geo = new T.BoxGeometry(1, 1, 1), gruppe = new T.Group(); scene.add(gruppe);
+/* ---------- Chunk-Darstellung: alle einfachen Steine eines 16er-Würfels werden zu EINEM Mesh zusammengefasst,
+   und nur Seiten, die man sehen kann, werden gezeichnet. So bleibt es auch bei sehr vielen Steinen flüssig. ---------- */
+const CH = 16, chunks = new Map(), chunkInhalt = new Map(), chunkDirty = new Set();
+const ckey = (cx, cy, cz) => cx + "," + cy + "," + cz, cvon = (x, y, z) => ckey(Math.floor(x / CH), Math.floor(y / CH), Math.floor(z / CH));
+const BOXP = geo.attributes.position.array, BOXN = geo.attributes.normal.array, BOXU = geo.attributes.uv.array, BOXI = geo.index.array;
+const FACE_D = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+let DECKT = null; const deckt = t => { if (!DECKT) DECKT = B.map(b => { const m = Array.isArray(b.m) ? b.m[0] : b.m; return !m.transparent && !(m.alphaTest > 0); }); return DECKT[t]; };
+function chunkMark(x, y, z){ const cx = Math.floor(x / CH), cy = Math.floor(y / CH), cz = Math.floor(z / CH), lx = x - cx * CH, ly = y - cy * CH, lz = z - cz * CH;
+  chunkDirty.add(ckey(cx, cy, cz)); if (lx === 0) chunkDirty.add(ckey(cx - 1, cy, cz)); else if (lx === CH - 1) chunkDirty.add(ckey(cx + 1, cy, cz));
+  if (ly === 0) chunkDirty.add(ckey(cx, cy - 1, cz)); else if (ly === CH - 1) chunkDirty.add(ckey(cx, cy + 1, cz)); if (lz === 0) chunkDirty.add(ckey(cx, cy, cz - 1)); else if (lz === CH - 1) chunkDirty.add(ckey(cx, cy, cz + 1)); }
+function chunkRein(b){ const u = b.userData, ck = cvon(u.x, u.y, u.z); let s = chunkInhalt.get(ck); if (!s){ s = new Set(); chunkInhalt.set(ck, s); } s.add(b); chunkMark(u.x, u.y, u.z); }
+function chunkRaus(b){ const u = b.userData, s = chunkInhalt.get(cvon(u.x, u.y, u.z)); if (s){ s.delete(b); } chunkMark(u.x, u.y, u.z); }
+function chunkBauen(ck){ const set = chunkInhalt.get(ck), alt = chunks.get(ck);
+  if (alt){ gruppe.remove(alt); alt.geometry.dispose(); chunks.delete(ck); }
+  if (!set || !set.size){ chunkInhalt.delete(ck); return; }
+  const proMat = new Map(); let flaechen = 0;
+  for (const b of set){ const u = b.userData, x = u.x, y = u.y, z = u.z, t = u.t, ms = B[t].m;
+    for (let f = 0; f < 6; f++){ if (f === 3 && y === 0) continue; const d = FACE_D[f], nb = welt.get(key(x + d[0], y + d[1], z + d[2]));
+      if (nb && nb.stein && (nb.userData.t === t || deckt(nb.userData.t))) continue;
+      const mt = Array.isArray(ms) ? ms[f] : ms; let a = proMat.get(mt); if (!a){ a = []; proMat.set(mt, a); } a.push(x, y, z, f); flaechen++; } }
+  if (!flaechen) return;
+  const pos = new Float32Array(flaechen * 12), nor = new Float32Array(flaechen * 12), uv = new Float32Array(flaechen * 8), idx = new Uint32Array(flaechen * 6), g = new T.BufferGeometry(), mats = [];
+  let v = 0, i = 0;
+  for (const [mt, a] of proMat){ const start = i;
+    for (let q = 0; q < a.length; q += 4){ const x = a[q] + .5, y = a[q + 1] + .5, z = a[q + 2] + .5, f = a[q + 3];
+      for (let k = 0; k < 4; k++){ const j = f * 4 + k; pos[v * 3] = BOXP[j * 3] + x; pos[v * 3 + 1] = BOXP[j * 3 + 1] + y; pos[v * 3 + 2] = BOXP[j * 3 + 2] + z;
+        nor[v * 3] = BOXN[j * 3]; nor[v * 3 + 1] = BOXN[j * 3 + 1]; nor[v * 3 + 2] = BOXN[j * 3 + 2]; uv[v * 2] = BOXU[j * 2]; uv[v * 2 + 1] = BOXU[j * 2 + 1]; v++; }
+      const basis = v - 4; for (let k = 0; k < 6; k++) idx[i++] = BOXI[f * 6 + k] - f * 4 + basis; }
+    g.addGroup(start, i - start, mats.length); mats.push(mt); }
+  g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("normal", new T.BufferAttribute(nor, 3)); g.setAttribute("uv", new T.BufferAttribute(uv, 2)); g.setIndex(new T.BufferAttribute(idx, 1));
+  g.computeBoundingSphere(); g.computeBoundingBox();
+  const m = new T.Mesh(g, mats); m.matrixAutoUpdate = false; m.userData = {chunk:ck}; gruppe.add(m); chunks.set(ck, m); }
+function chunksAktualisieren(){ if (!chunkDirty.size) return; for (const ck of chunkDirty) chunkBauen(ck); chunkDirty.clear(); }
+function chunksLeeren(){ chunks.forEach(m => { gruppe.remove(m); m.geometry.dispose(); }); chunks.clear(); chunkInhalt.clear(); chunkDirty.clear(); }
+{ const r0 = renderer.render.bind(renderer); renderer.render = (s, c) => { chunksAktualisieren(); r0(s, c); }; }
 const vorschau = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1.02, 1.02, 1.02)), new T.LineBasicMaterial({color:"#ffffff"})); vorschau.visible = false; scene.add(vorschau);
 
 /* ---------- Welt ---------- */
@@ -194,7 +229,7 @@ const flachT = t => istObj(t) && !!(gDef(t) || {}).flach;
 function setze(x, y, z, t, merken, r){
   if (istObj(t)) return setzeObj(x, y, z, t, merken, (r | 0) % 4);
   const k = key(x, y, z); if (!B[t] || !istFrei(x, y, z) || !inWelt(x, y, z)) return false; if (merken && laufen && imSpieler(x, y, z)) return false;
-  const m = new T.Mesh(geo, B[t].m); m.position.set(x + .5, y + .5, z + .5); m.userData = {x, y, z, t}; gruppe.add(m); welt.set(k, m);
+  const m = {stein:true, userData:{x, y, z, t}}; welt.set(k, m); chunkRein(m);
   if (merken) { verlauf.push(["+", x, y, z, t]); speichernBald(); netzB(["+", x, y, z, t]); lesePunkte(1); } return true;
 }
 function setzeObj(x, y, z, t, merken, r){
@@ -211,7 +246,7 @@ function setzeObj(x, y, z, t, merken, r){
 }
 function weg(x, y, z, merken, flach){
   const k0 = key(x, y, z), k = flach ? KF(k0) : k0; let m = welt.get(k); if (!m && !flach) m = welt.get(belegt.get(k)); if (!m) return false;
-  const u = m.userData; gruppe.remove(m); welt.delete(u.k || key(u.x, u.y, u.z)); if (u.k) tuerme.delete(u.k);
+  const u = m.userData; if (m.stein) chunkRaus(m); else gruppe.remove(m); welt.delete(u.k || key(u.x, u.y, u.z)); if (u.k) tuerme.delete(u.k);
   if (u.obj && !u.flach){ const [W, H, D] = masse(gDef(u.t), u.r); for (let dx = 0; dx < W; dx++) for (let dz = 0; dz < D; dz++) for (let dy = 0; dy < H; dy++) belegt.delete(key(u.x + dx, u.y + dy, u.z + dz)); }
   if (merken) { verlauf.push(["-", u.x, u.y, u.z, u.t, u.r | 0]); speichernBald(); netzB(["-", u.x, u.y, u.z, u.flach ? 1 : 0]); lesePunkte(1); } return true;
 }
@@ -253,12 +288,12 @@ async function wolkenSicherung(dringend){ if (!angemeldet() || netzGast || !welt
 setInterval(() => { if (aenderungen > 0 && Date.now() - letzteSicherung > 120000 && !netzGast) sicherung("automatisch", true); }, 30000);
 addEventListener("pagehide", () => { try { if (aenderungen) sicherung("beim Verlassen", true); } catch(e){} });
 function metaSpeichern(){ try { localStorage.setItem(PMETA, JSON.stringify(meta)); } catch(e){} }
-let spT; function speichernBald(){ aenderungen++; clearTimeout(spT); spT = setTimeout(speichern, 400); $("#anzahl").textContent = welt.size; }
+let spT; function speichernBald(){ aenderungen++; clearTimeout(spT); spT = setTimeout(speichern, welt.size > 200000 ? 8000 : welt.size > 20000 ? 3000 : 400); $("#anzahl").textContent = welt.size; }
 function speichern(){ if (netzGast) return; const d = projektDaten(), steine = d.steine, pid = meta.liste[projekt].id;
   idbTx("projekte", "readwrite", st => st.put({zeit:Date.now(), daten:d}, pid));
-  try { localStorage.setItem(PDATEN(projekt), JSON.stringify(d)); meta.liste[projekt].nurIdb = false; } catch(e){ meta.liste[projekt].nurIdb = true; try { localStorage.removeItem(PDATEN(projekt)); } catch(e2){} }
+  try { if (steine.length > 30000) throw 0; localStorage.setItem(PDATEN(projekt), JSON.stringify(d)); meta.liste[projekt].nurIdb = false; } catch(e){ meta.liste[projekt].nurIdb = true; try { localStorage.removeItem(PDATEN(projekt)); } catch(e2){} }
   meta.liste[projekt].n = steine.length; meta.liste[projekt].g = GROESSE; metaSpeichern(); projektListe(); }
-function leeren(){ for (const m of [...welt.values()]) gruppe.remove(m); welt.clear(); belegt.clear(); tuerme.clear(); verlauf = []; wesenLeeren(true); aufstellung = []; weltBald(); }
+function leeren(){ for (const m of welt.values()) if (!m.stein) gruppe.remove(m); chunksLeeren(); welt.clear(); belegt.clear(); tuerme.clear(); verlauf = []; wesenLeeren(true); aufstellung = []; weltBald(); }
 function startwelt(){ // kleiner Baum und ein Häuschen als Anregung
   for (let y = 0; y < 4; y++) setze(-6, y, -4, 3);
   for (let x = -8; x <= -4; x++) for (let z = -6; z <= -2; z++) for (let y = 3; y <= 5; y++) if (Math.abs(x + 6) + Math.abs(z + 4) + (y - 3) < 4 && !(x === -6 && z === -4 && y === 3)) setze(x, y, z, 8);
@@ -291,6 +326,8 @@ function treffer(cx, cy){
   const h = ray.intersectObjects(gruppe.children.concat([boden], wesenGruppe.children), true)[0]; if (!h) return null;
   if (h.object === boden){ const x = Math.floor(h.point.x), z = Math.floor(h.point.z); return {neu:[x, 0, z], alt:null, n:[0, 1, 0]}; }
   let o = h.object; while (o.parent && o.parent !== gruppe && o.parent !== wesenGruppe) o = o.parent;
+  if (o.userData && o.userData.chunk){ const n = h.face.normal, nn = [Math.round(n.x), Math.round(n.y), Math.round(n.z)], b = welt.get(key(Math.floor(h.point.x - nn[0] * .01), Math.floor(h.point.y - nn[1] * .01), Math.floor(h.point.z - nn[2] * .01)));
+    if (!b) return null; const d = b.userData; return {neu:[d.x + nn[0], d.y + nn[1], d.z + nn[2]], alt:d, n:nn}; }
   if (o.parent === wesenGruppe){ const w = o.userData.wesen; return {neu:[Math.floor(h.point.x), Math.floor(w.y), Math.floor(h.point.z)], alt:null, wesen:w, n:[0, 1, 0]}; }
   const d = o.userData;
   if (d.obj){
