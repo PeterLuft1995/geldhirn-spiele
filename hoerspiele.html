@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hörspiele für Kinder – kostenlos anhören | Geldhirn Spiele</title><meta name="description" content="Kostenlose Hörspiele für Kinder ab 7: Funkel und der Mondsteinsee (Drachen-Abenteuer, 8 Kapitel) und Das Geheimnis der leuchtenden Portale (36 Folgen). Läuft auch bei ausgeschaltetem Display."><link rel="canonical" href="https://spiele.geldhirn.de/hoerspiele.html">
+<meta name="theme-color" content="#0A4DB0"><link rel="icon" href="https://geldhirn.de/assets/icons/favicon-32.png">
+<meta property="og:title" content="Hörspiele für Kinder – kostenlos anhören"><meta property="og:description" content="Drachen, Wölfe, Piranhas und Hexen – und ein Abenteuer aus dem Baukasten. Kostenlos im Browser, auch mit ausgeschaltetem Display."><meta property="og:image" content="https://geldhirn.de/assets/og/_start.png">
+<link rel="stylesheet" href="assets/hub.css?v=7"><link rel="stylesheet" href="assets/spiele.css?v=7">
+<script src="assets/konto.js?v=8"></script>
+<script src="assets/thema.js?v=12"></script>
+<style>
+.hs-serien{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:8px 0 22px}
+.hs-serie{border:0;text-align:left;cursor:pointer;border-radius:20px;padding:0;overflow:hidden;background:#fff;box-shadow:0 4px 18px rgba(10,30,80,.12);font:inherit;color:inherit;transition:transform .15s}
+.hs-serie:hover{transform:translateY(-2px)}
+.hs-serie.aktiv{outline:3px solid #F5B301}
+.hs-cover{height:150px;display:flex;align-items:center;justify-content:center;font-size:64px;position:relative}
+.hs-cover small{position:absolute;right:12px;bottom:10px;font-size:13px;background:rgba(0,0,0,.35);color:#fff;padding:3px 9px;border-radius:99px}
+.hs-funkel{background:radial-gradient(circle at 50% 35%,#3a4796,#101636 75%)}
+.hs-portale{background:radial-gradient(circle at 50% 40%,#4fb36a,#1b5a3a 80%)}
+.hs-serie .txt{padding:14px 16px 16px}
+.hs-serie h2{margin:0 0 6px;font-size:20px}
+.hs-serie p{margin:0;color:#475569;font-size:15px;line-height:1.45}
+.hs-player{position:relative;background:#0f1530;color:#f5efe0;border-radius:20px;padding:16px;box-shadow:0 8px 26px rgba(10,20,60,.35);margin-bottom:18px}
+.hs-jetzt{display:flex;align-items:center;gap:12px}
+.hs-jetzt .bild{flex:none;width:58px;height:58px;border-radius:14px;display:grid;place-items:center;font-size:32px}
+.hs-jetzt b{display:block;font-size:17px;color:#ffdf8a}
+.hs-jetzt span{font-size:14px;color:#b9b6d6}
+.hs-zeit{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-size:13px;color:#b9b6d6;font-variant-numeric:tabular-nums}
+.hs-zeit input{flex:1;accent-color:#F5B301}
+.hs-knoepfe{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px}
+.hs-k{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:18px;cursor:pointer}
+.hs-k.gross{width:66px;height:66px;font-size:26px;background:#F5B301;color:#2a1c00;border:0}
+.hs-extra{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.hs-extra button{background:rgba(255,255,255,.08);color:#f5efe0;border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.hs-extra button.an{background:#F5B301;color:#2a1c00;border-color:#F5B301}
+.hs-liste{list-style:none;margin:0;padding:0;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(10,30,80,.08)}
+.hs-liste li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #eef1f6;cursor:pointer}
+.hs-liste li:last-child{border-bottom:0}
+.hs-liste li:hover{background:#f6f8fc}
+.hs-liste li.jetzt{background:#FFF7E6}
+.hs-liste .nr{flex:none;width:32px;height:32px;border-radius:50%;background:#eef2ff;color:#0A4DB0;display:grid;place-items:center;font-weight:700;font-size:14px}
+.hs-liste li.fertig .nr{background:#dcfce7;color:#15803d}
+.hs-liste .t{flex:1}
+.hs-liste .d{color:#64748b;font-size:13px;font-variant-numeric:tabular-nums}
+.hs-hinweis{background:#ECFDF5;border:2px solid #86EFAC;border-radius:16px;padding:12px 16px;margin:0 0 18px;font-size:15px}
+</style>
+</head><body>
+<header class="hub-kopf"><div class="hub-wrap"><a class="hub-marke" href="index.html"><span>🎲</span> <b><span class="gelb">Geld</span>hirn</b> Spiele</a>
+<nav><a href="index.html">Alle Spiele</a><a href="hoerspiele.html">🎧 Hörspiele</a><a href="rekorde.html">🏆 Rekorde</a><button type="button" class="gbtn" id="konto-knopf">👤 Anmelden</button></nav></div></header>
+<header class="page-header"><div class="container"><p class="breadcrumb"><a href="index.html">Spiele</a><span>/</span>Hörspiele</p><p class="eyebrow">Kostenlos · ab 7 Jahren · läuft auch bei ausgeschaltetem Display</p><h1>🎧 Hörspiele</h1><p>Abenteuer zum Zuhören – zum Einschlafen, im Auto oder einfach so. Einmal antippen, dann läuft eine Folge nach der anderen.</p></div></header>
+<main id="hauptinhalt"><section class="section"><div class="container">
+<div class="hs-hinweis"><b>📱 Tipp:</b> Du kannst das Display ausschalten oder eine andere App öffnen – das Hörspiel läuft weiter. Vor- und Zurückspulen geht dann auch über den Sperrbildschirm. Wo du aufgehört hast, wird gemerkt.</div>
+
+<div class="hs-player" id="player" aria-label="Hörspiel-Player">
+ <div class="hs-jetzt"><div class="bild hs-funkel" id="pBild">🐉</div><div><b id="pTitel">Wähle ein Hörspiel</b><span id="pSerie">Tippe unten auf eine Folge.</span></div></div>
+ <div class="hs-zeit"><span id="pZeit">0:00</span><input type="range" id="pSpur" min="0" max="100" step="1" value="0" aria-label="Spulen"><span id="pDauer">0:00</span></div>
+ <div class="hs-knoepfe">
+  <button class="hs-k" id="pZur" aria-label="Vorige Folge">⏮</button>
+  <button class="hs-k" id="pM15" aria-label="15 Sekunden zurück">↺</button>
+  <button class="hs-k gross" id="pPlay" aria-label="Abspielen">▶</button>
+  <button class="hs-k" id="pP30" aria-label="30 Sekunden vor">↻</button>
+  <button class="hs-k" id="pVor" aria-label="Nächste Folge">⏭</button>
+ </div>
+ <div class="hs-extra">
+  <button id="pTempo">Tempo 1×</button>
+  <button data-schlaf="15">🌙 15 Min.</button><button data-schlaf="30">🌙 30 Min.</button><button data-schlaf="60">🌙 60 Min.</button><button data-schlaf="ende">🌙 Nach dieser Folge</button>
+ </div>
+ <audio id="audio" preload="metadata"></audio>
+</div>
+
+<div class="hs-serien">
+ <button class="hs-serie" data-serie="funkel"><div class="hs-cover hs-funkel">🐉<small>8 Kapitel · ca. 73 Min.</small></div><div class="txt"><h2>Funkel und der Mondsteinsee</h2><p>Mira findet im Sturm ein goldenes Drachenei. Daraus schlüpft Funkel, der statt Feuer nur Funken hickst. Eine Hexe will sein erstes Feuer stehlen – eine Reise mit Wölfen, Piranhas und Hexen beginnt. <b>Ab 7.</b></p></div></button>
+ <button class="hs-serie" data-serie="portale"><div class="hs-cover hs-portale">🧱<small>36 Folgen · ca. 3 Std.</small></div><div class="txt"><h2>Das Geheimnis der leuchtenden Portale</h2><p>Mila und ihr Bruder Jonas leben in einer Welt aus Steinen. Als im alten Turm geheimnisvolle Portale zu leuchten beginnen, beginnt ein großes Abenteuer – passend zum <a href="baukasten.html">Baukasten</a>. <b>Ab 7.</b></p></div></button>
+</div>
+
+<h2 class="sp-gruppe" id="lTitel">🐉 Funkel und der Mondsteinsee</h2>
+<ul class="hs-liste" id="liste"></ul>
+
+<div class="sp-hint" style="margin-top:22px"><b>Über die Hörspiele:</b> Alle Geschichten, Figuren, Geräusche und Melodien sind selbst ausgedacht und erstellt. Gelesen werden sie von Computerstimmen. Kein Download, keine Anmeldung nötig.</div>
+<p style="margin-top:22px"><a href="index.html">← Alle Spiele</a> · <a href="https://geldhirn.de">Geldhirn – Rechner &amp; Ratgeber</a></p>
+</div></section></main>
+<footer class="hub-fuss"><div class="hub-wrap"><p><b>Geldhirn Spiele</b> – kostenlos, ohne Download. Ein Spielkonto für alle Seiten.</p>
+<p class="hub-netz"><a href="https://geldhirn.de">Geldhirn – Rechner &amp; Ratgeber</a><a href="https://vermieterentlastung.de">Vermieterentlastung</a><a href="https://plauschpartner.de">Plauschpartner</a><a href="https://geldhirn.de/impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></p>
+<p class="hub-klein">© 2026 Peter Luft, Schmalkalden · Alle Hörspiele sind eigene Geschichten.</p></div></footer>
+<script>
+const SERIEN={
+ funkel:{name:"Funkel und der Mondsteinsee",icon:"🐉",klasse:"hs-funkel",ordner:"hoerspiele/funkel/",art:"Kapitel",folgen:[{"n": 1, "titel": "Das leuchtende Ei", "datei": "funkel-kapitel-1.mp3", "sek": 528}, {"n": 2, "titel": "Die Hexe im Nebelturm", "datei": "funkel-kapitel-2.mp3", "sek": 543}, {"n": 3, "titel": "Flucht in die Nacht", "datei": "funkel-kapitel-3.mp3", "sek": 566}, {"n": 4, "titel": "Das Dornenhalsband", "datei": "funkel-kapitel-4.mp3", "sek": 525}, {"n": 5, "titel": "Die Silberzähne vom Mondsteinsee", "datei": "funkel-kapitel-5.mp3", "sek": 549}, {"n": 6, "titel": "Der Nebelkäfig", "datei": "funkel-kapitel-6.mp3", "sek": 522}, {"n": 7, "titel": "Das erste Feuer", "datei": "funkel-kapitel-7.mp3", "sek": 539}, {"n": 8, "titel": "Heimflug nach Tannfeld", "datei": "funkel-kapitel-8.mp3", "sek": 621}]},
+ portale:{name:"Das Geheimnis der leuchtenden Portale",icon:"🧱",klasse:"hs-portale",ordner:"hoerspiele/portale/",art:"Folge",folgen:[{"n": 1, "titel": "Die Welt aus Steinen", "datei": "portale-folge-01.mp3", "sek": 300}, {"n": 2, "titel": "Die zwei Bogen im alten Turm", "datei": "portale-folge-02.mp3", "sek": 282}, {"n": 3, "titel": "Die Nacht des Nebelmeisters", "datei": "portale-folge-03.mp3", "sek": 295}, {"n": 4, "titel": "Der Beutel mit den Fangkugeln", "datei": "portale-folge-04.mp3", "sek": 296}, {"n": 5, "titel": "Die Mauer mit einem Klick", "datei": "portale-folge-05.mp3", "sek": 289}, {"n": 6, "titel": "Das erste Fangen", "datei": "portale-folge-06.mp3", "sek": 328}, {"n": 7, "titel": "Das Rätsel der Portale", "datei": "portale-folge-07.mp3", "sek": 280}, {"n": 8, "titel": "Im Nebelwald", "datei": "portale-folge-08.mp3", "sek": 321}, {"n": 9, "titel": "Der Sonnenbogen", "datei": "portale-folge-09.mp3", "sek": 284}, {"n": 10, "titel": "Die Geretteten", "datei": "portale-folge-10.mp3", "sek": 287}, {"n": 11, "titel": "Das Geheimnis des Nebelmeisters", "datei": "portale-folge-11.mp3", "sek": 282}, {"n": 12, "titel": "Ein neuer Morgen", "datei": "portale-folge-12.mp3", "sek": 309}, {"n": 13, "titel": "Das verschwundene Blau", "datei": "portale-folge-13.mp3", "sek": 315}, {"n": 14, "titel": "Die Muschelküste", "datei": "portale-folge-14.mp3", "sek": 338}, {"n": 15, "titel": "Der Leuchtturm ohne Licht", "datei": "portale-folge-15.mp3", "sek": 319}, {"n": 16, "titel": "Die Glutberge", "datei": "portale-folge-16.mp3", "sek": 292}, {"n": 17, "titel": "Die Brücke über den Feuerfluss", "datei": "portale-folge-17.mp3", "sek": 323}, {"n": 18, "titel": "Der flüsternde Riesenwald", "datei": "portale-folge-18.mp3", "sek": 337}, {"n": 19, "titel": "Die Wüste der Sanduhren", "datei": "portale-folge-19.mp3", "sek": 295}, {"n": 20, "titel": "Das Rätsel der drei Türen", "datei": "portale-folge-20.mp3", "sek": 286}, {"n": 21, "titel": "In der Kristallhöhle", "datei": "portale-folge-21.mp3", "sek": 299}, {"n": 22, "titel": "Portal zehn", "datei": "portale-folge-22.mp3", "sek": 262}, {"n": 23, "titel": "Tock", "datei": "portale-folge-23.mp3", "sek": 286}, {"n": 24, "titel": "Das Fest der Farben", "datei": "portale-folge-24.mp3", "sek": 301}, {"n": 25, "titel": "Die Karte mit dem Namen", "datei": "portale-folge-25.mp3", "sek": 281}, {"n": 26, "titel": "Das Schiff ohne Nägel", "datei": "portale-folge-26.mp3", "sek": 292}, {"n": 27, "titel": "Sturm im Nordmeer", "datei": "portale-folge-27.mp3", "sek": 291}, {"n": 28, "titel": "Die Insel der vergessenen Dinge", "datei": "portale-folge-28.mp3", "sek": 311}, {"n": 29, "titel": "Juna die Flickerin", "datei": "portale-folge-29.mp3", "sek": 295}, {"n": 30, "titel": "Die Nacht ohne Sterne", "datei": "portale-folge-30.mp3", "sek": 293}, {"n": 31, "titel": "Gustavs Pfeil", "datei": "portale-folge-31.mp3", "sek": 294}, {"n": 32, "titel": "Dämmerstein", "datei": "portale-folge-32.mp3", "sek": 293}, {"n": 33, "titel": "Das elfte Portal", "datei": "portale-folge-33.mp3", "sek": 302}, {"n": 34, "titel": "Der Sternenwal", "datei": "portale-folge-34.mp3", "sek": 327}, {"n": 35, "titel": "Das Haus hinter dem Stern", "datei": "portale-folge-35.mp3", "sek": 310}, {"n": 36, "titel": "Gute Nacht Baumeister", "datei": "portale-folge-36.mp3", "sek": 319}]}
+};
+const sp={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=id=>document.getElementById(id), A=$("audio");
+let st=sp.get("gh-hoerspiel",{serie:"funkel",idx:0,zeit:{},fertig:{}}); if(!SERIEN[st.serie])st.serie="funkel"; st.zeit=st.zeit||{}; st.fertig=st.fertig||{};
+let ansicht=st.serie, geladen=null, schlafTimer=null, schlafEnde=false, tempo=sp.get("gh-hoerspiel-tempo",1);
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,"0");return h?h+":"+String(m).padStart(2,"0")+":"+x:m+":"+x};
+const key=(s,i)=>s+"-"+i;
+function speichern(){sp.set("gh-hoerspiel",st)}
+function liste(){
+ const S=SERIEN[ansicht]; $("lTitel").textContent=S.icon+" "+S.name;
+ document.querySelectorAll(".hs-serie").forEach(b=>b.classList.toggle("aktiv",b.dataset.serie===ansicht));
+ const ul=$("liste"); ul.innerHTML="";
+ S.folgen.forEach((f,i)=>{const li=document.createElement("li");
+  if(st.serie===ansicht&&st.idx===i)li.classList.add("jetzt"); if(st.fertig[key(ansicht,i)])li.classList.add("fertig");
+  const pos=st.zeit[key(ansicht,i)]; const rest=pos&&!st.fertig[key(ansicht,i)]?" · bei "+fmt(pos):"";
+  li.innerHTML='<span class="nr">'+(st.fertig[key(ansicht,i)]?"✓":f.n)+'</span><span class="t">'+f.titel+'</span><span class="d">'+fmt(f.sek)+rest+'</span>';
+  li.onclick=()=>{waehle(ansicht,i,true)}; ul.appendChild(li)});
+}
+function lade(serie,i){
+ const S=SERIEN[serie],f=S.folgen[i]; st.serie=serie; st.idx=i; speichern();
+ if(geladen!==key(serie,i)){A.src=S.ordner+f.datei; geladen=key(serie,i); const t=st.zeit[geladen]; if(t&&!st.fertig[geladen])A.addEventListener("loadedmetadata",()=>{try{A.currentTime=t}catch(e){}},{once:true});}
+ A.playbackRate=tempo;
+ $("pTitel").textContent=S.art+" "+f.n+": "+f.titel; $("pSerie").textContent=S.name; $("pBild").textContent=S.icon; $("pBild").className="bild "+S.klasse;
+ $("pDauer").textContent=fmt(f.sek);
+ if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:S.art+" "+f.n+": "+f.titel,artist:"Geldhirn Hörspiele",album:S.name,artwork:[{src:"https://geldhirn.de/assets/icons/favicon-32.png",sizes:"32x32",type:"image/png"}]})}catch(e){}}
+ liste();
+}
+function waehle(serie,i,spielen){ansicht=serie;lade(serie,i);if(spielen)abspielen()}
+function abspielen(){if(!A.src)lade(st.serie,st.idx);A.play().catch(()=>{})}
+function naechste(d){const S=SERIEN[st.serie];const n=st.idx+d;if(n<0||n>=S.folgen.length)return false;waehle(st.serie,n,true);return true}
+$("pPlay").onclick=()=>A.paused?abspielen():A.pause();
+$("pZur").onclick=()=>{if(A.currentTime>5){A.currentTime=0}else naechste(-1)};
+$("pVor").onclick=()=>naechste(1);
+$("pM15").onclick=()=>{A.currentTime=Math.max(0,A.currentTime-15)};
+$("pP30").onclick=()=>{A.currentTime=Math.min(A.duration||1e9,A.currentTime+30)};
+$("pSpur").oninput=e=>{if(A.duration)A.currentTime=e.target.value/100*A.duration};
+const TEMPI=[1,1.15,1.3,0.85];
+function zeigTempo(){$("pTempo").textContent="Tempo "+String(tempo).replace(".",",")+"×"}
+$("pTempo").onclick=()=>{tempo=TEMPI[(TEMPI.indexOf(tempo)+1)%TEMPI.length];A.playbackRate=tempo;sp.set("gh-hoerspiel-tempo",tempo);zeigTempo()};
+zeigTempo();
+document.querySelectorAll("[data-schlaf]").forEach(b=>b.onclick=()=>{
+ const war=b.classList.contains("an"); document.querySelectorAll("[data-schlaf]").forEach(x=>x.classList.remove("an")); clearTimeout(schlafTimer); schlafEnde=false;
+ if(war)return; b.classList.add("an");
+ if(b.dataset.schlaf==="ende")schlafEnde=true; else schlafTimer=setTimeout(()=>{A.pause();document.querySelectorAll("[data-schlaf]").forEach(x=>x.classList.remove("an"))},b.dataset.schlaf*60000);
+});
+A.addEventListener("play",()=>{$("pPlay").textContent="❚❚";$("pPlay").setAttribute("aria-label","Pause");if("mediaSession" in navigator)navigator.mediaSession.playbackState="playing"});
+A.addEventListener("pause",()=>{$("pPlay").textContent="▶";$("pPlay").setAttribute("aria-label","Abspielen");if("mediaSession" in navigator)navigator.mediaSession.playbackState="paused";st.zeit[geladen]=A.currentTime;speichern()});
+let letztes=0;
+A.addEventListener("timeupdate",()=>{if(!A.duration)return;$("pZeit").textContent=fmt(A.currentTime);$("pDauer").textContent=fmt(A.duration);$("pSpur").value=A.currentTime/A.duration*100;
+ if(Date.now()-letztes>5000){letztes=Date.now();st.zeit[geladen]=A.currentTime;speichern();
+  try{if("mediaSession" in navigator&&navigator.mediaSession.setPositionState)navigator.mediaSession.setPositionState({duration:A.duration,playbackRate:A.playbackRate,position:Math.min(A.currentTime,A.duration)})}catch(e){}}});
+A.addEventListener("ended",()=>{st.fertig[geladen]=true;delete st.zeit[geladen];speichern();
+ if(schlafEnde){schlafEnde=false;document.querySelectorAll("[data-schlaf]").forEach(x=>x.classList.remove("an"));liste();return}
+ if(!naechste(1))liste()});
+if("mediaSession" in navigator){const M=navigator.mediaSession;const h=(a,f)=>{try{M.setActionHandler(a,f)}catch(e){}};
+ h("play",abspielen);h("pause",()=>A.pause());h("previoustrack",()=>naechste(-1));h("nexttrack",()=>naechste(1));
+ h("seekbackward",()=>{A.currentTime=Math.max(0,A.currentTime-15)});h("seekforward",()=>{A.currentTime=A.currentTime+30});
+ h("seekto",d=>{if(d.seekTime!=null)A.currentTime=d.seekTime});}
+document.querySelectorAll(".hs-serie").forEach(b=>b.onclick=e=>{if(e.target.closest("a"))return;ansicht=b.dataset.serie;liste();$("lTitel").scrollIntoView({behavior:"smooth",block:"start"})});
+lade(st.serie,st.idx); ansicht=st.serie; liste();
+</script>
+<script src="assets/assistent.js?v=7" data-site="spiele" defer></script>
+<script>window.goatcounter={path:function(p){return location.host+p}}</script><script data-goatcounter="https://geldhirn.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
