@@ -13,7 +13,7 @@ function call(path, body){ // Aufrufe nacheinander, damit sich Speichervorgänge
   const p = kette.then(() => roh(path, body)); kette = p.catch(() => {}); return p;
 }
 async function roh(path, body){
-  const r = await fetch(API + path, {method: body ? "POST" : "GET", headers: Object.assign({"Content-Type":"application/json"}, token ? {Authorization:"Bearer " + token} : {}), body: body ? JSON.stringify(body) : undefined});
+  const r = await fetch(API + path, {method: body ? "POST" : "GET", headers: Object.assign(body ? {"Content-Type":"application/json"} : {}, token && path.indexOf("/api/top") ? {Authorization:"Bearer " + token} : {}), body: body ? JSON.stringify(body) : undefined}); /* Bestenlisten ohne Anmeldung: spart die Vorabfrage des Browsers */
   const j = await r.json().catch(() => ({fehler:"Keine Verbindung"})); if (!r.ok) throw new Error(j.fehler || "Fehler"); return j;
 }
 
@@ -62,7 +62,7 @@ const vorher = []; let laeuft = null, geladen = false;
 const netzText = e => /fetch|network|load failed/i.test(e.message) ? "Keine Verbindung – bitte gleich noch einmal versuchen." : e.message;
 function sichern(){ if (!laeuft){ laeuft = sichernJetzt().finally(() => { laeuft = null; paint(); }); paint(); } return laeuft; }
 async function sichernJetzt(){
-  if (!geladen && await laden()) return false; // neuerer Stand im Konto: Seite lädt neu
+  if (!geladen && await laden()){ try { sessionStorage.setItem("gh-sync-sichern", "1"); } catch(e){} return false; } // neuerer Stand im Konto: Seite lädt neu und speichert dann
   for (const f of vorher) try { await f(); } catch(e){}
   const d = {}, stand = {}, werte = {};
   for (const k of [...offen]){ const v = orgGet.call(localStorage, k), t = zeiten[k] || Date.now(); stand[k] = {v, t}; d["s:" + k] = v !== null && v.length > 2000 && window.CompressionStream ? {z:await packen(v), t} : {v, t}; }
@@ -84,6 +84,7 @@ const K = window.GHKonto = {
   vorSichern(f){ vorher.push(f); }, // Spiel kann vor dem Speichern seinen aktuellen Stand ablegen
   sichern, get ungesichert(){ return ungesichert(); },
   score(spiel, wert, art){ const r = data.rekorde || {}; if (!besser(wert, r[spiel], art)) return; r[spiel] = wert; data.rekorde = r; keep(); punkte[spiel] = {wert, art}; wartendMerken(); paint(); },
+  tops: spiele => call("/api/tops?spiele=" + spiele.map(encodeURIComponent).join(",")).then(j => j.listen).catch(() => null), // viele Bestenlisten mit einer Abfrage
   top: spiel => call("/api/top?spiel=" + encodeURIComponent(spiel)).then(j => j.liste).catch(() => []),
   // wahl(): fragt bei zwei verschiedenen Ständen, welcher gelten soll – "konto" oder "geraet"
   async login(n, pw, neu, wahl, gleichSichern){
