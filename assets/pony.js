@@ -638,7 +638,7 @@ window.GHNetzSpiel = {art:"welt", max:6,
 function reiter(id){ let a = andere.get(id); if (!a){ const w = GHNetz.wer(id); a = {x:0, y:0, zx:0, zy:0, z:0, dir:1, v:0, p:false, look:null, name:w.name, farbe:w.farbe}; andere.set(id, a); } return a; }
 setInterval(() => andere.forEach(a => { a.x += (a.zx - a.x) * .35; a.y += (a.zy - a.y) * .35; }), 30);
 if (location.hash === "#test"){ window.__pony = () => R; window.__karte = () => M; window.__andere = andere; }
-hd(); schrank(); stilPanel(); balken(); knoepfe(); speichern();
+hd(); schrank(); stilPanel(); balken(); knoepfe(); speichern(); if (window.GHKonto && GHKonto.vorSichern) GHKonto.vorSichern(speichern);
 say(wunsch() ? P.name + " wartet schon auf dich! " + wunsch() : "Hallo! " + P.name + " freut sich, dich zu sehen. Streichle es mal! 💖");
 requestAnimationFrame(bild);
 })();
