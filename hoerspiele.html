@@ -147,7 +147,7 @@ function lade(serie,i){
 function waehle(serie,i,spielen){ansicht=serie;lade(serie,i);if(spielen)abspielen()}
 function abspielen(){if(!A.src)lade(st.serie,st.idx);A.play().catch(()=>{})}
 const WEITER={funkel:"eishexe",eishexe:"tiefe",tiefe:"drachenfest",drachenfest:"feuerinseln",feuerinseln:"winterwolf",winterwolf:"omahilde",omahilde:"drachenbaby",drachenbaby:"backfest",backfest:"uhren",uhren:"riese",riese:"winterfest"};
-function naechste(d){const S=SERIEN[st.serie];const n=st.idx+d;if(n>=S.folgen.length&&d>0&&WEITER[st.serie]){const w=WEITER[st.serie];waehle(w,0,true);liste();return true}if(n<0||n>=S.folgen.length)return false;waehle(st.serie,n,true);return true}
+function naechste(d){const S=SERIEN[st.serie];const n=st.idx+d;if(n>=S.folgen.length&&d>0&&WEITER[st.serie]){const w=WEITER[st.serie];waehle(w,0,true);liste();return true}if(n<0&&d<0){const v=Object.keys(WEITER).find(k=>WEITER[k]===st.serie);if(v){waehle(v,SERIEN[v].folgen.length-1,true);liste();return true}}if(n<0||n>=S.folgen.length)return false;waehle(st.serie,n,true);return true}
 $("pPlay").onclick=()=>A.paused?abspielen():A.pause();
 $("pZur").onclick=()=>{if(A.currentTime>5){A.currentTime=0}else naechste(-1)};
 $("pVor").onclick=()=>naechste(1);
