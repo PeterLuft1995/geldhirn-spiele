@@ -5,6 +5,7 @@ a{color:#0A4DB0}.container,.hub-wrap{max-width:1120px;margin:0 auto;padding:0 18
 .hub-marke{color:#fff;text-decoration:none;font-size:1.15rem;white-space:nowrap}.hub-marke .gelb{color:#FFD54A}
 .hub-kopf nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.hub-kopf nav a{color:#E8EEF9;text-decoration:none;font-weight:600;font-size:.95rem}
 .hub-kopf .gbtn{background:#FFD54A;color:#0B1F45;padding:8px 12px;font-size:.92rem}
+@media(max-width:640px){.hub-kopf .hub-wrap{position:relative;gap:4px;padding-top:9px;padding-bottom:7px;min-height:0}.hub-kopf nav{width:100%;flex-wrap:nowrap;gap:14px;overflow-x:auto;scrollbar-width:none;padding:3px 0}.hub-kopf nav::-webkit-scrollbar{display:none}.hub-kopf nav>*{flex:none;white-space:nowrap}.hub-kopf nav a{font-size:.9rem}.hub-kopf .gbtn{padding:6px 11px;font-size:.84rem}.hub-kopf #konto-knopf{position:absolute;right:18px;top:7px;max-width:45%;overflow:hidden;text-overflow:ellipsis}}
 .page-header{background:linear-gradient(135deg,#0B3D91,#062a66);color:#fff;padding:26px 0 22px}.page-header h1{margin:.1em 0 .2em;font-size:clamp(1.7rem,5vw,2.4rem)}.page-header p{margin:.2em 0;color:#DCE6F7}
 .breadcrumb{font-size:.85rem}.breadcrumb a{color:#fff}.breadcrumb span{margin:0 6px;opacity:.6}.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.78rem!important;font-weight:800;color:#93C5FD!important}
 .section{padding:22px 0 34px}

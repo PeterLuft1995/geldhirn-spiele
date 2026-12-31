@@ -102,7 +102,7 @@ function render(){
     d.className = "fld " + ((r + c) % 2 ? "dk" : "lt") + (i === sel ? " sel" : "") + (last && last.includes(i) ? " last" : "") + (targ.has(i) ? " hit" : "") + (mustMove.has(i) ? " sel" : "");
     if (p !== "." && !(partial && i === sel)) d.append(steinEl(p));
     if (partial && i === partial[partial.length - 1]) d.append(steinEl(S.b[sel]));
-    d.onclick = () => click(i); boardEl.append(d);
+    d.setAttribute("aria-label", "abcdefgh"[c] + (8 - r) + (p === "." ? " leer" : " Stein")); d.onclick = () => click(i); boardEl.append(d);
   }
   const cnt = col => S.b.filter(p => own(p, col)).length;
   $("#capw").textContent = "Weiß: " + cnt("w") + " Steine"; $("#capb").textContent = "Schwarz: " + cnt("b") + " Steine";

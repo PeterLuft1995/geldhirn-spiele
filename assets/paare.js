@@ -30,7 +30,7 @@ function fertig(){
 }
 function render(){
   const g = $("#paare"); g.innerHTML = ""; g.style.gridTemplateColumns = "repeat(" + (paare <= 8 ? 4 : paare <= 12 ? 6 : 8) + ",1fr)";
-  cards.forEach((m, i) => { const b = document.createElement("button"); b.type = "button"; const sicht = done.has(i) || open.includes(i); b.className = "pk" + (sicht ? " auf" : "") + (done.has(i) ? " fertig" : ""); if (sicht && m[0] === "#") b.innerHTML = GHThema.kachel(+m.slice(1)) + "<small class='pk-n'>" + GHThema.name(+m.slice(1)) + "</small>"; else b.textContent = sicht ? m : ""; b.onclick = () => klick(i); g.append(b); });
+  cards.forEach((m, i) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Karte " + (i + 1)); const sicht = done.has(i) || open.includes(i); b.className = "pk" + (sicht ? " auf" : "") + (done.has(i) ? " fertig" : ""); if (sicht && m[0] === "#") b.innerHTML = GHThema.kachel(+m.slice(1)) + "<small class='pk-n'>" + GHThema.name(+m.slice(1)) + "</small>"; else b.textContent = sicht ? m : ""; b.onclick = () => klick(i); g.append(b); });
   $("#zuege").textContent = moves; $("#punkte").textContent = spieler === 2 ? "P1: " + punkte[0] + " · P2: " + punkte[1] + " · dran: P" + (aktuell + 1) : "";
 }
 $("#neu").onclick = neu; neu();

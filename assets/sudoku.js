@@ -26,7 +26,7 @@ function render(){
     const verw = sel >= 0 && (r === ((sel/9)|0) || c === sel % 9 || (((r/3)|0) === (((sel/9)|0)/3|0) && ((c/3)|0) === ((sel%9)/3|0)));
     d.className = "sz" + (puz[i] ? " fix" : "") + (i === sel ? " sel" : verw ? " verw" : "") + (sv && cur[i] === sv ? " gleich" : "") + (cur[i] && cur[i] !== sol[i] ? " falsch" : "") + (c % 3 === 2 && c < 8 ? " rb" : "") + (r % 3 === 2 && r < 8 ? " bb" : "");
     if (cur[i]) d.textContent = cur[i]; else if (notes[i].size){ d.innerHTML = "<small>" + [...notes[i]].sort().join("") + "</small>"; }
-    d.onclick = () => { sel = i; render(); }; g.append(d); }
+    d.setAttribute("aria-label", "Reihe " + (r + 1) + ", Spalte " + (c + 1) + (cur[i] ? ": " + cur[i] : ": leer")); d.onclick = () => { sel = i; render(); }; g.append(d); }
 }
 const zp = $("#ziffern"); for (let v = 1; v <= 9; v++){ const b = document.createElement("button"); b.type = "button"; b.className = "gbtn alt"; b.textContent = v; b.onclick = () => setz(v); zp.append(b); }
 const del = document.createElement("button"); del.type = "button"; del.className = "gbtn alt"; del.textContent = "⌫"; del.onclick = () => setz(0); zp.append(del);

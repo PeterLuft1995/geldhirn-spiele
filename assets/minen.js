@@ -55,7 +55,7 @@ function render(hit){
     d.oncontextmenu = e => { e.preventDefault(); click(i, true); };
     let pt; d.ontouchstart = () => { pt = setTimeout(() => { pt = "long"; click(i, true); }, 450); };
     d.ontouchend = e => { if (pt === "long"){ e.preventDefault(); } else clearTimeout(pt); pt = null; };
-    grid.append(d);
+    d.setAttribute("aria-label", "Reihe " + (((i / W) | 0) + 1) + ", Spalte " + (i % W + 1) + (open[i] ? ": " + (d.textContent || "frei") : flag[i] ? ": Fahne" : ": zu")); grid.append(d);
   }
   rest.textContent = (M - fl);
 }
